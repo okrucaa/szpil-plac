@@ -4194,14 +4194,38 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const user=session?.user||null; window.SzpilplacOnline.user=user;
   auth.hidden=!!user;account.hidden=!user;
   if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
-  const {data:profile,error}=await supabase.from('profiles').select('username,avatar').eq('id',user.id).single();
+  say('Wczytywanie profilu…');
+  let {data:profile,error}=await supabase.from('profiles').select('id,username,avatar,local_stats,local_coins,local_inventory,local_equipped,local_matches,local_data_synced_at').eq('id',user.id).single();
   if(error){say('Zalogowano, ale nie udało się pobrać profilu.');return}
-  document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
-  if(window.App){
-   const local=App.activeProfile?.();
-   if(local){local.name=profile.username;App.playerName=profile.username;App.persistProfiles?.();App.renderProfileHub?.()}
+  const local=window.App?.activeProfile?.();
+  if(!profile.local_data_synced_at){
+   if(!local){say('Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.');return}
+   say('Bezpieczne przenoszenie lokalnego profilu…');
+   const {data:imported,error:importError}=await supabase.rpc('import_local_profile',{
+    p_username:local.name,
+    p_stats:local.stats||{played:0,won:0,disputes:0},
+    p_coins:Number(local.coins)||0,
+    p_inventory:Array.isArray(local.inventory)?local.inventory:[],
+    p_equipped:local.equipped||'default',
+    p_matches:Array.isArray(local.matches)?local.matches.slice(-50):[]
+   });
+   if(importError){say('Konto działa, ale przeniesienie profilu nie powiodło się: '+importError.message);return}
+   profile=Array.isArray(imported)?imported[0]:imported;
+  }else if(local){
+   local.name=profile.username;
+   local.stats=profile.local_stats||local.stats;
+   local.coins=Number(profile.local_coins)||0;
+   local.inventory=Array.isArray(profile.local_inventory)?profile.local_inventory:[];
+   local.equipped=profile.local_equipped||'default';
+   local.matches=Array.isArray(profile.local_matches)?profile.local_matches.slice(-50):[];
+   window.App.stats={...local.stats};
+   window.App.playerName=local.name;
+   window.App.persistProfiles?.();
+   window.App.updateStatsUI?.();
+   window.App.renderProfileHub?.();
   }
-  say('Konto połączone. Profil i ranking są dostępne online.');
+  document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
+  say(profile.local_data_synced_at?'Konto połączone. Profil z poprzedniego urządzenia wczytany.':'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.');
   await ranking();
  }
  document.getElementById('szp-auth-form').addEventListener('submit',async e=>{

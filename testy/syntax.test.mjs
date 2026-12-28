@@ -33,7 +33,7 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
 test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/SKIP_WAITING/);
-  assert.match(sw,/szpilplac-shell-v3/);
+  assert.match(sw,/szpilplac-shell-v4/);
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });
@@ -108,4 +108,15 @@ test('SEO i bezpieczeństwo: opublikowane są mapa strony, robots i nagłówki',
   assert.match(headers,/X-Content-Type-Options: nosniff/);
   assert.match(headers,/Referrer-Policy: strict-origin-when-cross-origin/);
   assert.doesNotMatch(headers,/microphone=\(\)/,'Dyktowanie głosowe nie może być blokowane');
+});
+
+
+test('Lobby: codzienny wybór wskazuje istniejącą grę i uruchamia ją przyciskiem',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/id="daily-pick-title"/);
+  assert.match(html,/id="daily-pick-desc"/);
+  assert.match(html,/id="daily-pick-button"/);
+  assert.match(html,/renderDailyPick\(\)/);
+  assert.match(html,/button\.onclick=\(\)=>Arena\.openGame\(game\.id\)/);
+  assert.match(html,/const ids=\['scrabble','makao','remik','statki','wisielec','ttt','memory','golf','tower','musicbingo'\]/);
 });

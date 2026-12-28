@@ -8,3 +8,7 @@ preview_urls = true
 directory = "./site"
 
 [previews]
+
+# Cloudflare Workers AI dla analizy zgłoszeń.
+[ai]
+binding = "AI"

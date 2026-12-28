@@ -57,3 +57,9 @@ test('Scrabble: interfejs i logika obsługują legalny słownik opcjonalnie',()=
   assert.match(html,/Słownik: \${dictionaryStatus\.wordCount}/);
   assert.match(html,/Słownik odrzucił ruch/);
 });
+
+test('Katalog: nagłówek liczby gier odpowiada aktualnemu katalogowi 10',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/10 DOSTĘPNYCH TYTUŁÓW/);
+  assert.doesNotMatch(html,/11 DOSTĘPNYCH TYTUŁÓW/);
+});

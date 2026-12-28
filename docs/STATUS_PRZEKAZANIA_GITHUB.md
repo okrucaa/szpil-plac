@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `szpilplac/modernizacja-robocza`  
-Ostatnia zmiana kodu: `e4eb71e40666c1902c0f3074180d7c571aa3baae` (dokumentacja aktualizowana osobno; przed kontynuacją pobierz HEAD gałęzi)
+Ostatnia zmiana kodu: `780b2532dfc6fae21a3f14dd5cfad1cbbce09fcd` (dokumentacja aktualizowana osobno; przed kontynuacją pobierz HEAD gałęzi)
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -11,7 +11,7 @@ Ostatnia zmiana kodu: `e4eb71e40666c1902c0f3074180d7c571aa3baae` (dokumentacja a
 - Nie zmieniano domen, DNS ani sekretów.
 
 ## Ostatnie potwierdzone testy
-Przebieg [52224844023](https://github.com/okrucaa/szpil-plac/actions/runs/52224844023): **completed / success**. Wszystkie kroki zaliczone: składnia strony i PWA, TURN, logika gier, katalog i grafiki, prywatność multiplayer, Remik 51, rozkład i punktacja Scrabble, testy Makao/Scrabble.
+Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/52224980484): **completed / success**. Wszystkie kroki zaliczone: składnia strony i PWA, TURN, logika gier, katalog i grafiki, prywatność multiplayer, Remik 51, rozkład i punktacja Scrabble, testy Makao/Scrabble.
 
 ## Zmiany wykonane
 ### Scrabble
@@ -43,7 +43,7 @@ Przebieg [52224844023](https://github.com/okrucaa/szpil-plac/actions/runs/522248
 ### Dodatkowe testy i ograniczenia po ostatniej zmianie
 - Scrabble: testy cofania, pasowania, wymiany całej podstawki i rozliczenia końcowego przechodzą.
 - Remik 51: testy dokładania do układu, odrzucania niepasującej karty i odtwarzania talii przechodzą.
-- Ostatni przebieg kodu to `52224844023` — success. Dodano kontrolę składni osadzonych skryptów i plików PWA.
+- Ostatni przebieg kodu to `52224980484` — success. Testuje także zakończenie Makao, odtwarzanie talii i punktację końcową Remika. Dodano kontrolę składni osadzonych skryptów i plików PWA.
 
 ## Pozostałe prace / ograniczenia
 1. Scrabble: legalny słownik i automatyczna walidacja, wybór dowolnej liczby płytek do wymiany, test dwóch rzeczywistych klientów.

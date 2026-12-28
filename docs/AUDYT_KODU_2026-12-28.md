@@ -145,3 +145,9 @@ Kod w commicie `c6d808bf62a491f9ff1eb529fa5e6005baf48077` przeszedł cały przeb
 - Remik 51: poprawiono walidację, aby sekwensy mogły mieć więcej niż cztery karty, podczas gdy grupy kart tej samej wartości pozostają ograniczone do 3–4 kart.
 - Test rozszerzono o długi sekwens.
 - Przebieg GitHub Actions `52224844023` dla commitu `e4eb71e4` zakończył się powodzeniem.
+
+
+### Testy zakończenia i rozliczenia gier — 28.12.2026
+- Makao: test ostatniej karty jako zwycięskiego ruchu oraz odtwarzania talii ze stosu odrzuconych.
+- Remik 51: test sumy punktów kart przeciwnika i przeniesienia jej do wyniku zwycięzcy.
+- Przebieg GitHub Actions `52224980484` dla commitu `780b2532` zakończony powodzeniem; wszystkie kroki testowe zielone.

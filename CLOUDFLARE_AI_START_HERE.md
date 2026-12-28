@@ -114,3 +114,9 @@ Kopia strony pobrana przez właściciela z przeglądarki nie jest czystym ekspor
 - Dodano `testy/syntax.test.mjs`: kontrola składni wszystkich osadzonych skryptów JavaScript, modułu Scrabble, Service Workera i poprawności manifestu PWA.
 - Remik 51: sekwensy mogą być rozszerzane powyżej czterech kart; grupy tej samej wartości nadal mają limit czterech kart.
 - Przebieg [52224844023](https://github.com/okrucaa/szpil-plac/actions/runs/52224844023) dla kodu `e4eb71e4` zakończony powodzeniem.
+
+
+## 10. Dodatkowe testy końcowe bieżącej iteracji
+- Makao: sprawdzono zakończenie partii po zagraniu ostatniej karty i odtwarzanie talii ze stosu odrzuconych po wyczerpaniu kart.
+- Remik 51: sprawdzono rozliczenie wartości kart pozostałych u przeciwnika po wyjściu.
+- Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/52224980484) zakończył się `completed / success`.

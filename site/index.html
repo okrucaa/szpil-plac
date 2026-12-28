@@ -1353,7 +1353,6 @@
         .status-dot.online { box-shadow:0 0 12px rgba(183,255,90,.65); }
         .game-badge { border-radius:999px; }
         .board-stage { min-width:0; }
-        @media (max-width:900px) { .games-grid { grid-template-columns:1fr; gap:16px; } .game-cover { aspect-ratio:16/7.8; min-height:180px; } }
         @media (max-width:640px) { .game-card-content { padding:0 17px 16px; } .game-footer { margin:0 17px; } .game-cover { min-height:155px; aspect-ratio:16/8.7; } .game-name { font-size:21px; } }
         @media (prefers-reduced-motion:reduce) { .game-art,.game-card { transition:none !important; } }
 
@@ -1545,7 +1544,7 @@
         .favorite-toggle:hover,.game-share:hover { color:#caff86; border-color:rgba(183,255,90,.55); background:rgba(8,13,22,.82); }
         .favorite-toggle[aria-pressed="true"] { color:#ff8ca8; border-color:rgba(255,140,168,.48); }
         .game-card:focus-visible { outline:3px solid #c5ff7c; outline-offset:4px; }
-        @media(max-width:900px) { .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .game-cover { min-height:165px; } }
+        @media(max-width:900px) { .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .game-cover { aspect-ratio:16/7.8; min-height:165px; } }
         @media(max-width:620px) { .games-grid { grid-template-columns:minmax(0,1fr); gap:14px; } .game-card { padding:0; } .game-cover { min-height:190px; } .game-card-content { padding:0 18px 16px; } .game-footer { margin:0 18px; } }
         @media(prefers-reduced-motion:reduce) { .game-card::after { transition:none; } }
 </style>

@@ -46,7 +46,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Wisielec: koniec rundy i blokada liter.
 - Ukończone i zweryfikowane. Kółko i Krzyżyk: ruchy, błąd, zwycięstwo i remis.
 - Ukończone i zweryfikowane. Memory: wynik, remis i blokada po zakończeniu.
-- [~] W trakcie pracy. Golf Party: dodano jawny wynik, remis i wybór zwycięzcy. Pozostaje realna rozgrywka wszystkich 3 trybów i dołków.
+- [~] W trakcie pracy. Golf Party: dodano jawny wynik, remis, wybór zwycięzcy i blokadę uderzeń po zakończeniu meczu. Pozostaje realna rozgrywka wszystkich 3 trybów i dołków.
 - [~] W trakcie pracy. Icy Tower: dodano jawny wynik rundy i kontrolę kolejnej rundy dla gospodarza. Pozostaje realna seria ruchów i test dotykowy.
 - Ukończone i zweryfikowane. Bingo muzyczne: remis i zwycięzca.
 

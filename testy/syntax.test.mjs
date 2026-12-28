@@ -44,3 +44,9 @@ test('PWA: interfejs obsługuje zdarzenie instalacji i zakończenie instalacji',
   assert.match(html,/appinstalled/);
   assert.match(html,/Zainstaluj Szpilplac na urządzeniu/);
 });
+
+test('Golf: ruch po zakończeniu meczu jest blokowany',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/if\(s\.finished\)return;const r=c\.getBoundingClientRect/);
+  assert.match(html,/if\(s\.finished\|\|!this\.pointer\)return/);
+});

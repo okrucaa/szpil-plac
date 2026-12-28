@@ -2640,6 +2640,7 @@ const Arena = {
                 cards: deck.map((s, i) => ({ id: i, symbol: s, flipped: false, matched: false })),
                 flippedIndices: [],
                 scores: [0, 0],
+                winner: null,
                 turn: 0
             };
         } else if (id === 'wisielec') {
@@ -2712,11 +2713,11 @@ const Arena = {
             `;
         } else if (id === 'memory') {
             const s = this.state;
-            turnEl.textContent = `Gracz 1: ${s.scores[0]} | Gracz 2: ${s.scores[1]}`;
+            turnEl.textContent = s.winner ? `Wynik: ${s.winner}` : `Gracz 1: ${s.scores[0]} | Gracz 2: ${s.scores[1]} · Tura ${s.turn+1}`;
             stage.innerHTML = `
                 <div class="memory-grid">
                     ${s.cards.map((c, idx) => `
-                        <div class="mem-card ${c.matched ? 'matched' : (c.flipped ? '' : 'hidden-card')}" onclick="Engines.memFlip(${idx})">
+                        <div class="mem-card ${c.matched ? 'matched' : (c.flipped ? '' : 'hidden-card')}" ${s.winner?'aria-disabled="true"':'onclick="Engines.memFlip('+idx+')"'}>
                             ${c.flipped || c.matched ? c.symbol : ''}
                         </div>
                     `).join('')}
@@ -2991,7 +2992,7 @@ const Engines = {
     },
     memFlip(idx, actorIndex) {
         if (this.request('memFlip', { idx }, actorIndex)) return;
-        const s = Arena.state; if (!s || !s.cards?.[idx] || s.cards[idx].flipped || s.cards[idx].matched || s.flippedIndices.length >= 2 || s.cards.every(c=>c.matched)) return;
+        const s = Arena.state; if (!s || s.winner || !s.cards?.[idx] || s.cards[idx].flipped || s.cards[idx].matched || s.flippedIndices.length >= 2 || s.cards.every(c=>c.matched)) return;
         const actor = actorIndex ?? this.actorForTurn(s.turn);
         if (actor !== s.turn) { App.toast('Poczekaj na swoją kolej.'); return; }
         s.cards[idx].flipped = true; s.flippedIndices.push(idx); Arena.sync(); Arena.render();
@@ -2999,7 +3000,10 @@ const Engines = {
             const [a,b] = s.flippedIndices;
             if (s.cards[a].symbol === s.cards[b].symbol) {
                 s.cards[a].matched = true; s.cards[b].matched = true; s.flippedIndices = []; s.scores[s.turn]++;
-                if (s.cards.every(c=>c.matched)) App.recordMatch(s.scores[0] > s.scores[1]);
+                if (s.cards.every(c=>c.matched)) {
+                    s.winner = s.scores[0] === s.scores[1] ? 'Remis' : `Gracz ${s.scores[0] > s.scores[1] ? 1 : 2}`;
+                    App.recordMatch(s.scores[0] > s.scores[1]);
+                }
                 Arena.sync(); Arena.render();
             } else {
                 const roundToken = (s.mismatchToken || 0) + 1; s.mismatchToken = roundToken;

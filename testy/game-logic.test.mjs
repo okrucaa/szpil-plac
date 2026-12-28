@@ -32,12 +32,16 @@ const generateShipFleet = new Function(fleetSource + '\nreturn generateShipFleet
 
 // Metoda TTT jest również pobierana bezpośrednio z obiektu Engines.
 const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');
+const memSource = extractBetween('memFlip(idx, actorIndex) {', '\n    hangmanGuess(letter, actorIndex) {');
 const events = [];
 const Arena = { state: null, sync() { events.push('sync'); }, render() { events.push('render'); } };
 const App = { recordMatch(win) { events.push(win ? 'win' : 'loss'); }, toast(message) { events.push(message); } };
 const ttt = new Function('Arena', 'App', 'return ({' + tttSource + '})')(Arena, App);
 ttt.request = () => false;
 ttt.actorForTurn = turn => turn;
+const mem = new Function('Arena', 'App', 'setTimeout', 'return ({' + memSource + '})')(Arena, App, () => {});
+mem.request = () => false;
+mem.actorForTurn = turn => turn;
 
 test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
   for (let round = 0; round < 40; round++) {
@@ -125,4 +129,35 @@ test('kółko i krzyżyk: rozpoznaje remis na pełnej planszy', () => {
   ttt.tttMove(8, 0);
   assert.equal(Arena.state.winner, 'Remis');
   assert.ok(events.includes('loss'));
+});
+
+test('Memory: kończy partię i wskazuje zwycięzcę po ostatniej parze', () => {
+  Arena.currentGameId = 'memory';
+  Arena.state = {
+    cards: [{symbol:'A',flipped:false,matched:true},{symbol:'A',flipped:false,matched:true},{symbol:'B',flipped:false,matched:false},{symbol:'B',flipped:false,matched:false}],
+    flippedIndices: [],
+    scores: [3,2],
+    turn: 0,
+    winner: null
+  };
+  mem.memFlip(2,0);
+  mem.memFlip(3,0);
+  assert.equal(Arena.state.winner,'Gracz 1');
+  assert.equal(Arena.state.scores[0],4);
+});
+
+test('Memory: rozpoznaje remis po ostatniej parze i blokuje dalsze ruchy', () => {
+  Arena.currentGameId = 'memory';
+  Arena.state = {
+    cards: [{symbol:'A',flipped:false,matched:true},{symbol:'A',flipped:false,matched:true},{symbol:'B',flipped:false,matched:false},{symbol:'B',flipped:false,matched:false}],
+    flippedIndices: [],
+    scores: [3,2],
+    turn: 1,
+    winner: null
+  };
+  mem.memFlip(2,1);
+  mem.memFlip(3,1);
+  assert.equal(Arena.state.winner,'Remis');
+  mem.memFlip(0,1);
+  assert.equal(Arena.state.cards[0].flipped,false);
 });

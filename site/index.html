@@ -2749,6 +2749,7 @@ const Arena = {
                         <button class="tile-btn ${s.selectedTile === idx ? 'selected' : ''}" onclick="Engines.scrabbleSelect(${idx})">${letter === '?' ? '□' : letter}</button>
                     `).join('')}
                     <button class="btn btn-gold btn-sm" onclick="Engines.scrabbleEndTurn(${activeIdx})" ${s.gameOver?'disabled':''}>Zatwierdź ruch</button>
+                    <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleUndoTurn(${activeIdx})" ${s.gameOver || !(s.turnPlacements||[]).length ? "disabled" : ""}>Cofnij ruch</button>
                     <button class="btn btn-secondary btn-sm" onclick="Engines.scrabblePass(${activeIdx})" ${s.gameOver?'disabled':''}>Pasuj</button>
                     <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchangeAll(${activeIdx})" ${s.gameOver || (s.tileBag||[]).length<7?'disabled':''}>Wymień 7 płytek</button>
                 </div>
@@ -2887,6 +2888,7 @@ const Engines = {
             scrabblePlace: () => this.scrabblePlace(1, p.cellIdx, 1, p.tileIdx, p.blankLetter),
             scrabbleEndTurn: () => this.scrabbleEndTurn(1, 1),
             scrabblePass: () => this.scrabblePass(1, 1),
+            scrabbleUndoTurn: () => this.scrabbleUndoTurn(1, 1),
             scrabbleExchangeAll: () => this.scrabbleExchangeAll(1, 1),
             remikSelect: () => this.remikSelect(1, p.cardIdx, 1),
             remikDraw: () => this.remikDraw(1, !!p.fromDiscard, 1),
@@ -3090,6 +3092,15 @@ const Engines = {
         s.gameOver=true;s.finalReason=reason;s.winner=s.scores[0]===s.scores[1]?'Remis':(s.scores[0]>s.scores[1]?'Gracz 1':'Gracz 2');
         App.recordMatch(s.scores[0]>s.scores[1]);
     },
+    scrabbleUndoTurn(playerIdx,actorIndex){
+        if(this.request('scrabbleUndoTurn',{},actorIndex))return;
+        const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx)return;
+        for(const p of (s.turnPlacements||[])){
+            s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);
+            if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);
+        }
+        s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();
+    },
     scrabblePass(playerIdx,actorIndex){
         if(this.request('scrabblePass',{},actorIndex))return;
         const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx)return;
@@ -3123,11 +3134,14 @@ const Engines = {
             if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%15)),max=Math.max(...placements.map(p=>p.cellIdx%15));for(let c=min;c<=max;c++)if(!s.board[row*15+c])continuous=false;}
             else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/15))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/15)));for(let r=min;r<=max;r++)if(!s.board[r*15+col])continuous=false;}
         }
-        const connected=placements.every(p=>{
-            const row=Math.floor(p.cellIdx/15),col=p.cellIdx%15;
-            return (p.cellIdx===112&&!s.board.some((v,i)=>v&&i!==p.cellIdx)) ||
-                [[row-1,col],[row+1,col],[row,col-1],[row,col+1]].some(([r,c])=>r>=0&&r<15&&c>=0&&c<15&&s.board[r*15+c]&&!placements.some(q=>q.cellIdx===r*15+c));
-        });
+        const newCells=new Set(placements.map(p=>p.cellIdx));
+        const existingCount=s.board.reduce((n,v)=>n+(v?1:0),0)-placements.length;
+        const connected=existingCount===0
+            ? placements.some(p=>p.cellIdx===112)
+            : placements.some(p=>{
+                const row=Math.floor(p.cellIdx/15),col=p.cellIdx%15;
+                return [[row-1,col],[row+1,col],[row,col-1],[row,col+1]].some(([r,c])=>r>=0&&r<15&&c>=0&&c<15&&s.board[r*15+c]&&!newCells.has(r*15+c));
+            });
         if(!continuous||!connected){
             for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}
             s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Płytki muszą tworzyć jeden ciągły wyraz połączony z planszą. Ruch cofnięto.');return;

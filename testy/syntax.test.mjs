@@ -33,7 +33,7 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
 test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/SKIP_WAITING/);
-  assert.match(sw,/szpilplac-shell-v10/);
+  assert.match(sw,/szpilplac-shell-v11/);
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });
@@ -198,4 +198,15 @@ test('Ranking online: przeglądarka nie wysyła niezweryfikowanych wyników',()=
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(html,/Ranking online wstrzymany do czasu uruchomienia weryfikacji serwerowej/);
  assert.doesNotMatch(html,/from\('game_results'\)\.insert/);
+});
+
+
+test('FAQ: centrum pomocy wyjaśnia zasady gry, konto, ranking i fair play',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/id="szp-faq"/);
+ assert.match(html,/Uczciwa rywalizacja/);
+ assert.match(html,/Kiedy partia jest zaliczana/);
+ assert.match(html,/Dlaczego ranking online nie nalicza teraz nowych wyników/);
+ assert.match(html,/Nie wolno używać błędów gry/);
+ assert.match(html,/niezależna weryfikacja serwerowa/);
 });

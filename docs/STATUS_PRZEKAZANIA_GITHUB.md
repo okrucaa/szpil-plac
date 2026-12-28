@@ -1,38 +1,53 @@
 # Szpilplac — status przekazania
 
-Stan na 28.12.2026, commit `fedda0c39e4624fed15ed1b49ed3db034e0cf9fc`.
+Stan: 28.12.2026  
+Repozytorium: https://github.com/okrucaa/szpil-plac  
+Gałąź: `szpilplac/modernizacja-robocza`  
+Punkt przekazania: `c6d808bf62a491f9ff1eb529fa5e6005baf48077`
 
-## Repozytorium i bezpieczeństwo
-- Repozytorium: https://github.com/okrucaa/szpil-plac
-- Gałąź robocza: `szpilplac/modernizacja-robocza`
-- `main` nie była modyfikowana.
+## Bezpieczeństwo
+- `main` nietknięta.
 - Nie wykonano wdrożenia do Cloudflare ani publikacji produkcyjnej.
-- Ostatni przebieg GitHub Actions: [52223367301](https://github.com/okrucaa/szpil-plac/actions/runs/52223367301) — **success**.
+- Nie zmieniano domen, DNS ani sekretów.
 
-## Co dodano w tej iteracji
-- `site/scrabble-tiles.js`: 100 płytek w polskim rozkładzie, 2 blanki, losowanie bez zwracania, wartości punktowe, zbieranie słów i punktowanie ruchu.
-- Scrabble: plansza 15×15, pola premiowe, blanki 0 pkt, premia 50 pkt za wyłożenie 7 płytek.
-- Gość nie otrzymuje kolejności płytek pozostałych w worku.
-- Service Worker: `szpilplac-shell-v2`, buforowanie modułu płytek.
-- Nowe testy: `testy/scrabble-tiles.test.mjs`, `testy/multiplayer-privacy.test.mjs`, `testy/catalog.test.mjs`; wszystkie dodano do GitHub Actions.
+## Ostatnie potwierdzone testy
+Przebieg [52224385382](https://github.com/okrucaa/szpil-plac/actions/runs/52224385382): wszystkie kroki testowe zaliczone (TURN, logika gier, katalog i grafiki, prywatność multiplayer, Remik 51, rozkład i punktacja Scrabble, testy Makao/Scrabble). W chwili aktualizacji oczekiwano na zakończenie końcowego kroku sprzątającego zadanie.
 
-## Ważne braki
-1. Scrabble nadal nie ma automatycznej walidacji słów. PFS wyraźnie zabrania automatycznego pobierania i przetwarzania bazy OSPS online; pozostawiono jedynie ręczny odnośnik do sprawdzania spornych słów. Automatyczna walidacja wymaga odrębnego legalnego źródła.
-2. Scrabble nie ma jeszcze wymiany płytek, pasowania, pełnego zakończenia partii i rozliczenia końcowego. Nie przetestowano dwóch rzeczywistych klientów.
-3. Remik 51 nadal nie obsługuje dokładania do istniejących układów ani pełnego rozliczenia końca rozdania.
-4. Makao nadal jest uproszczonym wariantem; brak deklaracji „Makao” i kary za brak deklaracji.
-5. Multiplayer nie ma centralnego serwera autorytatywnego ani pełnego testu dwóch urządzeń.
-6. TURN i sekrety Cloudflare nie zostały sprawdzone w panelu.
-7. PNG nie ma w repo; pozostaje 11 SVG jako ścieżka zapasowa. Nie wykonano testu wizualnego w przeglądarce.
-8. Nie wykonano testu przeglądarkowego PWA/offline ani urządzeń mobilnych.
+## Zmiany wykonane
+### Scrabble
+- 100 płytek według polskiego rozkładu, w tym 2 blanki; losowanie Fishera–Yatesa i dobieranie z jednego worka.
+- Plansza 15×15, pola premiowe, punktacja nowych słów i słów krzyżujących się, blank 0 pkt, premia 50 pkt za 7 płytek.
+- Sprawdzanie ciągłości i połączenia z planszą; cofanie błędnego ruchu.
+- Pasowanie, cofnięcie bieżącego ruchu, wymiana całej podstawki (tylko gdy worek ma min. 7 płytek).
+- Koniec po sześciu kolejnych turach bez punktów lub po wyjściu przy pustym worku; rozliczanie wartości pozostałych płytek.
+- Gość otrzymuje liczbę płytek w worku, ale nie ich kolejność.
+- Brak automatycznej walidacji słów. OSPS PFS zabrania automatycznego pobierania/przetwarzania bazy; w UI pozostaje odnośnik do ręcznego sprawdzania.
 
-## Produkcja a repozytorium
-Właściciel przesłał zapis strony przez przeglądarkowe „Zapisz stronę jako”. Zapis ma lokalne ścieżki do CSS i PeerJS oraz dodatkowe znaczniki przeglądarki, więc nie jest czystym źródłem wdrożenia. W tej kopii widoczny jest statyczny katalog z nazwą „Słownik 4P”; aktualna gałąź ma dynamiczny katalog i nowsze poprawki. Nie zastępować aktualnej gałęzi tym zapisem ani archiwami V2/Codex.
+### Remik 51
+- Dokładanie pojedynczej karty do pierwszego pasującego wyłożonego układu.
+- Odtwarzanie talii dobierania z odrzuconych kart po wyczerpaniu talii (zachowana wierzchnia karta).
+- Rozliczenie punktów przeciwnika po wyjściu gracza.
+- Nadal nie ma wyboru docelowego układu, gdy karta pasuje do kilku grup; automatycznie wybierany jest pierwszy.
+- Nie potwierdzono pełnej zgodności z konkretnym regulaminem turniejowym Remika 51.
 
-## Następny etap
-- Dokończyć walidację ruchów i słownik Scrabble, z poszanowaniem licencji OSPS.
-- Dodać wymianę, pasowanie i zakończenie partii.
-- Następnie rozszerzyć testy Remika i Makao.
-- Przeprowadzić testy dwóch rzeczywistych klientów, PWA i mobilne.
-- Zweryfikować TURN w Cloudflare dopiero z dostępem do panelu.
-- Produkcję wdrażać wyłącznie po osobnej, jawnej zgodzie właściciela.
+### Testy
+- `testy/scrabble-tiles.test.mjs`
+- `testy/makao-scrabble.test.mjs`
+- `testy/remik.test.mjs`
+- `testy/multiplayer-privacy.test.mjs`
+- `testy/catalog.test.mjs`
+- `testy/turn-worker.test.mjs`
+- Wszystkie są włączone do GitHub Actions.
+
+## Pozostałe prace / ograniczenia
+1. Scrabble: legalny słownik i automatyczna walidacja, wybór dowolnej liczby płytek do wymiany, test dwóch rzeczywistych klientów.
+2. Remik 51: wybór docelowego układu, dokładniejsza obsługa końca talii i wariantów zasad, test dwóch klientów.
+3. Makao: brak deklaracji „Makao” i kary za brak deklaracji; wariant reguł wymaga zatwierdzenia przez właściciela.
+4. Multiplayer: testy rzeczywistych klientów, autorytatywna walidacja akcji po stronie hosta, odporność na błędne komunikaty i ponowne łączenie.
+5. TURN: domeny CORS i sekrety muszą zostać sprawdzone w Cloudflare; brak dostępu do panelu z tej sesji.
+6. PWA, offline, urządzenia mobilne i test wizualny nie zostały potwierdzone.
+7. PNG nie ma w repo; 11 grafik SVG istnieje i jest sprawdzanych testem plików.
+8. Nie wdrażać produkcji bez jawnej zgody właściciela.
+
+## Instrukcja dla Cloudflare AI
+Przeczytaj `CLOUDFLARE_AI_START_HERE.md` oraz ten plik. Kontynuuj na tej gałęzi od najnowszego commitu. Nie wracaj do starszych archiwów ani kopii „Zapisz stronę jako”. Programuj i testuj, nie kończ na raporcie. Nie modyfikuj `main` i nie wdrażaj produkcji.

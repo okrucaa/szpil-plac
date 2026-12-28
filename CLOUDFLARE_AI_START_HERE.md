@@ -8,7 +8,7 @@ To jest istniejący projekt produkcyjny rozwijany ostrożnie. Twoim zadaniem jes
 - Pracuj wyłącznie na gałęzi: `szpilplac/modernizacja-robocza`
 - Nie zmieniaj `main`, nie scalaj zmian i nie wdrażaj produkcji.
 - Przed pierwszym zapisem pobierz aktualny stan gałęzi i sprawdź, czy nie pojawiły się nowsze commity.
-- Aktualny punkt przekazania (może być już nieaktualny po synchronizacji): `fedda0c39e4624fed15ed1b49ed3db034e0cf9fc`
+- Aktualny punkt przekazania: `c6d808bf62a491f9ff1eb529fa5e6005baf48077`.
 - Publikację na Cloudflare Pages/Workers wykonuj dopiero po osobnej, jawnej zgodzie właściciela.
 
 ## 2. Najważniejszy cel
@@ -82,7 +82,7 @@ Nie raportuj samego planu jako wykonanej pracy. Nie pytaj właściciela o potwie
 
 
 ## 7. Najnowszy stan prac — 28.12.2026
-Punkt odniesienia: commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`. Ostatni przebieg GitHub Actions: `52223367301` — zakończony powodzeniem.
+Punkt odniesienia: commit `c6d808bf62a491f9ff1eb529fa5e6005baf48077`. Przebieg `52224385382` ma zaliczone wszystkie kroki testowe; trwa końcowe zamknięcie zadania.
 
 W gałęzi dodano:
 - `site/scrabble-tiles.js`: prawidłowy polski zestaw 100 płytek (98 liter i 2 blanki), losowanie Fishera–Yatesa, dobieranie z jednego worka, wartości liter, rozpoznawanie słów na planszy i punktowanie wielu słów w ruchu;
@@ -93,6 +93,15 @@ W gałęzi dodano:
 - testy prywatności synchronizacji są w `testy/multiplayer-privacy.test.mjs`;
 - testy kompletności 11 gier i ich grafik SVG są w `testy/catalog.test.mjs`.
 
-To nadal nie jest ukończone Scrabble: brak licencjonowanego słownika OSPS i automatycznej walidacji słów, wymiany płytek, pasowania, końcowego rozliczenia i testu dwóch rzeczywistych klientów. Nie oznaczaj gry jako ukończonej.
+Scrabble nadal nie jest ukończone: brak legalnego źródła słownika i automatycznej walidacji, brak wyboru dowolnego zestawu płytek do wymiany (obecnie wymiana całej podstawki), brak testu dwóch rzeczywistych klientów. Dodano pasowanie, cofanie ruchu, wymianę całej podstawki, koniec po sześciu turach bez punktów i rozliczenie końcowe. Nie oznaczaj gry jako ukończonej.
 
 Właściciel dostarczył zapis strony produkcyjnej przez przeglądarkowe „Zapisz stronę jako”. Ten plik zawiera ślady zapisu offline i lokalne odnośniki do CSS/PeerJS; nie jest czystym źródłem wdrożenia. Porównanie wykazało starszy statyczny katalog i nazwę „Słownik 4P” w kopii produkcyjnej, podczas gdy gałąź robocza ma dynamiczny katalog i nowsze poprawki. Nie nadpisuj gałęzi kopią z produkcji ani archiwami V2/Codex.
+
+
+## 8. Zmiany po poprzednim punkcie przekazania
+- Scrabble: dodano przyciski pasowania, cofania bieżącego ruchu i wymiany całej podstawki (wymiana dostępna, gdy w worku jest co najmniej 7 płytek).
+- Scrabble: zakończenie partii po sześciu kolejnych turach bez punktów; zakończenie po wyjściu gracza przy pustym worku; rozliczenie wartości pozostałych płytek.
+- Scrabble: gość widzi liczbę płytek w worku, ale nie ich kolejność.
+- Remik 51: zapis grup wyłożonych kart, automatyczne dokładanie pojedynczej karty do pierwszego pasującego układu oraz rozliczenie wartości kart przeciwnika po wyjściu.
+- Remik 51: gdy talia dobierania się skończy, stos odrzuconych kart (poza wierzchnią kartą) jest tasowany i staje się nową talią.
+- Testy rozszerzone o wymianę, pasowanie, cofanie i rozliczenie Scrabble oraz dokładanie kart i odtwarzanie talii Remika.

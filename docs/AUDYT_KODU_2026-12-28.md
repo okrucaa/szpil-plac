@@ -114,3 +114,23 @@ Właściciel przesłał plik HTML zapisany z przeglądarki przez „Zapisz stron
 
 ### Potwierdzenie ograniczeń OSPS
 Strona PFS OSPS online informuje, że prawa do bazy słów należą do Polskiej Federacji Scrabble, a automatyczne pobieranie wyników, przetwarzanie w programach i wykorzystanie komercyjne OSPS online są zabronione. Dlatego nie wolno budować integracji przez skrobanie strony ani pobierać bazy. W projekcie pozostaje wyłącznie ręczny odnośnik do OSPS online do użytku osobistego po zgłoszeniu sporu. Automatyczna walidacja wymaga osobnej, legalnej licencji/zgody albo innego słownika z licencją dopuszczającą takie użycie.
+
+
+## Aktualizacja prac — 28.12.2026, commit c6d808bf
+
+### Scrabble
+- Dodano pasowanie i licznik sześciu kolejnych tur bez punktów.
+- Dodano wymianę całej podstawki, gdy worek zawiera co najmniej 7 płytek. Płytki są dobierane przed zwrotem starych, następnie worek jest tasowany.
+- Dodano cofanie wszystkich płytek bieżącej tury, z przywróceniem blanków.
+- Dodano rozliczenie końcowe: przy wyjściu z pustym workiem wartość pozostałych płytek przeciwnika przechodzi na zwycięzcę; przy sześciu turach bez punktów wartości pozostałych płytek są odejmowane od obu wyników.
+- Gość widzi liczbę płytek w worku, lecz nie ich kolejność.
+- Ograniczenie: wymiana obejmuje całą podstawkę, nie dowolnie wybrane płytki. Słownik nadal nie jest automatyczny.
+
+### Remik 51
+- Dodano strukturę grup wyłożonych kart i możliwość dołożenia pojedynczej karty do pierwszego pasującego układu.
+- Dodano ponowne utworzenie talii z odrzuconych kart, z zachowaniem wierzchniej karty.
+- Dodano rozliczenie punktowe po wyjściu gracza.
+- Ograniczenie: jeśli karta pasuje do kilku układów, wybór jest automatyczny i bierze pierwszy. Wymaga dalszego dopracowania interfejsu.
+
+### Testy
+Dodano testy nowych operacji Scrabble i Remika. Przebieg `52224385382` wykazał powodzenie wszystkich kroków testowych włącznie z nowymi testami Remika; końcowe sprzątanie zadania było jeszcze w toku w chwili odczytu.

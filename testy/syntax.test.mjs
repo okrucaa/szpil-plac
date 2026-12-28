@@ -33,7 +33,7 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
 test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/SKIP_WAITING/);
-  assert.match(sw,/szpilplac-shell-v9/);
+  assert.match(sw,/szpilplac-shell-v10/);
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });
@@ -191,4 +191,11 @@ test('Fair play: statystyki przyjmują tylko ukończoną partię i blokują powt
  assert.match(html,/state\.__szpResultRecorded/);
  assert.match(html,/Partia nie została ukończona/);
  assert.match(html,/from\('game_results'\)\.insert/);
+});
+
+
+test('Ranking online: przeglądarka nie wysyła niezweryfikowanych wyników',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/Ranking online wstrzymany do czasu uruchomienia weryfikacji serwerowej/);
+ assert.doesNotMatch(html,/from\('game_results'\)\.insert/);
 });

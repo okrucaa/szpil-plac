@@ -45,19 +45,32 @@ test('Polski Scrabble: losowanie jest powtarzalne dla tego samego generatora', (
 });
 
 test('Polski Scrabble: punktacja uwzględnia cały nowy wyraz, także wcześniejsze litery', () => {
-  const board = Array(121).fill('');
-  board[60] = 'A'; board[61] = 'Ż'; board[62] = 'E';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'Ż'},{cellIdx:62,letter:'E'}]), 7);
+  const board = Array(225).fill('');
+  board[112] = 'A'; board[113] = 'Ż'; board[114] = 'E';
+  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'Ż'},{cellIdx:62,letter:'E'}]), 7);
 });
 
 test('Polski Scrabble: punktacja uwzględnia dwa słowa krzyżujące się w jednym ruchu', () => {
-  const board = Array(121).fill('');
-  board[60] = 'A'; board[61] = 'K'; board[50] = 'O'; board[72] = 'T';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'K'}]), 8);
+  const board = Array(225).fill('');
+  board[112] = 'A'; board[113] = 'K'; board[98] = 'O'; board[128] = 'T';
+  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'K'}]), 8);
 });
 
 test('Polski Scrabble: blank zastępujący literę nie daje punktów', () => {
-  const board = Array(121).fill('');
-  board[60] = 'A'; board[61] = 'Ż';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'Ż',isBlank:true}], [61]), 1);
+  const board = Array(225).fill('');
+  board[112] = 'A'; board[113] = 'Ż';
+  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'Ż',isBlank:true}], [61]), 1);
+});
+
+test('Polski Scrabble: plansza ma 15x15 pól, środek jest premią podwójnego słowa', () => {
+  assert.equal(tiles.premiumAt(112), 'dw');
+  assert.equal(tiles.premiumAt(0), 'tw');
+  assert.equal(tiles.premiumAt(3), 'dl');
+  assert.equal(tiles.premiumAt(20), 'tl');
+});
+
+test('Polski Scrabble: pierwszy ruch musi utworzyć słowo z co najmniej dwóch liter', () => {
+  const board = Array(225).fill('');
+  board[112] = 'A';
+  assert.equal(tiles.collectWords(board, [{cellIdx:112,letter:'A'}]).length, 0);
 });

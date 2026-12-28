@@ -464,6 +464,8 @@
         .playing-card.back { background:repeating-linear-gradient(45deg,#26374a,#26374a 5px,#1c2a3a 5px,#1c2a3a 10px); border:2px solid #9bf05a; }
         .sc-cell { background:#26392f; border-radius:2px; }
         .sc-cell.bonus-tw { background:#a64e4a; color:white; }
+        .sc-cell.bonus-dw { background:#b87980; color:#fff; }
+        .sc-cell.bonus-tl { background:#285f88; color:#fff; }
         .sc-cell.bonus-dl { background:#3a6880; color:#e4f4ff; }
         .sc-cell.filled,.tile-btn { background:linear-gradient(145deg,#f3e5c7,#d1bd98); color:#2c2923; box-shadow:0 3px 6px #0005; }
         .key-btn { width:40px; height:44px; border-radius:8px; background:linear-gradient(145deg,#303c4d,#1b2432); box-shadow:0 3px 8px #0004; }
@@ -874,8 +876,8 @@
         /* 6. Słownik / Scrabble 4P */
         .scrabble-board {
             display: grid;
-            grid-template-columns: repeat(11, 30px);
-            grid-template-rows: repeat(11, 30px);
+            grid-template-columns: repeat(15, 28px);
+            grid-template-rows: repeat(15, 28px);
             gap: 2px;
             background: var(--border-subtle);
             padding: 2px;
@@ -884,8 +886,8 @@
 
         @media (max-width: 480px) {
             .scrabble-board {
-                grid-template-columns: repeat(11, 26px);
-                grid-template-rows: repeat(11, 26px);
+                grid-template-columns: repeat(15, 19px);
+                grid-template-rows: repeat(15, 19px);
             }
         }
 
@@ -902,8 +904,11 @@
             position: relative;
         }
 
-        .sc-cell.bonus-tw { background: rgba(200, 169, 110, 0.18); color: var(--accent-gold); font-size: 9px; }
-        .sc-cell.bonus-dl { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); font-size: 9px; }
+        .sc-cell.bonus-tw { background: #9d3943; color: #fff; font-size: 8px; }
+        .sc-cell.bonus-dw { background: #d4a0a4; color: #3b2024; font-size: 8px; }
+        .sc-cell.bonus-tl { background: #245c86; color: #fff; font-size: 8px; }
+        .sc-cell.bonus-dl { background: #7fb4d2; color: #102b3a; font-size: 8px; }
+        @media (max-width: 480px) { .sc-cell { font-size: 9px; } .sc-cell.filled { font-size: 11px; } }
         .sc-cell.filled {
             background: #e4e4e7;
             color: #09090b;
@@ -1516,8 +1521,8 @@ const GAMES_CATALOG = [
         index: '01',
         name: 'Scrabble',
         players: '2 Graczy',
-        desc: 'Gra słowna na planszy 11×11. Układaj wyrazy w jednej linii, zdobywaj punkty i weryfikuj słowa z Sędzią Sporów.',
-        rules: 'Pierwszy ruch musi przechodzić przez środek planszy. W jednej turze ułóż płytki w jednej ciągłej linii, a następnie zatwierdź słowo. W razie wątpliwości pozostali gracze mogą głosować nad poprawnością wyrazu.'
+        desc: 'Gra słowna na planszy 15×15. Układaj wyrazy w jednej linii, zdobywaj punkty i weryfikuj słowa z Sędzią Sporów.',
+        rules: 'Ułóż co najmniej dwie płytki w jednej linii, a pierwszy wyraz musi przechodzić przez środkowe pole. Pola premiowe mnożą wartość liter lub całego słowa. W razie wątpliwości zgłoś spór.'
     },
     {
         id: 'makao',
@@ -2612,7 +2617,7 @@ const Arena = {
         } else if (id === 'scrabble') {
             const tileBag = ScrabbleTiles.createBag();
             this.state = {
-                board: Array(121).fill(''),
+                board: Array(225).fill(''),
                 racks: [ScrabbleTiles.draw(tileBag, 7), ScrabbleTiles.draw(tileBag, 7)],
                 tileBag,
                 selectedTile: null,
@@ -2726,19 +2731,18 @@ const Arena = {
             stage.innerHTML = `
                 <div class="scrabble-board">
                     ${s.board.map((val, i) => {
-                        const isCenter = i === 60;
-                        const isBonus = i % 15 === 0 && !isCenter;
+                        const premium = ScrabbleTiles.premiumAt(i);
                         let cls = 'sc-cell';
                         if (val) cls += ' filled';
-                        else if (isCenter) cls += ' bonus-tw';
-                        else if (isBonus) cls += ' bonus-dl';
-                        const label = val || (isCenter ? '★' : (isBonus ? '2x' : ''));
+                        else if (premium) cls += ' bonus-' + premium.toLowerCase();
+                        const labels = {tw:'3S',dw:'2S',tl:'3L',dl:'2L'};
+                        const label = val || (premium ? labels[premium.toLowerCase()] : '');
                         return `<div class="${cls}" onclick="Engines.scrabblePlace(${activeIdx}, ${i})">${label}</div>`;
                     }).join('')}
                 </div>
                 <div class="rack-tiles">
                     ${rack.map((letter, idx) => `
-                        <button class="tile-btn ${s.selectedTile === idx ? 'selected' : ''}" onclick="Engines.scrabbleSelect(${idx})">${letter}</button>
+                        <button class="tile-btn ${s.selectedTile === idx ? 'selected' : ''}" onclick="Engines.scrabbleSelect(${idx})">${letter === '?' ? '□' : letter}</button>
                     `).join('')}
                     <button class="btn btn-gold btn-sm" onclick="Engines.scrabbleEndTurn(${activeIdx})">Zatwierdź Ruch</button>
                 </div>
@@ -3046,7 +3050,7 @@ const Engines = {
             }
             Net.requestGameAction('scrabblePlace',{cellIdx,tileIdx:tile,blankLetter:chosen});return;
         }
-        if(!s||s.turn!==playerIdx||s.selectedTile===null&&tileIdx===undefined||!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>=121||s.board[cellIdx]){App.toast('Nie można wykonać tego ruchu.');return;}
+        if(!s||s.turn!==playerIdx||s.selectedTile===null&&tileIdx===undefined||!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>=225||s.board[cellIdx]){App.toast('Nie można wykonać tego ruchu.');return;}
         const selected=tileIdx??s.selectedTile,tile=s.racks[playerIdx]?.[selected];if(!tile)return;
         const isBlank=tile==='?';let letter=tile;
         if(isBlank){
@@ -3055,8 +3059,8 @@ const Engines = {
             if(!/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(letter)){App.toast('Blank musi zastępować jedną literę.');return;}
         }
         const occupied=s.board.some(Boolean),placements=s.turnPlacements||[];
-        const adjacent=[cellIdx-11,cellIdx+11,cellIdx-1,cellIdx+1].some(i=>i>=0&&i<121&&Math.abs((i%11)-(cellIdx%11))+Math.abs(Math.floor(i/11)-Math.floor(cellIdx/11))===1&&s.board[i]);
-        if(!occupied&&placements.length===0&&cellIdx!==60){App.toast('Pierwsza płytka musi trafić na środek planszy.');return;}
+        const adjacent=[cellIdx-15,cellIdx+15,cellIdx-1,cellIdx+1].some(i=>i>=0&&i<225&&Math.abs((i%15)-(cellIdx%15))+Math.abs(Math.floor(i/15)-Math.floor(cellIdx/15))===1&&s.board[i]);
+        if(!occupied&&placements.length===0&&cellIdx!==112){App.toast('Pierwsza płytka musi trafić na środek planszy.');return;}
         if((occupied||placements.length>0)&&!adjacent){App.toast('Nowa płytka musi stykać się z istniejącą.');return;}
         s.board[cellIdx]=letter;s.racks[playerIdx].splice(selected,1);
         if(!Array.isArray(s.blankCells))s.blankCells=[];
@@ -3068,17 +3072,19 @@ const Engines = {
         if(this.request('scrabbleEndTurn',{},actorIndex))return;
         const s=Arena.state;if(s.turn!==playerIdx){App.toast('Poczekaj na swoją kolej.');return;}
         const placements=s.turnPlacements||[];if(!placements.length){App.toast('Najpierw ułóż co najmniej jedną płytkę.');return;}
-        const rows=new Set(placements.map(p=>Math.floor(p.cellIdx/11))),cols=new Set(placements.map(p=>p.cellIdx%11));
+        const rows=new Set(placements.map(p=>Math.floor(p.cellIdx/15))),cols=new Set(placements.map(p=>p.cellIdx%15));
         let continuous=rows.size===1||cols.size===1;
         if(continuous&&placements.length>1){
-            if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%11)),max=Math.max(...placements.map(p=>p.cellIdx%11));for(let c=min;c<=max;c++)if(!s.board[row*11+c])continuous=false;}
-            else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/11))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/11)));for(let r=min;r<=max;r++)if(!s.board[r*11+col])continuous=false;}
+            if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%11)),max=Math.max(...placements.map(p=>p.cellIdx%11));for(let c=min;c<=max;c++)if(!s.board[row*15+c])continuous=false;}
+            else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/11))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/11)));for(let r=min;r<=max;r++)if(!s.board[r*15+col])continuous=false;}
         }
         if(!continuous){
             for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}
             s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Płytki muszą tworzyć jeden ciągły wiersz lub kolumnę. Ruch cofnięto.');return;
         }
-        const score=ScrabbleTiles.scoreMove(s.board,placements,s.blankCells||[])+(placements.some(p=>p.cellIdx===60)?5:0);
+        const formedWords=ScrabbleTiles.collectWords(s.board,placements);
+        if(!formedWords.length){for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Ruch musi utworzyć co najmniej jedno słowo złożone z dwóch lub więcej liter.');return;}
+        const score=ScrabbleTiles.scoreMove(s.board,placements,s.blankCells||[])+(placements.length===7?50:0);
         s.scores[playerIdx]+=score;
         const needed=Math.max(0,7-s.racks[playerIdx].length);
         if(needed&&Array.isArray(s.tileBag)&&s.tileBag.length)s.racks[playerIdx].push(...s.tileBag.splice(0,needed));

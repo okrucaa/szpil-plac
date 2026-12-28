@@ -221,3 +221,18 @@ test('Zgłoszenia: formularz zapisuje opis i automatyczne dane urządzenia bez u
  assert.match(html,/navigator\.userAgent/);
  assert.match(html,/Nie zbieramy lokalizacji ani adresu IP/);
 });
+
+
+test('AI zgłoszeń: darmowy model Cloudflare analizuje i zapisuje wynik razem ze zgłoszeniem',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const api=fs.readFileSync(path.join(root,'..','functions','api','ai','analyze.ts'),'utf8');
+ const wrangler=fs.readFileSync(path.join(root,'..','wrangler-site.toml'),'utf8');
+ assert.match(wrangler,/binding\s*=\s*"AI"/);
+ assert.match(api,/@cf\/zai-org\/glm-4\.7-flash/);
+ assert.match(api,/env\.AI\.run/);
+ assert.match(html,/fetch\('\/api\/ai\/analyze'/);
+ assert.match(html,/payload\.ai_summary/);
+ assert.match(html,/payload\.ai_priority/);
+ assert.match(html,/payload\.ai_suggested_action/);
+ assert.match(html,/from\('bug_reports'\)\.insert\(payload\)/);
+});

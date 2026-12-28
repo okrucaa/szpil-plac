@@ -7,10 +7,11 @@ Stan integracji: 28.12.2026. Aktualna gałąź wdrożeniowa: `main`. Pojedyncze 
 - Ukończone i zweryfikowane. Wybór układu własnego lub przeciwnika.
 - Ukończone i zweryfikowane. Walidacja poprawności celu.
 - Ukończone i zweryfikowane. Podstawowe testy wyboru celu.
-- [~] W trakcie pracy. Przegląd pełnej mechaniki i zgodności z wariantem zasad.
-- [~] W trakcie pracy. Weryfikacja wszystkich możliwych przypadków dokładania kart.
-- [~] W trakcie pracy. Nietypowe sytuacje, błędne ruchy i koniec rozgrywki.
-- Ostatnia aktualizacja 28.12.2026: po ustawieniu `winner` wszystkie akcje Remika blokują dobieranie, wyłożenie, dokładanie i odrzucanie.
+- [~] W trakcie pracy. Przegląd pełnej mechaniki i zgodności z wariantem zasad; rozszerzono obsługę sekwensów 3+ kart i dodano ochronę pustego/nieprawidłowego zaznaczenia.
+- [~] W trakcie pracy. Weryfikacja wszystkich możliwych przypadków dokładania kart; istnieją testy wyboru konkretnego układu, dokładania do własnego i cudzego układu, błędnego celu i niedopasowanej karty.
+- [~] W trakcie pracy. Nietypowe sytuacje, błędne ruchy i koniec rozgrywki; dodano testy pustego zaznaczenia, nieprawidłowej karty oraz sekwensu pięciu kart.
+- Ostatnia aktualizacja: audyt wykrył, że algorytm dzielenia układów ograniczał sekwensy do maksymalnie 4 kart mimo że walidator dopuszczał dłuższe. Poprawiono algorytm; wyłożenie pustego zaznaczenia i zaznaczenia zawierającego nieprawidłową kartę jest teraz odrzucane.
+- Weryfikacja rozszerzona: `node --test testy/remik.test.mjs testy/catalog.test.mjs testy/syntax.test.mjs` (wynik oczekuje na CI).
 - Weryfikacja: `node --test testy/remik.test.mjs testy/syntax.test.mjs` (24/24).
 - Ukończone i zweryfikowane. Synchronizacja wyboru układu przez akcje multiplayer.
 - [~] W trakcie pracy. Dodano automatyczne ponowienie połączenia gościa i PeerJS reconnect gospodarza. Brak potwierdzenia rzeczywistego stanu po rozłączeniu; wymagany test dwóch rzeczywistych klientów.
@@ -64,12 +65,12 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Do wykonania. Rzeczywista rozgrywka dwóch klientów.
 
 ## ETAP F - Interfejs i wygląd
-- [~] W trakcie pracy. Przegląd katalogu i responsywności.
+- [~] W trakcie pracy. Przegląd katalogu i responsywności; odświeżono oprawę kafli, kontrast, obramowania, podświetlenia, proporcje grafik i układ na telefonie.
 - Ukończone i zweryfikowane. Dodano responsywne kafle, zawijanie kontroli Scrabble i `touch-action` na sterowanych elementach.
 - Ukończone i zweryfikowane. Nagłówek katalogu pokazuje rzeczywistą liczbę 10 gier; test katalogu i HTML przechodzi.
 - Ukończone i zweryfikowane. Liczba gier w nagłówku jest generowana z `GAMES_CATALOG.length`, a nie wpisana statycznie.
-- [~] W trakcie pracy. Spójność 10 kafli i SVG.
-- [~] W trakcie pracy. Czytelność telefon/komputer.
+- [~] W trakcie pracy. Spójność 10 kafli i SVG; nazwy katalogowe są po polsku tam, gdzie nie chodzi o oryginalną nazwę marki/gry; zachowano Scrabble i Icy Tower, a identyfikatory techniczne i adresy gier pozostają bez zmian.
+- [~] W trakcie pracy. Czytelność telefon/komputer; dodano osobne reguły układu dla dużego ekranu, tabletu i telefonu.
 - Ujednolicono część tekstów lobby, pokoi, połączeń i sporów; nie zastępowano mechaniki ani nie zmieniano technicznych nazw wewnętrznych.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.
 - Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.

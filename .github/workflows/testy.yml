@@ -25,3 +25,4 @@ jobs:
         run: node --test testy/game-logic.test.mjs
       - name: Testy zasad Remika 51
         run: node --test testy/remik.test.mjs
+\n

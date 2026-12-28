@@ -242,7 +242,7 @@ test('Panel online: startuje zwinięty i nie zasłania górnej części strony',
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(html,/id="szp-online"[^>]*aria-expanded="false"/);
  assert.match(html,/id="szp-online-body" hidden/);
- assert.match(html,/#szp-online\\{position:fixed;right:14px;bottom:14px;top:auto/);
+ assert.ok(html.includes('#szp-online{position:fixed;right:14px;bottom:14px;top:auto'));
  assert.match(html,/Rozwiń panel/);
  assert.match(html,/panel\\.setAttribute\\('aria-expanded',String\\(expanded\\)\\)/);
 });

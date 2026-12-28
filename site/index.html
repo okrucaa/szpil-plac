@@ -1829,7 +1829,9 @@ const Music = {
     winningBingoPlayer() {
         if(!this.bingo)return null;
         const ranked=Object.entries(this.bingo.scores||{}).sort((a,b)=>b[1]-a[1]);
-        return ranked.length&&ranked[0][1]>0?ranked[0][0]:null;
+        if(!ranked.length||ranked[0][1]<=0)return null;
+        const leaders=ranked.filter(([,score])=>score===ranked[0][1]);
+        return leaders.length===1?leaders[0][0]:null;
     },
     submitBingoGuess(identifier) {
         if(!this.bingo?.active)return;

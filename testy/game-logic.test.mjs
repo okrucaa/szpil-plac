@@ -50,6 +50,9 @@ const nextRoundSource = extractFunction(html, '    nextRound(){');
 const arcadeNet = {roomCode:true,isHost:false};
 const arcade = new Function('Arena', 'App', 'Net', 'return ({' + nextRoundSource + '})')(Arena, App, arcadeNet);
 
+const bingoWinnerSource = extractFunction(html, '    winningBingoPlayer()');
+const bingo = new Function('return ({' + bingoWinnerSource + '})')();
+
 test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
   for (let round = 0; round < 40; round++) {
     const fleet = generateShipFleet();
@@ -193,4 +196,13 @@ test('Icy Tower: gość nie może uruchomić następnej rundy zamiast gospodarza
   arcade.nextRound();
   assert.equal(Arena.state.round,1);
   assert.equal(events.at(-1),'Następną rundę uruchamia gospodarz.');
+});
+
+test('Bingo: remis punktowy nie wybiera arbitralnego zwycięzcy', () => {
+  bingo.bingo={scores:{host:2,guest:2}};
+  assert.equal(bingo.winningBingoPlayer(),null);
+});
+test('Bingo: pojedynczy najwyższy wynik wyznacza zwycięzcę', () => {
+  bingo.bingo={scores:{host:3,guest:1}};
+  assert.equal(bingo.winningBingoPlayer(),'host');
 });

@@ -1,31 +1,38 @@
 # Szpilplac — status przekazania
 
-Stan na 28.12.2026.
+Stan na 28.12.2026, commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`.
 
 ## Repozytorium i bezpieczeństwo
 - Repozytorium: https://github.com/okrucaa/szpil-plac
 - Gałąź robocza: `szpilplac/modernizacja-robocza`
-- Gałąź `main` nie była modyfikowana.
+- `main` nie była modyfikowana.
 - Nie wykonano wdrożenia do Cloudflare ani publikacji produkcyjnej.
+- Ostatni przebieg GitHub Actions: [52222899520](https://github.com/okrucaa/szpil-plac/actions/runs/52222899520) — **success**.
 
-## Co znajduje się w gałęzi
-- `site/index.html` — aktualny interfejs portalu.
-- `site/manifest.json`, `site/sw.js`, `site/icon.svg` — podstawowe pliki aplikacji instalowalnej i pamięci podręcznej.
-- `site/assets/games/` — 11 ilustracji SVG; strona najpierw próbuje PNG, a po błędzie przełącza się na SVG.
-- `cloudflare/turn-worker.js` — pośrednik TURN.
-- `cloudflare/wrangler-turn.toml`, `wrangler-site.toml` — przykładowe ustawienia wdrożeniowe.
-- `docs/` — raporty i instrukcje, w tym audyt z 28.12.2026.
+## Co dodano w tej iteracji
+- `site/scrabble-tiles.js`: 100 płytek w polskim rozkładzie, 2 blanki, losowanie bez zwracania, wartości punktowe, zbieranie słów i punktowanie ruchu.
+- Scrabble: plansza 15×15, pola premiowe, blanki 0 pkt, premia 50 pkt za wyłożenie 7 płytek.
+- Gość nie otrzymuje kolejności płytek pozostałych w worku.
+- Service Worker: `szpilplac-shell-v2`, buforowanie modułu płytek.
+- Nowe testy: `testy/scrabble-tiles.test.mjs`; dodano je do przepływu GitHub Actions.
 
 ## Ważne braki
-1. Pliki PNG nie znajdują się w aktualnym drzewie GitHub. Dostępne są odpowiadające im pliki SVG, ale nie wykonano testu wizualnego w przeglądarce.
-2. Nie wykonano testu w rzeczywistej przeglądarce, na telefonie ani pomiędzy dwoma publicznymi urządzeniami.
-3. Nie zweryfikowano rzeczywistego adresu strony, sekretów TURN ani konfiguracji konta Cloudflare. Domyślna lista dozwolonych źródeł Workera może nie odpowiadać adresowi strony.
-4. Scrabble, Remik 51 i Makao mają niepełne lub uproszczone zasady.
-5. Synchronizacja wieloosobowa i prywatność danych wymagają testów nadużyć, rozłączeń i ponownego łączenia.
+1. Scrabble nadal nie ma słownika ani automatycznej walidacji słów. Nie znaleziono potwierdzonej licencji na osadzenie OSPS; nie kopiować bazy bez zgody/licencji.
+2. Scrabble nie ma jeszcze wymiany płytek, pasowania, pełnego zakończenia partii i rozliczenia końcowego. Nie przetestowano dwóch rzeczywistych klientów.
+3. Remik 51 nadal nie obsługuje dokładania do istniejących układów ani pełnego rozliczenia końca rozdania.
+4. Makao nadal jest uproszczonym wariantem; brak deklaracji „Makao” i kary za brak deklaracji.
+5. Multiplayer nie ma centralnego serwera autorytatywnego ani pełnego testu dwóch urządzeń.
+6. TURN i sekrety Cloudflare nie zostały sprawdzone w panelu.
+7. PNG nie ma w repo; pozostaje 11 SVG jako ścieżka zapasowa. Nie wykonano testu wizualnego w przeglądarce.
+8. Nie wykonano testu przeglądarkowego PWA/offline ani urządzeń mobilnych.
+
+## Produkcja a repozytorium
+Właściciel przesłał zapis strony przez przeglądarkowe „Zapisz stronę jako”. Zapis ma lokalne ścieżki do CSS i PeerJS oraz dodatkowe znaczniki przeglądarki, więc nie jest czystym źródłem wdrożenia. W tej kopii widoczny jest statyczny katalog z nazwą „Słownik 4P”; aktualna gałąź ma dynamiczny katalog i nowsze poprawki. Nie zastępować aktualnej gałęzi tym zapisem ani archiwami V2/Codex.
 
 ## Następny etap
-- Zweryfikować konfigurację TURN w Cloudflare.
-- Dodać testy automatyczne logiki i synchronizacji.
-- Uzupełnić zasady gier.
-- Przeprowadzić testy przeglądarkowe i na dwóch urządzeniach.
-- Dopiero po przeglądzie wyników przygotować osobną propozycję wdrożenia. Nie łączyć tej gałęzi z `main` bez wyraźnej zgody właściciela.
+- Dokończyć walidację ruchów i słownik Scrabble, z poszanowaniem licencji OSPS.
+- Dodać wymianę, pasowanie i zakończenie partii.
+- Następnie rozszerzyć testy Remika i Makao.
+- Przeprowadzić testy dwóch rzeczywistych klientów, PWA i mobilne.
+- Zweryfikować TURN w Cloudflare dopiero z dostępem do panelu.
+- Produkcję wdrażać wyłącznie po osobnej, jawnej zgodzie właściciela.

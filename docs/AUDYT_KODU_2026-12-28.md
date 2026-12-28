@@ -76,3 +76,30 @@ Poprzedni plik statusu twierdził, że katalog ilustracji nie został przeniesio
 ## Ocena
 
 Projekt pozostaje w fazie roboczej. Nie jest gotowy do publikacji. Ten audyt nie oznacza, że wykonano testy przeglądarkowe, testy dwóch urządzeń lub konfigurację Cloudflare.
+
+
+## Uzupełnienie audytu — 28.12.2026
+
+### Porównanie z kopią strony pobraną przez właściciela
+Właściciel przesłał plik HTML zapisany z przeglądarki przez „Zapisz stronę jako” oraz lokalne zasoby CSS i PeerJS. Zapis HTML ma około 226 KB i zawiera dodatkowe znaczniki przeglądarki oraz lokalne ścieżki zasobów. Nie jest to surowa odpowiedź serwera ani pełny eksport Cloudflare, więc nie można z niego odtworzyć całego wdrożenia. W widocznym kodzie kopii katalog gier jest zapisany statycznie, pierwsza gra nazywa się „Słownik 4P”, a lokalne odnośniki CSS/PeerJS pochodzą z zapisu strony. Aktualna gałąź ma katalog generowany z danych gry, nazwę „Scrabble” i dodatkowe poprawki logiki. Nie wolno zastępować gałęzi roboczej tą kopią.
+
+### Scrabble — zmiany wykonane po audycie bazowym
+- Dodano `site/scrabble-tiles.js` z polskim zestawem 100 płytek: 98 liter i 2 blanki; rozkład odpowiada zestawowi PFS.
+- Losowanie używa Fishera–Yatesa, a dobieranie pobiera płytki z jednego worka bez tworzenia nowych liter.
+- Planszę zmieniono z 11×11 na 15×15.
+- Dodano pola premiowe podwójnej/potrójnej litery i słowa; premia działa tylko dla nowych płytek w danym ruchu.
+- Punktacja uwzględnia wszystkie utworzone słowa, w tym słowa krzyżujące się, blanki o wartości 0 i premię 50 pkt za wyłożenie siedmiu płytek.
+- Pierwszy ruch musi utworzyć słowo co najmniej dwuliterowe; błędny układ jest cofany.
+- Gość nie otrzymuje kolejności pozostałych płytek w worku.
+- Service Worker został podniesiony do `szpilplac-shell-v2` i buforuje moduł płytek.
+
+### Testy po zmianach
+- Dodano `testy/scrabble-tiles.test.mjs` i włączono je do `.github/workflows/testy.yml`.
+- Ostatni przebieg dla commitu `d58c6b36` (run `52222899520`) zakończył się powodzeniem; wszystkie kroki testowe TURN, logiki gier, Remika, rozkładu/punktacji Scrabble i charakterystyki Makao/Scrabble przeszły.
+- Nie wykonano testu w prawdziwej przeglądarce ani testu dwóch rzeczywistych klientów.
+
+### Nadal nieukończone
+- Brak licencjonowanego słownika OSPS i automatycznej walidacji każdego słowa.
+- Brak wymiany płytek, pasowania, zakończenia gry i końcowego rozliczenia punktów.
+- Plansza i mechanika multiplayer wymagają testów integracyjnych.
+- Nie uznawać Scrabble za ukończone, dopóki powyższe elementy nie zostaną wykonane i przetestowane.

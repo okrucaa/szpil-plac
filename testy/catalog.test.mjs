@@ -44,6 +44,11 @@ test('Każda gra ma opublikowaną grafikę WebP używaną przez katalog',()=>{
   assert.match(html,/assets\/games\/' \+ safeId \+ '\.webp/);
 });
 
+test('Kafelki WebP nie zawierają już nieużywanych reguł ilustracji SVG',()=>{
+  assert.doesNotMatch(html,/\.game-cover svg|\.game-card:hover \.game-cover svg/);
+  assert.doesNotMatch(html,/\.game-card > div:first-child/);
+});
+
 test('Grafiki kafelków ładują się bez przewijania całej strony',()=>{
   assert.match(html,/loading="eager" decoding="async" fetchpriority="low"/);
 });

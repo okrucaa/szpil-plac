@@ -2,6 +2,8 @@ name = "szpil-turn-api"
 main = "turn-worker.js"
 compatibility_date = "2026-12-28"
 
+[previews]
+
 [vars]
 ALLOWED_ORIGINS = "https://szpilplac.pl,https://www.szpilplac.pl,https://szpilplac.pages.dev,https://szpil-plac-myszka-miki.ciasto44-917.workers.dev,http://127.0.0.1:4173"
 # TURN_KEY_ID is kept as a remote Worker variable and passed by deployment CLI.

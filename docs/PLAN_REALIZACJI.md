@@ -69,7 +69,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Dodano responsywne kafle, zawijanie kontroli Scrabble i `touch-action` na sterowanych elementach.
 - Ukończone i zweryfikowane. Nagłówek katalogu pokazuje rzeczywistą liczbę 10 gier; test katalogu i HTML przechodzi.
 - Ukończone i zweryfikowane. Liczba gier w nagłówku jest generowana z `GAMES_CATALOG.length`, a nie wpisana statycznie.
-- [~] W trakcie pracy. Spójność 10 kafli i SVG; wszystkie tytuły katalogowe mają polskie nazwy, a identyfikatory techniczne i adresy gier pozostają bez zmian.
+- [~] W trakcie pracy. Spójność 10 kafli i SVG; nazwy katalogowe są po polsku tam, gdzie nie chodzi o oryginalną nazwę marki/gry; zachowano Scrabble i Icy Tower, a identyfikatory techniczne i adresy gier pozostają bez zmian.
 - [~] W trakcie pracy. Czytelność telefon/komputer; dodano osobne reguły układu dla dużego ekranu, tabletu i telefonu.
 - Ujednolicono część tekstów lobby, pokoi, połączeń i sporów; nie zastępowano mechaniki ani nie zmieniano technicznych nazw wewnętrznych.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.

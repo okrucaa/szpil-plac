@@ -134,3 +134,7 @@ Strona PFS OSPS online informuje, że prawa do bazy słów należą do Polskiej 
 
 ### Testy
 Dodano testy nowych operacji Scrabble i Remika. Przebieg `52224385382` wykazał powodzenie wszystkich kroków testowych włącznie z nowymi testami Remika; końcowe sprzątanie zadania było jeszcze w toku w chwili odczytu.
+
+
+## Potwierdzenie po iteracji Scrabble/Remik — 28.12.2026
+Kod w commicie `c6d808bf62a491f9ff1eb529fa5e6005baf48077` przeszedł cały przebieg GitHub Actions `52224385382` (completed/success). Dodane testy obejmują wymianę całej podstawki, pasowanie, cofnięcie ruchu, zakończenie i rozliczenie Scrabble oraz dokładanie karty do układu i odtwarzanie talii Remika. Nie są to testy przeglądarkowe ani testy dwóch rzeczywistych klientów.

@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `szpilplac/modernizacja-robocza`  
-Punkt przekazania: `c6d808bf62a491f9ff1eb529fa5e6005baf48077`
+Ostatnia zmiana kodu: `c6d808bf62a491f9ff1eb529fa5e6005baf48077` (dokumentacja aktualizowana osobno; przed kontynuacją pobierz HEAD gałęzi)
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -11,7 +11,7 @@ Punkt przekazania: `c6d808bf62a491f9ff1eb529fa5e6005baf48077`
 - Nie zmieniano domen, DNS ani sekretów.
 
 ## Ostatnie potwierdzone testy
-Przebieg [52224385382](https://github.com/okrucaa/szpil-plac/actions/runs/52224385382): wszystkie kroki testowe zaliczone (TURN, logika gier, katalog i grafiki, prywatność multiplayer, Remik 51, rozkład i punktacja Scrabble, testy Makao/Scrabble). W chwili aktualizacji oczekiwano na zakończenie końcowego kroku sprzątającego zadanie.
+Przebieg [52224385382](https://github.com/okrucaa/szpil-plac/actions/runs/52224385382): **completed / success**. Wszystkie kroki testowe zaliczone: TURN, logika gier, katalog i grafiki, prywatność multiplayer, Remik 51, rozkład i punktacja Scrabble, testy Makao/Scrabble.
 
 ## Zmiany wykonane
 ### Scrabble
@@ -39,9 +39,14 @@ Przebieg [52224385382](https://github.com/okrucaa/szpil-plac/actions/runs/522243
 - `testy/turn-worker.test.mjs`
 - Wszystkie są włączone do GitHub Actions.
 
+### Dodatkowe testy i ograniczenia po ostatniej zmianie
+- Scrabble: testy cofania, pasowania, wymiany całej podstawki i rozliczenia końcowego przechodzą.
+- Remik 51: testy dokładania do układu, odrzucania niepasującej karty i odtwarzania talii przechodzą.
+- Ostatni przebieg kodu to `52224385382` — success.
+
 ## Pozostałe prace / ograniczenia
 1. Scrabble: legalny słownik i automatyczna walidacja, wybór dowolnej liczby płytek do wymiany, test dwóch rzeczywistych klientów.
-2. Remik 51: wybór docelowego układu, dokładniejsza obsługa końca talii i wariantów zasad, test dwóch klientów.
+2. Remik 51: wybór docelowego układu (obecnie automatycznie pierwszy pasujący), pełniejsza obsługa wariantów zasad, test dwóch klientów.
 3. Makao: brak deklaracji „Makao” i kary za brak deklaracji; wariant reguł wymaga zatwierdzenia przez właściciela.
 4. Multiplayer: testy rzeczywistych klientów, autorytatywna walidacja akcji po stronie hosta, odporność na błędne komunikaty i ponowne łączenie.
 5. TURN: domeny CORS i sekrety muszą zostać sprawdzone w Cloudflare; brak dostępu do panelu z tej sesji.

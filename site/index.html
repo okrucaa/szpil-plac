@@ -1302,6 +1302,11 @@
         .remik-melds>div { min-width:0; padding:14px; border:1px solid #ffffff18; border-radius:12px; background:#0b101b88; }
         .meld-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
         .meld-card { padding:7px 10px; border-radius:8px; background:#eee5d3; color:#1e293b; font-weight:800; }
+        .remik-group-list { display:flex; flex-direction:column; gap:8px; margin-top:9px; }
+        .remik-target { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; border:1px solid #ffffff22; border-radius:9px; background:#101827; color:inherit; cursor:pointer; text-align:left; }
+        .remik-target.selected { border-color:#b7ff5a; box-shadow:0 0 0 2px #b7ff5a55; }
+        .remik-target:disabled { opacity:.48; cursor:not-allowed; }
+        .remik-target-label { width:100%; color:var(--text-muted); font-size:11px; }
         .remik-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
         @media(max-width:600px){.remik-melds{grid-template-columns:1fr}.remik-actions .btn{flex:1 1 100%}}
 
@@ -2612,6 +2617,7 @@ const Arena = {
                 meldGroups: id === 'remik' ? [[], []] : undefined,
                 opened: id === 'remik' ? [false, false] : undefined,
                 selected: id === 'remik' ? [[], []] : undefined,
+                selectedMeld: id === 'remik' ? [null, null] : undefined,
                 hasDrawn: id === 'remik' ? [false, false] : undefined,
                 pendingDraw: 0,
                 lastAction: ''
@@ -2716,15 +2722,25 @@ const Arena = {
             const activeHandIdx = Net.isHost || !Net.roomCode ? 0 : 1;
             const hand = s.hands[activeHandIdx] || [];
             const selected = s.selected?.[activeHandIdx] || [];
+            const selectedMeld = s.selectedMeld?.[activeHandIdx];
+            const opponentIdx = activeHandIdx === 0 ? 1 : 0;
             const topCard = s.discard[s.discard.length - 1];
             const isMyTurn = s.turn === activeHandIdx;
+            const renderMeldGroups = (owner, label) => {
+                const groups = s.meldGroups?.[owner] || [];
+                return `<div><b>${label}</b><div class="remik-group-list">${groups.map((group,meldIdx)=>{
+                    const isTarget = selectedMeld?.owner === owner && selectedMeld?.meldIdx === meldIdx;
+                    return `<button type="button" class="remik-target ${isTarget?'selected':''}" onclick="Engines.remikSelectTarget(${activeHandIdx},${owner},${meldIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||!s.opened[activeHandIdx]?'disabled':''} aria-pressed="${isTarget}"><span class="remik-target-label">Układ ${meldIdx+1} · ${isTarget?'wybrany cel':'wybierz jako cel'}</span>${group.map(c=>`<span class="meld-card">${c.r}${c.s}</span>`).join('')}</button>`;
+                }).join('')||'<span class="challenge-note">Jeszcze nic nie wyłożono</span>'}</div></div>`;
+            };
             turnEl.textContent = `Remik 51 · Tura gracza ${s.turn + 1} · ${s.opened[activeHandIdx] ? 'Otwarte' : 'Próg 51 pkt'}`;
             stage.innerHTML = `<div class="card-table remik-table">
                 <div class="arcade-chip">${isMyTurn ? (s.hasDrawn[activeHandIdx] ? 'DOBRANO · ZAGRAJ UKŁAD LUB ODRZUĆ' : 'TWOJA TURA · DOBIERZ KARTĘ') : `RUCH GRACZA ${s.turn + 1}`}</div>
                 <div class="table-center"><button class="playing-card back" onclick="Engines.remikDraw(${activeHandIdx},false)" ${!isMyTurn||s.hasDrawn[activeHandIdx]?'disabled':''}>TALIA<br>${s.deck.length}</button><button class="playing-card ${topCard.red?'red':''}" onclick="Engines.remikDraw(${activeHandIdx},true)" ${!isMyTurn||s.hasDrawn[activeHandIdx]?'disabled':''}><span>${topCard.r}</span><span style="align-self:center;font-size:22px;">${topCard.s}</span><span style="align-self:flex-end;">ODRZUT</span></button></div>
-                <div class="remik-melds"><div><b>Twój stół</b><div class="meld-row">${(s.melded[activeHandIdx]||[]).map(c=>`<span class="meld-card">${c.r}${c.s}</span>`).join('')||'<span class="challenge-note">Jeszcze nic nie wyłożono</span>'}</div></div><div><b>Stół rywala</b><div class="meld-row">${(s.melded[activeHandIdx===0?1:0]||[]).map(c=>`<span class="meld-card">${c.r}${c.s}</span>`).join('')||'<span class="challenge-note">Jeszcze nic nie wyłożono</span>'}</div></div></div>
+                <div class="remik-melds">${renderMeldGroups(activeHandIdx,'Twój stół')}${renderMeldGroups(opponentIdx,'Stół rywala')}</div>
                 <div style="width:100%;text-align:center;"><div class="panel-label">Twoje karty · zaznaczone: ${selected.length}</div><div class="hand-row">${hand.map((c,idx)=>`<button class="playing-card ${c.red?'red':''} ${selected.includes(idx)?'selected':''}" onclick="Engines.remikSelect(${activeHandIdx},${idx})"><span>${c.r}</span><span style="align-self:center;font-size:22px;">${c.s}</span><span style="align-self:flex-end;">${c.r}</span></button>`).join('')}</div></div>
-                <div class="remik-actions"><button class="btn btn-gold" onclick="Engines.remikMeld(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length<3?'disabled':''}>Wyłóż układ</button><button class="btn" onclick="Engines.remikDiscard(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1?'disabled':''}>Odrzuć zaznaczoną kartę</button><button class="btn" onclick="Engines.remikLayoff(${activeHandIdx},${selected[0]})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1||!s.opened[activeHandIdx]?"disabled":""}>Dołóż do układu</button></div>
+                <div class="remik-actions"><button class="btn btn-gold" onclick="Engines.remikMeld(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length<3?'disabled':''}>Wyłóż układ</button><button class="btn" onclick="Engines.remikDiscard(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1?'disabled':''}>Odrzuć zaznaczoną kartę</button><button class="btn" onclick="Engines.remikLayoff(${activeHandIdx},${selected[0]},${selectedMeld?.owner},${selectedMeld?.meldIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1||!s.opened[activeHandIdx]||!selectedMeld?"disabled":""}>Dołóż do wybranego układu</button></div>
+                <p class="challenge-note">${selectedMeld?'Wybrany cel: gracz '+(selectedMeld.owner+1)+', układ '+(selectedMeld.meldIdx+1)+'.':'Wybierz konkretny układ jako cel dołożenia.'}</p>
                 <p class="challenge-note">Układ: minimum 3 kolejne karty w jednym kolorze albo 3–4 karty tej samej wartości. Pierwsze wyłożenie musi mieć łącznie minimum 51 punktów.</p>
             </div>`;
         } else if (id === 'scrabble') {
@@ -2892,9 +2908,11 @@ const Engines = {
             scrabbleUndoTurn: () => this.scrabbleUndoTurn(1, 1),
             scrabbleExchangeAll: () => this.scrabbleExchangeAll(1, 1),
             remikSelect: () => this.remikSelect(1, p.cardIdx, 1),
+            remikSelectTarget: () => this.remikSelectTarget(1, p.owner, p.meldIdx, 1),
             remikDraw: () => this.remikDraw(1, !!p.fromDiscard, 1),
             remikMeld: () => this.remikMeld(1, 1),
-            remikDiscard: () => this.remikDiscard(1, 1)
+            remikDiscard: () => this.remikDiscard(1, 1),
+            remikLayoff: () => this.remikLayoff(1, p.cardIdx, p.owner, p.meldIdx, 1)
         };
         if (actions[action]) actions[action]();
     },
@@ -3019,21 +3037,30 @@ const Engines = {
         s.roundScores=s.roundScores||[0,0];s.roundScores[winner]=(s.roundScores[winner]||0)+penalty;s.roundScores[loser]=(s.roundScores[loser]||0)-penalty;
         s.winner=winner;s.finalPenalty=penalty;App.recordMatch(winner===0);App.toast('Koniec rozdania. Gracz '+(winner+1)+' wygrywa; rozliczenie '+penalty+' pkt.');
     },
-    remikLayoff(handIdx,cardIdx,actorIndex){
+    remikLayoff(handIdx,cardIdx,owner,meldIdx,actorIndex){
         const chosen=Number.isInteger(cardIdx)?cardIdx:(Arena.state.selected?.[handIdx]||[])[0];
-        if(this.request('remikLayoff',{cardIdx:chosen},actorIndex))return;
+        if(this.request('remikLayoff',{cardIdx:chosen,owner,meldIdx},actorIndex))return;
         const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
         const indices=s.selected[handIdx]||[];if(indices.length!==1||indices[0]!==chosen){App.toast('Zaznacz dokładnie jedną kartę.');return;}
         const card=s.hands[handIdx][chosen];if(!card)return;
         if(!Array.isArray(s.meldGroups))s.meldGroups=[[],[]];
-        for(let owner=0;owner<2;owner++)for(const group of s.meldGroups[owner]||[]){
-            if(this.validMeld([...group,card])){
-                group.push(card);s.melded[owner].push(card);s.hands[handIdx].splice(chosen,1);s.selected[handIdx]=[];
-                if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
-                Arena.sync();Arena.render();return;
-            }
-        }
-        App.toast('Ta karta nie pasuje do żadnego wyłożonego układu.');
+        const target=s.selectedMeld?.[handIdx];
+        if(!target){App.toast('Wybierz konkretny układ jako cel dołożenia.');return;}
+        if(!Number.isInteger(owner)||!Number.isInteger(meldIdx)||target.owner!==owner||target.meldIdx!==meldIdx){App.toast('Wybrany cel układu nie zgadza się.');return;}
+        const group=s.meldGroups[owner]?.[meldIdx];
+        if(![0,1].includes(owner)||!Array.isArray(group)){App.toast('Wybrany układ już nie istnieje.');return;}
+        if(!this.validMeld([...group,card])){App.toast('Ta karta nie pasuje do wybranego układu.');return;}
+        group.push(card);s.melded[owner].push(card);s.hands[handIdx].splice(chosen,1);s.selected[handIdx]=[];s.selectedMeld[handIdx]=null;
+        if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
+        Arena.sync();Arena.render();
+    },
+    remikSelectTarget(handIdx,owner,meldIdx,actorIndex){
+        if(this.request('remikSelectTarget',{owner,meldIdx},actorIndex))return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
+        if(![0,1].includes(owner)||!Number.isInteger(meldIdx)||!Array.isArray(s.meldGroups?.[owner]?.[meldIdx]))return;
+        if(!Array.isArray(s.selectedMeld))s.selectedMeld=[null,null];
+        s.selectedMeld[handIdx]={owner,meldIdx};
+        Arena.sync();Arena.render();
     },
     remikSelect(handIdx,cardIdx,actorIndex){
         if(this.request('remikSelect',{cardIdx},actorIndex))return;
@@ -3050,7 +3077,7 @@ const Engines = {
             if(!s.deck.length){App.toast('Nie ma już kart do dobrania.');return;}
             s.hands[handIdx].push(s.deck.pop());
         }
-        s.hasDrawn[handIdx]=true;s.selected[handIdx]=[];Arena.sync();Arena.render();
+        s.hasDrawn[handIdx]=true;s.selected[handIdx]=[];if(Array.isArray(s.selectedMeld))s.selectedMeld[handIdx]=null;Arena.sync();Arena.render();
     },
     remikMeld(handIdx,actorIndex){
         if(this.request('remikMeld',{},actorIndex))return;
@@ -3063,7 +3090,7 @@ const Engines = {
         if(!Array.isArray(s.meldGroups))s.meldGroups=[[],[]];
         s.meldGroups[handIdx].push(...groups.map(group=>group.slice()));
         s.melded[handIdx].push(...cards);for(const i of indices.reverse())s.hands[handIdx].splice(i,1);
-        s.opened[handIdx]=true;s.selected[handIdx]=[];
+        s.opened[handIdx]=true;s.selected[handIdx]=[];if(Array.isArray(s.selectedMeld))s.selectedMeld[handIdx]=null;
         if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
         Arena.sync();Arena.render();
     },
@@ -3072,7 +3099,7 @@ const Engines = {
         const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
         const indices=s.selected[handIdx]||[];if(indices.length!==1){App.toast('Zaznacz dokładnie jedną kartę do odrzucenia.');return;}
         const idx=indices[0],card=s.hands[handIdx][idx];if(!card)return;
-        s.hands[handIdx].splice(idx,1);s.discard.push(card);s.selected[handIdx]=[];s.hasDrawn[handIdx]=false;
+        s.hands[handIdx].splice(idx,1);s.discard.push(card);s.selected[handIdx]=[];s.hasDrawn[handIdx]=false;if(Array.isArray(s.selectedMeld))s.selectedMeld[handIdx]=null;
         if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
         else s.turn=handIdx===0?1:0;
         Arena.sync();Arena.render();

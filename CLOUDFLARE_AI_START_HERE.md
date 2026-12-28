@@ -8,7 +8,7 @@ To jest istniejący projekt produkcyjny rozwijany ostrożnie. Twoim zadaniem jes
 - Pracuj wyłącznie na gałęzi: `szpilplac/modernizacja-robocza`
 - Nie zmieniaj `main`, nie scalaj zmian i nie wdrażaj produkcji.
 - Przed pierwszym zapisem pobierz aktualny stan gałęzi i sprawdź, czy nie pojawiły się nowsze commity.
-- Aktualny punkt przekazania (może być już nieaktualny po synchronizacji): `d6395b2be53260de88eec924afb6571f2b5c42b2`
+- Aktualny punkt przekazania (może być już nieaktualny po synchronizacji): `51e855dc1be1df7d1de04c466712f9908238f1ef`
 - Publikację na Cloudflare Pages/Workers wykonuj dopiero po osobnej, jawnej zgodzie właściciela.
 
 ## 2. Najważniejszy cel
@@ -82,7 +82,7 @@ Nie raportuj samego planu jako wykonanej pracy. Nie pytaj właściciela o potwie
 
 
 ## 7. Najnowszy stan prac — 28.12.2026
-Punkt odniesienia: commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`. Ostatni przebieg GitHub Actions: `52223220975` — zakończony powodzeniem.
+Punkt odniesienia: commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`. Ostatni przebieg GitHub Actions: `52223295973` — zakończony powodzeniem.
 
 W gałęzi dodano:
 - `site/scrabble-tiles.js`: prawidłowy polski zestaw 100 płytek (98 liter i 2 blanki), losowanie Fishera–Yatesa, dobieranie z jednego worka, wartości liter, rozpoznawanie słów na planszy i punktowanie wielu słów w ruchu;

@@ -110,3 +110,7 @@ Właściciel przesłał plik HTML zapisany z przeglądarki przez „Zapisz stron
 - Dodano testy `testy/catalog.test.mjs`: sprawdzają 11 oczekiwanych identyfikatorów gier, unikalność, opisy, zasady i istnienie odpowiadających plików SVG.
 - W interfejsie Scrabble dodano jawny odnośnik do OSPS online. Automatyczna walidacja nadal nie istnieje; OSPS jest dostępny online, a pełna wersja jest dystrybuowana jako produkt elektroniczny. Nie ustalono publicznego API ani licencji na osadzenie bazy w projekcie.
 - Przebieg GitHub Actions `52223220975` dla commitu `d6395b2b` zakończył się powodzeniem.
+
+
+### Potwierdzenie ograniczeń OSPS
+Strona PFS OSPS online informuje, że prawa do bazy słów należą do Polskiej Federacji Scrabble, a automatyczne pobieranie wyników, przetwarzanie w programach i wykorzystanie komercyjne OSPS online są zabronione. Dlatego nie wolno budować integracji przez skrobanie strony ani pobierać bazy. W projekcie pozostaje wyłącznie ręczny odnośnik do OSPS online do użytku osobistego po zgłoszeniu sporu. Automatyczna walidacja wymaga osobnej, legalnej licencji/zgody albo innego słownika z licencją dopuszczającą takie użycie.

@@ -2982,10 +2982,10 @@ const Engines = {
     },
     cardPoints(card){return card.r==='A'?11:['K','Q','J'].includes(card.r)?10:Number(card.r)||0;},
     validMeld(cards){
-        if(!Array.isArray(cards)||cards.length<3||cards.length>4)return false;
+        if(!Array.isArray(cards)||cards.length<3)return false;
         if(cards.some(c=>!c||typeof c.r!=='string'||typeof c.s!=='string'))return false;
         // Grupa: ta sama wartość, różne kolory; nie wolno powtórzyć koloru.
-        const sameRank=cards.every(c=>c.r===cards[0].r)&&new Set(cards.map(c=>c.s)).size===cards.length;
+        const sameRank=cards.length<=4&&cards.every(c=>c.r===cards[0].r)&&new Set(cards.map(c=>c.s)).size===cards.length;
         // Sekwens może używać asa nisko (A-2-3) albo wysoko (Q-K-A),
         // ale nie może zawijać (K-A-2) ani zawierać duplikatów.
         const rankValues={A:1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,J:11,Q:12,K:13};
@@ -3027,7 +3027,6 @@ const Engines = {
         const card=s.hands[handIdx][chosen];if(!card)return;
         if(!Array.isArray(s.meldGroups))s.meldGroups=[[],[]];
         for(let owner=0;owner<2;owner++)for(const group of s.meldGroups[owner]||[]){
-            if(group.length>=4)continue;
             if(this.validMeld([...group,card])){
                 group.push(card);s.melded[owner].push(card);s.hands[handIdx].splice(chosen,1);s.selected[handIdx]=[];
                 if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);

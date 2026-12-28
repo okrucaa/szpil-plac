@@ -19,6 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Kontrola składni strony i PWA
+        run: node --test testy/syntax.test.mjs
       - name: Testy rzeczywistego kodu TURN
         run: node --test testy/turn-worker.test.mjs
       - name: Testy logiki gier z kodu strony

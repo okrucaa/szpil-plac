@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+
+const root=path.resolve('site');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+
+test('HTML: wszystkie skrypty osadzone mają poprawną składnię JavaScript',()=>{
+  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scripts.length>0,'Nie znaleziono skryptów');
+  let checked=0;
+  for(const [,attrs,body] of scripts){
+    if(/\bsrc\s*=/.test(attrs)||!body.trim())continue;
+    new vm.Script(body,{filename:'site/index.html:inline-script-'+(++checked)});
+  }
+  assert.ok(checked>0,'Nie sprawdzono żadnego skryptu osadzonego');
+});
+
+test('JavaScript: moduł płytek i Service Worker mają poprawną składnię',()=>{
+  new vm.Script(fs.readFileSync(path.join(root,'scrabble-tiles.js'),'utf8'),{filename:'scrabble-tiles.js'});
+  new vm.Script(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{filename:'sw.js'});
+});
+
+test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
+  assert.ok(manifest.name||manifest.short_name);
+  assert.ok(manifest.start_url);
+  assert.ok(manifest.display);
+});

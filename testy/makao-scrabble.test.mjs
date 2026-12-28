@@ -13,12 +13,12 @@ function extract(name){
  for(let i=start;i<html.length;i++){const c=html[i];if(q){if(esc){esc=false;continue}if(c==='\\\\'){esc=true;continue}if(c==="'"||c==='"'){if(c===q)q=null;continue}continue}if(c==="'"||c==='"'){q=c;continue}if(c==='`'){tmpl=!tmpl;continue}if(tmpl)continue;if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(m.index,i+1);}
  throw Error('Nie zamknięto '+name);
 }
-const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleFinish'].map(extract).join(',');
+const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleExchange','scrabbleSetExchangeMode','scrabbleToggleExchange','scrabbleFinish','applyRemoteAction'].map(extract).join(',');
 const notices=[];const Arena={currentGameId:'makao',state:{},sync(){},render(){}};
 const App={toast(x){notices.push(x)},recordMatch(){}};
-const Net={roomCode:false,isHost:true,requestGameAction(){}};
+const Net={roomCode:false,isHost:true,connections:[],requestGameAction(){}};
 const shuffleInPlace=a=>a;
-function engine(){return new Function('Arena','App','Net','shuffleInPlace','ScrabbleTiles','return ({request(){return false},'+source+'})')(Arena,App,Net,shuffleInPlace,ScrabbleTiles)}
+function engine(shuffler=shuffleInPlace){return new Function('Arena','App','Net','shuffleInPlace','ScrabbleTiles','return ({request(){return false},'+source+'})')(Arena,App,Net,shuffler,ScrabbleTiles)}
 function reset(){notices.length=0;Arena.currentGameId='makao';Arena.state={turn:0,hands:[[{r:'2',s:'♠'},{r:'7',s:'♥'},{r:'Q',s:'♦'},{r:'J',s:'♣'}],[{r:'9',s:'♣'}]],discard:[{r:'5',s:'♠'}],deck:[{r:'A',s:'♥'},{r:'K',s:'♣'},{r:'3',s:'♦'}],pendingDraw:0};}
 test('Makao: niepasująca karta jest blokowana, dama może wejść na dowolną',()=>{reset();const e=engine();e.cardPlay(0,1);assert.equal(Arena.state.hands[0].length,4);assert.match(notices.at(-1),/pasować/);e.cardPlay(0,2);assert.equal(Arena.state.discard.at(-1).r,'Q');assert.equal(Arena.state.turn,1);});
 test('Makao: dwójki i trójki kumulują karę, zwykła karta jej nie przebija',()=>{reset();const e=engine();e.cardPlay(0,0);assert.equal(Arena.state.pendingDraw,2);Arena.state.turn=0;Arena.state.hands[0].push({r:'3',s:'♥'});e.cardPlay(0,3);assert.equal(Arena.state.pendingDraw,5);Arena.state.hands[0].push({r:'8',s:'♠'});Arena.state.turn=0;e.cardPlay(0,3);assert.equal(Arena.state.pendingDraw,5);assert.match(notices.at(-1),/dwójkę lub trójkę/);});
@@ -52,6 +52,50 @@ test('Scrabble: wymiana całej podstawki dobiera przed zwrotem starych płytek',
  assert.deepEqual(Arena.state.racks[0],['K','O','T']);
  assert.equal(Arena.state.tileBag.length,8);
  assert.equal(Arena.state.scorelessTurns,1);assert.equal(Arena.state.turn,1);
+});
+test('Scrabble: wymiana wybiera dowolne płytki, zwraca je, miesza worek i dobiera dokładnie tyle samo',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,scorelessTurns:0,racks:[['A','B','C','D'],['E']],tileBag:['K','O','T','R'],turnPlacements:[],selectedTile:2,exchangeSelection:[1,3],exchangeMode:true,board:Array(225).fill(''),scores:[0,0]};
+ let shuffledBag;
+ engine(bag=>{shuffledBag=bag.slice();bag.reverse();return bag}).scrabbleExchange(0);
+ assert.deepEqual(shuffledBag,['K','O','T','R','B','D']);
+ assert.deepEqual(Arena.state.racks[0],['A','C','D','B']);
+ assert.deepEqual(Arena.state.tileBag,['R','T','O','K']);
+ assert.equal(Arena.state.selectedTile,null);
+ assert.deepEqual(Arena.state.exchangeSelection,[]);
+ assert.equal(Arena.state.exchangeMode,false);
+ assert.equal(Arena.state.turn,1);
+});
+test('Scrabble: wymiana bez zaznaczenia jest odrzucana',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,racks:[['A','B'],['C']],tileBag:['D'],turnPlacements:[],exchangeSelection:[],board:Array(225).fill(''),scores:[0,0]};
+ engine().scrabbleExchange(0);
+ assert.deepEqual(Arena.state.racks[0],['A','B']);
+ assert.deepEqual(Arena.state.tileBag,['D']);
+ assert.match(notices.at(-1),/co najmniej jedną/);
+});
+test('Scrabble: wymiana większa od worka jest odrzucana bez zmiany stanu',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,racks:[['A','B','C'],['D']],tileBag:['E'],turnPlacements:[],board:Array(225).fill(''),scores:[0,0]};
+ engine().scrabbleExchange(0,[0,2]);
+ assert.deepEqual(Arena.state.racks[0],['A','B','C']);
+ assert.deepEqual(Arena.state.tileBag,['E']);
+ assert.equal(Arena.state.turn,0);
+ assert.match(notices.at(-1),/co najmniej tyle/);
+});
+test('Scrabble: zaznaczenie do wymiany można odznaczyć bez zmiany płytki do planszy',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,racks:[['A','B','C'],['D']],tileBag:[],turnPlacements:[],selectedTile:1,exchangeSelection:[],exchangeMode:true,board:Array(225).fill(''),scores:[0,0]};
+ const e=engine();e.scrabbleToggleExchange(0);e.scrabbleToggleExchange(2);e.scrabbleToggleExchange(0);
+ assert.deepEqual(Arena.state.exchangeSelection,[2]);
+ assert.equal(Arena.state.selectedTile,1);
+});
+test('Scrabble: akcja multiplayer mapuje zaznaczone indeksy do wymiany gościa',()=>{
+ Arena.currentGameId='scrabble';Net.isHost=true;Net.connections=[{peer:'guest',open:true}];
+ const e=engine();let received;e.scrabbleExchange=(playerIdx,indices,actorIdx)=>{received={playerIdx,indices,actorIdx}};
+ e.applyRemoteAction('guest','scrabbleExchange',{tileIndices:[1,4]});
+ assert.deepEqual(received,{playerIdx:1,indices:[1,4],actorIdx:1});
+ Net.connections=[];
 });
 test('Scrabble: wyjście z pustym workiem rozlicza pozostałe płytki przeciwnika',()=>{
  Arena.currentGameId='scrabble';

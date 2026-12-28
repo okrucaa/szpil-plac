@@ -919,6 +919,8 @@
             display: flex;
             gap: 8px;
             margin-top: 16px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
         .tile-btn {
@@ -940,6 +942,18 @@
         .tile-btn.selected {
             border-color: var(--accent-gold);
             transform: translateY(-4px);
+        }
+
+        .tile-btn.exchange-selected {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px #3b82f688, 0 3px 6px #0005;
+        }
+
+        .scrabble-exchange-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         /* Toast Notification */
@@ -2629,6 +2643,8 @@ const Arena = {
                 racks: [ScrabbleTiles.draw(tileBag, 7), ScrabbleTiles.draw(tileBag, 7)],
                 tileBag,
                 selectedTile: null,
+                exchangeSelection: [],
+                exchangeMode: false,
                 scores: [0, 0],
                 turnPlacements: [],
                 turn: 0,
@@ -2763,12 +2779,15 @@ const Arena = {
                 </div>
                 <div class="rack-tiles">
                     ${rack.map((letter, idx) => `
-                        <button class="tile-btn ${s.selectedTile === idx ? 'selected' : ''}" onclick="Engines.scrabbleSelect(${idx})">${letter === '?' ? '□' : letter}</button>
+                        <button class="tile-btn ${s.exchangeMode ? ((s.exchangeSelection||[]).includes(idx) ? 'exchange-selected' : '') : (s.selectedTile === idx ? 'selected' : '')}" onclick="Engines.${s.exchangeMode ? 'scrabbleToggleExchange' : 'scrabbleSelect'}(${idx})" ${s.gameOver?'disabled':''}>${letter === '?' ? '□' : letter}</button>
                     `).join('')}
                     <button class="btn btn-gold btn-sm" onclick="Engines.scrabbleEndTurn(${activeIdx})" ${s.gameOver?'disabled':''}>Zatwierdź ruch</button>
                     <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleUndoTurn(${activeIdx})" ${s.gameOver || !(s.turnPlacements||[]).length ? "disabled" : ""}>Cofnij ruch</button>
                     <button class="btn btn-secondary btn-sm" onclick="Engines.scrabblePass(${activeIdx})" ${s.gameOver?'disabled':''}>Pasuj</button>
-                    <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchangeAll(${activeIdx})" ${s.gameOver || (s.tileBagCount ?? (s.tileBag||[]).length)<7?'disabled':''}>Wymień 7 płytek</button>
+                    <div class="scrabble-exchange-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleSetExchangeMode(${activeIdx})" ${s.gameOver || (s.turnPlacements||[]).length ? 'disabled' : ''}>${s.exchangeMode ? 'Anuluj wybór' : 'Wybierz płytki do wymiany'}</button>
+                        ${s.exchangeMode ? `<span class="challenge-note">Wybrane do wymiany: ${(s.exchangeSelection||[]).length}</span><button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchange(${activeIdx})" ${(s.exchangeSelection||[]).length<1 || (s.tileBagCount ?? (s.tileBag||[]).length)<(s.exchangeSelection||[]).length || s.gameOver || (s.turnPlacements||[]).length ? 'disabled' : ''}>Potwierdź wymianę</button>` : ''}
+                    </div>
                 </div>
                 <p class="challenge-note">${s.gameOver ? 'Koniec partii: '+s.finalReason+'. Wynik końcowy: '+s.scores[0]+' : '+s.scores[1] : 'Worek: '+(s.tileBagCount ?? (s.tileBag||[]).length)+' płytek · Bez punktów przez: '+(s.scorelessTurns||0)+'/6 tur.'} Sprawdzanie słów nie jest automatyczne; sporne wyrazy sprawdź w <a href="https://www.pfs.org.pl/osps.php" target="_blank" rel="noopener noreferrer">Oficjalnym Słowniku Polskiego Scrabblisty</a>.</p>
             `;
@@ -2907,6 +2926,7 @@ const Engines = {
             scrabblePass: () => this.scrabblePass(1, 1),
             scrabbleUndoTurn: () => this.scrabbleUndoTurn(1, 1),
             scrabbleExchangeAll: () => this.scrabbleExchangeAll(1, 1),
+            scrabbleExchange: () => this.scrabbleExchange(1, p.tileIndices, 1),
             remikSelect: () => this.remikSelect(1, p.cardIdx, 1),
             remikSelectTarget: () => this.remikSelectTarget(1, p.owner, p.meldIdx, 1),
             remikDraw: () => this.remikDraw(1, !!p.fromDiscard, 1),
@@ -3107,6 +3127,22 @@ const Engines = {
     scrabbleSelect(tileIdx){
         const idx=Net.roomCode&&!Net.isHost?1:0;const s=Arena.state;if(s.turn!==idx&&Net.roomCode){App.toast('Poczekaj na swoją kolej.');return;}s.selectedTile=tileIdx;Arena.render();
     },
+    scrabbleSetExchangeMode(playerIdx){
+        const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx)return;
+        if((s.turnPlacements||[]).length){App.toast('Najpierw zatwierdź albo cofnij wyłożone płytki.');return;}
+        s.exchangeMode=!s.exchangeMode;
+        if(!s.exchangeMode)s.exchangeSelection=[];
+        Arena.render();
+    },
+    scrabbleToggleExchange(tileIdx){
+        const idx=Net.roomCode&&!Net.isHost?1:0;const s=Arena.state;
+        if(!s||s.gameOver||s.turn!==idx){App.toast('Poczekaj na swoją kolej.');return;}
+        if(!s.exchangeMode||(s.turnPlacements||[]).length||!Number.isInteger(tileIdx)||!s.racks?.[idx]?.[tileIdx])return;
+        if(!Array.isArray(s.exchangeSelection))s.exchangeSelection=[];
+        const selected=s.exchangeSelection.indexOf(tileIdx);
+        if(selected>=0)s.exchangeSelection.splice(selected,1);else s.exchangeSelection.push(tileIdx);
+        Arena.render();
+    },
     scrabblePlace(playerIdx,cellIdx,actorIndex,tileIdx,blankLetter){
         const s=Arena.state;
         if(actorIndex===undefined&&Net.roomCode&&!Net.isHost){
@@ -3134,7 +3170,7 @@ const Engines = {
         s.board[cellIdx]=letter;s.racks[playerIdx].splice(selected,1);
         if(!Array.isArray(s.blankCells))s.blankCells=[];
         if(isBlank)s.blankCells.push(cellIdx);
-        s.turnPlacements.push({cellIdx,letter,originalTile:tile,isBlank});s.selectedTile=null;
+        s.turnPlacements.push({cellIdx,letter,originalTile:tile,isBlank});s.selectedTile=null;s.exchangeSelection=[];s.exchangeMode=false;
         Arena.sync();Arena.render();
     },
     scrabbleFinish(s, reason, wentOutPlayer = null){
@@ -3157,7 +3193,7 @@ const Engines = {
             s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);
             if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);
         }
-        s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();
+        s.turnPlacements=[];s.selectedTile=null;s.exchangeSelection=[];s.exchangeMode=false;Arena.sync();Arena.render();
     },
     scrabblePass(playerIdx,actorIndex){
         if(this.request('scrabblePass',{},actorIndex))return;
@@ -3166,21 +3202,37 @@ const Engines = {
         s.scorelessTurns=(s.scorelessTurns||0)+1;
         if(s.scorelessTurns>=6){this.scrabbleFinish(s,'sześć kolejnych tur bez punktów');}
         else s.turn=playerIdx===0?1:0;
+        s.exchangeSelection=[];s.exchangeMode=false;s.selectedTile=null;
         Arena.sync();Arena.render();
     },
     scrabbleExchangeAll(playerIdx,actorIndex){
         if(this.request('scrabbleExchangeAll',{},actorIndex))return;
         const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx)return;
         if((s.turnPlacements||[]).length){App.toast('Najpierw zatwierdź albo cofnij wyłożone płytki.');return;}
-        if(!Array.isArray(s.tileBag)||s.tileBag.length<7){App.toast('Wymiana wymaga co najmniej 7 płytek w worku.');return;}
-        const oldRack=s.racks[playerIdx].slice();
-        const replacement=ScrabbleTiles.draw(s.tileBag,oldRack.length);
-        s.racks[playerIdx]=replacement;
-        s.tileBag.push(...oldRack);shuffleInPlace(s.tileBag);
+        this.scrabbleExchange(playerIdx,(s.racks[playerIdx]||[]).map((_,idx)=>idx),actorIndex);
+    },
+    scrabbleExchange(playerIdx,tileIndices,actorIndex){
+        const s=Arena.state;
+        const selection=tileIndices===undefined?s?.exchangeSelection:tileIndices;
+        if(this.request('scrabbleExchange',{tileIndices:Array.isArray(selection)?selection:[]},actorIndex))return;
+        if(!s||s.gameOver||s.turn!==playerIdx){App.toast('Poczekaj na swoją kolej.');return;}
+        if((s.turnPlacements||[]).length){App.toast('Najpierw zatwierdź albo cofnij wyłożone płytki.');return;}
+        const rack=s.racks?.[playerIdx];
+        if(!Array.isArray(rack)||!Array.isArray(selection)){App.toast('Zaznacz co najmniej jedną płytkę do wymiany.');return;}
+        const indices=[...new Set(selection)];
+        if(!indices.length){App.toast('Zaznacz co najmniej jedną płytkę do wymiany.');return;}
+        if(indices.some(idx=>!Number.isInteger(idx)||idx<0||idx>=rack.length)){App.toast('Nieprawidłowy wybór płytek.');return;}
+        if(!Array.isArray(s.tileBag)||s.tileBag.length<indices.length){App.toast('W worku musi być co najmniej tyle płytek, ile wymieniasz.');return;}
+        const returned=indices.map(idx=>rack[idx]);
+        for(const idx of indices.sort((a,b)=>b-a))rack.splice(idx,1);
+        s.tileBag.push(...returned);
+        shuffleInPlace(s.tileBag);
+        rack.push(...ScrabbleTiles.draw(s.tileBag,returned.length));
         s.scorelessTurns=(s.scorelessTurns||0)+1;
         if(s.scorelessTurns>=6)this.scrabbleFinish(s,'sześć kolejnych tur bez punktów');
         else s.turn=playerIdx===0?1:0;
-        s.selectedTile=null;Arena.sync();Arena.render();
+        s.selectedTile=null;s.exchangeSelection=[];s.exchangeMode=false;
+        Arena.sync();Arena.render();
     },
     scrabbleEndTurn(playerIdx,actorIndex){
         if(this.request('scrabbleEndTurn',{},actorIndex))return;
@@ -3210,7 +3262,7 @@ const Engines = {
         s.scores[playerIdx]+=score;s.scorelessTurns=0;
         const needed=Math.max(0,7-s.racks[playerIdx].length);
         if(needed&&Array.isArray(s.tileBag)&&s.tileBag.length)s.racks[playerIdx].push(...s.tileBag.splice(0,needed));
-        s.turnPlacements=[];s.turn=playerIdx===0?1:0;s.selectedTile=null;
+        s.turnPlacements=[];s.turn=playerIdx===0?1:0;s.selectedTile=null;s.exchangeSelection=[];s.exchangeMode=false;
         if(s.tileBag.length===0&&s.racks[playerIdx].length===0)this.scrabbleFinish(s,'wyczerpano płytki',playerIdx);
         Arena.sync();Arena.render();
     }

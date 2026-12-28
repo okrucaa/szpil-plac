@@ -153,3 +153,25 @@ test('Remik 51: po zakończeniu rozdania blokuje wyłożenie i dokładanie',()=>
  assert.equal(group.length,3);
  assert.equal(Arena.state.hands[0].length,1);
 });
+
+test('Remik 51: przyjmuje sekwens pięciu kart jako jeden poprawny układ',()=>{
+ const cards=[c('5','♠'),c('6','♠'),c('7','♠'),c('8','♠'),c('9','♠')];
+ const groups=Engines.partitionMelds(cards);
+ assert.ok(groups);
+ assert.equal(groups.flat().length,5);
+ assert.equal(groups.some(group=>group.length===5),true);
+});
+test('Remik 51: nie pozwala wyłożyć pustego zaznaczenia',()=>{
+ Arena.state={winner:null,turn:0,hasDrawn:[true,false],opened:[true,false],selected:[[],[]],hands:[[c('A','♠')],[]],meldGroups:[[],[]],melded:[[],[]]};
+ Engines.remikMeld(0);
+ assert.equal(Arena.state.hands[0].length,1);
+ assert.deepEqual(Arena.state.meldGroups,[[],[]]);
+ assert.match(notices.at(-1),/Zaznacz karty/);
+});
+test('Remik 51: odrzuca zestaw z nieprawidłową kartą zamiast ignorować ją przy wyłożeniu',()=>{
+ Arena.state={winner:null,turn:0,hasDrawn:[true,false],opened:[true,false],selected:[[0,1,2],[]],hands:[[c('5','♠'),null,c('7','♠')],[]],meldGroups:[[],[]],melded:[[],[]]};
+ Engines.remikMeld(0);
+ assert.equal(Arena.state.meldGroups[0].length,0);
+ assert.equal(Arena.state.hands[0].length,3);
+ assert.match(notices.at(-1),/nieprawidłową kartę/);
+});

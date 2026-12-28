@@ -1918,7 +1918,7 @@
  */
 function gameCover(id) {
     const safeId = GAMES_CATALOG.some(game => game.id === id) ? id : 'ttt';
-    return '<img class="game-art" src="./assets/games/' + safeId + '.webp" alt="" loading="lazy" decoding="async">';
+    return '<img class="game-art" src="./assets/games/' + safeId + '.webp" alt="" loading="eager" decoding="async" fetchpriority="low">';
 }
 const GAMES_CATALOG = [
     {

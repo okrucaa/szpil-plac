@@ -36,6 +36,18 @@ test('Każda gra ma nazwę, opis i zasady',()=>{
   }
 });
 
+test('Każda gra ma opublikowaną grafikę WebP używaną przez katalog',()=>{
+  for(const id of expected){
+    const path=new URL('../site/assets/games/'+id+'.webp',import.meta.url);
+    assert.equal(fs.existsSync(path),true,'Brak grafiki WebP dla '+id);
+  }
+  assert.match(html,/assets\/games\/' \+ safeId \+ '\.webp/);
+});
+
+test('Grafiki kafelków ładują się bez przewijania całej strony',()=>{
+  assert.match(html,/loading="eager" decoding="async" fetchpriority="low"/);
+});
+
 test('Każda gra ma własną grafikę SVG jako ścieżkę zapasową',()=>{
   for(const id of expected){
     const path=new URL('../site/assets/games/'+id+'.svg',import.meta.url);

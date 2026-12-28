@@ -50,7 +50,7 @@ test('Kafelki WebP nie zawierają już nieużywanych reguł ilustracji SVG',()=>
 });
 
 test('Układ tabletowy ma jedną końcową regułę responsywną',()=>{
-  assert.equal((html.match(/@media\\(max-width:900px\\)/g)||[]).length,1,'Powinna istnieć jedna reguła dla szerokości 900 px');
+  assert.equal(html.split('@media(max-width:900px)').length-1,1,'Powinna istnieć jedna reguła dla szerokości 900 px');
   assert.ok(html.includes('@media(max-width:900px) { .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .game-cover { aspect-ratio:16/7.8; min-height:165px; } }'));
 });
 

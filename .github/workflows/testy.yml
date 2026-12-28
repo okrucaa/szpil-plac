@@ -2,9 +2,11 @@ name: Testy logiki i TURN
 on:
   push:
     branches:
+      - okrucaa-remik-51-target-meld
       - szpilplac/modernizacja-robocza
   pull_request:
     branches:
+      - szpilplac/etap-2-remik-scrabble
       - main
   workflow_dispatch:
 permissions:
@@ -25,6 +27,8 @@ jobs:
         run: node --test testy/turn-worker.test.mjs
       - name: Testy logiki gier z kodu strony
         run: node --test testy/game-logic.test.mjs
+      - name: Testy trybów Wisielca
+        run: node --test testy/hangman.test.mjs
       - name: Testy katalogu gier i grafik
         run: node --test testy/catalog.test.mjs
       - name: Testy prywatności synchronizacji multiplayer

@@ -29,3 +29,45 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
   assert.ok(manifest.start_url);
   assert.ok(manifest.display);
 });
+
+test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
+  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  assert.match(sw,/SKIP_WAITING/);
+  assert.match(sw,/szpilplac-shell-v3/);
+  assert.match(sw,/network = fetch/);
+  assert.doesNotMatch(sw,/if \(cached\) return cached/);
+});
+
+test('PWA: interfejs obsługuje zdarzenie instalacji i zakończenie instalacji',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/beforeinstallprompt/);
+  assert.match(html,/appinstalled/);
+  assert.match(html,/Zainstaluj Szpilplac na urządzeniu/);
+});
+
+test('Golf: ruch po zakończeniu meczu jest blokowany',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/if\(s\.finished\)return;const r=c\.getBoundingClientRect/);
+  assert.match(html,/if\(s\.finished\|\|!this\.pointer\)return/);
+});
+
+test('Scrabble: interfejs i logika obsługują legalny słownik opcjonalnie',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/scrabbleLoadDictionary/);
+  assert.match(html,/Słownik: \${dictionaryStatus\.wordCount}/);
+  assert.match(html,/Słownik odrzucił ruch/);
+});
+
+test('Katalog: nagłówek liczby gier odpowiada aktualnemu katalogowi 10',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/id="catalog-count"/);
+  assert.match(html,/GAMES_CATALOG\.length/);
+  assert.doesNotMatch(html,/11 DOSTĘPNYCH TYTUŁÓW/);
+});
+
+
+test('Cloudflare: konfiguracja podglądu zawiera wymagany blok previews',()=>{
+  const config=fs.readFileSync(path.resolve('wrangler-site.toml'),'utf8');
+  assert.match(config,/^\[previews\]\s*$/m,'wrangler preview wymaga bloku [previews]');
+  assert.match(config,/^pages_build_output_dir\s*=\s*["']\.\/site["']/m);
+});

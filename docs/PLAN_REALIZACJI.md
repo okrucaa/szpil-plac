@@ -1,0 +1,105 @@
+# Szpilplac - plan realizacji
+
+Stan na 28.12.2026. Aktualna gałąź: `szpilplac/modernizacja-robocza`. Pojedyncze źródło prawdy o etapach.
+
+## ETAP A - Remik 51
+- Ukończone i zweryfikowane. Wybór konkretnego układu docelowego.
+- Ukończone i zweryfikowane. Wybór układu własnego lub przeciwnika.
+- Ukończone i zweryfikowane. Walidacja poprawności celu.
+- Ukończone i zweryfikowane. Podstawowe testy wyboru celu.
+- [~] W trakcie pracy. Przegląd pełnej mechaniki i zgodności z wariantem zasad.
+- [~] W trakcie pracy. Weryfikacja wszystkich możliwych przypadków dokładania kart.
+- [~] W trakcie pracy. Nietypowe sytuacje, błędne ruchy i koniec rozgrywki.
+- Ostatnia aktualizacja 28.12.2026: po ustawieniu `winner` wszystkie akcje Remika blokują dobieranie, wyłożenie, dokładanie i odrzucanie.
+- Weryfikacja: `node --test testy/remik.test.mjs testy/syntax.test.mjs` (24/24).
+- Ukończone i zweryfikowane. Synchronizacja wyboru układu przez akcje multiplayer.
+- [~] W trakcie pracy. Dodano automatyczne ponowienie połączenia gościa i PeerJS reconnect gospodarza. Brak potwierdzenia rzeczywistego stanu po rozłączeniu; wymagany test dwóch rzeczywistych klientów.
+
+## ETAP B - Scrabble
+- Ukończone i zweryfikowane. Polski rozkład 100 płytek i wartości liter.
+- Ukończone i zweryfikowane. Plansza 15x15 i pola premiowe.
+- Ukończone i zweryfikowane. Podstawowa ciągłość i połączenie ruchu z planszą.
+- Ukończone i zweryfikowane. Wymiana dowolnie wybranych płytek.
+- Ukończone i zweryfikowane. Pusty wybór i zbyt mały worek.
+- Ukończone i zweryfikowane. Kontrola słów głównych i krzyżujących się oraz obliczania punktów w jednym ruchu.
+- Ukończone i zweryfikowane. Kontrola blanków, premii liter i słów, premiowanie tylko nowo położonych płytek oraz premii 50 punktów za siedem płytek.
+- Weryfikacja: `node --test testy/scrabble-tiles.test.mjs testy/makao-scrabble.test.mjs` (34/34).
+- Ukończone i zweryfikowane. Koniec gry i rozliczenie pozostałych płytek w istniejących testach.
+- Ukończone i zweryfikowane. Dodano opcjonalny wczytanie legalnego słownika JSON z obowiązkowymi metadanymi licencji i walidacją ruchów. Rzeczywista baza OSPS/PFS nie została pobrana ani osadzona bez licencji.
+- Ukończone i zweryfikowane. Mapowanie wymiany płytek w multiplayer.
+- Ukończone i zweryfikowane. Maskowanie kolejności worka i cudzej podstawki w istniejącym teście prywatności.
+
+## ETAP C - Makao
+- Ukończone i zweryfikowane. Podstawowe dopasowanie kart.
+- Ukończone i zweryfikowane. Kumulowanie 2 i 3.
+- Ukończone i zweryfikowane. Deklaracja przy jednej karcie.
+- Ukończone i zweryfikowane. Kara dwóch kart.
+- [~] W trakcie pracy. Przegląd pełnego wariantu i sytuacji wyjątkowych.
+- Ukończone i zweryfikowane. Kolejność ruchów i walet.
+- Ukończone i zweryfikowane. Synchronizacja deklaracji i kar mapowana w multiplayer; prawdziwy test dwóch klientów pozostaje do wykonania.
+- Weryfikacja: `node --test testy/makao-scrabble.test.mjs testy/multiplayer-privacy.test.mjs` (26/26).
+- Ukończone i zweryfikowane. Zakończenie po ostatniej karcie w istniejącym teście.
+
+## ETAP D - Pozostałe gry
+Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi etapami.
+- Ukończone i zweryfikowane. Bitwa Morska: 10 pól floty, trafienie/pudło, kolejka i dziesiąte trafienie kończące partię.
+- Weryfikacja: `node --test testy/game-logic.test.mjs testy/catalog.test.mjs` - testy logiki i katalogu zaliczone; testy realnego multiplayer z odległymi klientami pozostają do wykonania.
+- Rozbudowano Wisielca: trening solo, pojedynek z przekazaniem urządzenia, sprint pięciu haseł, własne i losowane hasła, sześć kategorii, trzy poziomy trudności, jednorazowa podpowiedź za próbę, klawiatura ekranowa i fizyczna oraz punktacja sprintu.
+- Multiplayer Wisielca: gospodarz wybiera hasło, gość zgaduje; synchronizacja przekazuje zamaskowany wzór, a testy obejmują prywatność hasła i mapowanie akcji gościa. Test dwóch rzeczywistych klientów pozostaje do wykonania.
+- Ograniczenie Wisielca: hasła losowe pochodzą z wbudowanej polskiej puli offline; nie zintegrowano zewnętrznego słownika. Własne hasła są walidowane i nie trafiają do gościa w jawnej postaci.
+- Weryfikacja: `node --test testy/hangman.test.mjs testy/game-logic.test.mjs testy/multiplayer-privacy.test.mjs testy/makao-scrabble.test.mjs testy/syntax.test.mjs` - testy logiki, trybów, synchronizacji i prywatności zaliczone.
+- Ukończone i zweryfikowane. Kółko i Krzyżyk: ruchy, błąd, zwycięstwo i remis.
+- Ukończone i zweryfikowane. Memory: wynik, remis i blokada po zakończeniu.
+- Ukończone i zweryfikowane. Golf Party: wynik, remis i blokada uderzeń po meczu są zweryfikowane testami. Realna rozgrywka 3 trybów i dotykowa weryfikacja przeglądarkowa pozostają do wykonania.
+- Ukończone i zweryfikowane. Icy Tower: wynik rundy i kontrola kolejnej rundy gospodarza są zweryfikowane testami. Realna seria ruchów i test dotykowy pozostają do wykonania.
+- Ukończone i zweryfikowane. Bingo muzyczne: remis i zwycięzca.
+
+## ETAP E - Multiplayer
+- [~] W trakcie pracy. Komunikacja host/gosc.
+- [~] W trakcie pracy. Walidacja akcji po stronie hosta.
+- Ukończone i zweryfikowane. Blokada ruchów poza kolejką dla części logiki.
+- Ukończone i zweryfikowane. Maskowanie prywatnych informacji w testach.
+- [~] W trakcie pracy. Rozłączenie i ponowne połączenie: gość planuje ponowienie z kodem, gospodarz używa PeerJS reconnect. Test jednostkowy 8/8 z syntax; brak testu rzeczywistych klientów.
+- [~] W trakcie pracy. Obsługa powtórzeń i błędnych komunikatów.
+- Do wykonania. Rzeczywista rozgrywka dwóch klientów.
+
+## ETAP F - Interfejs i wygląd
+- [~] W trakcie pracy. Przegląd katalogu i responsywności.
+- Ukończone i zweryfikowane. Dodano responsywne kafle, zawijanie kontroli Scrabble i `touch-action` na sterowanych elementach.
+- Ukończone i zweryfikowane. Nagłówek katalogu pokazuje rzeczywistą liczbę 10 gier; test katalogu i HTML przechodzi.
+- Ukończone i zweryfikowane. Liczba gier w nagłówku jest generowana z `GAMES_CATALOG.length`, a nie wpisana statycznie.
+- [~] W trakcie pracy. Spójność 10 kafli i SVG.
+- [~] W trakcie pracy. Czytelność telefon/komputer.
+- Ujednolicono część tekstów lobby, pokoi, połączeń i sporów; nie zastępowano mechaniki ani nie zmieniano technicznych nazw wewnętrznych.
+- Do wykonania. Poprawa nierówności wizualnych i przejścia.
+- Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.
+- Ukończone i zweryfikowane. Dodano dotykowe `touch-action`, eliminację podwójnego highlighta i zawijanie kontroli na telefonie.
+- Ukończone i zweryfikowane. Pomiar lokalnego serwowania: index.html 203570 B, scrabble-tiles.js 5870 B, sw.js 1926 B; HTTP 200 dla strony i modułu.
+
+## ETAP G - PWA i niezawodność
+- Ukończone i zweryfikowane. Komunikaty offline/online i pamięć lokalna.
+- Ukończone i zweryfikowane. Informowanie o nowej wersji i SKIP_WAITING.
+- Ukończone i zweryfikowane. UI obsługuje `beforeinstallprompt` i oferuje instalację aplikacji.
+- Ukończone i zweryfikowane. Zasoby statyczne są pobierane network-first z cache jako fallback, ograniczając serwowanie nieaktualnych plików.
+- Weryfikacja: testy PWA i Service Workera oraz worker TURN (11/11).
+- Ukończone i zweryfikowane. Live Worker `szpil-turn-api` wdrożony i odpowiada HTTP 200 z TURN/STUN dla produkcyjnego originu i lokalnego podglądu; CORS zawiera oba originy.
+- Ukończone i zweryfikowane. Dodano `https://szpilplac.pl` i `https://www.szpilplac.pl` do CORS live Workera TURN; oba originy zwracają HTTP 200.
+- Ukończone i zweryfikowane. Opublikowano portal Cloudflare Pages pod jedynym aktualnym adresem https://szpilplac.pages.dev/ z gałęzi `okrucaa-remik-51-target-meld`; tymczasowy projekt `szpilplac-gry` usunięto.
+- Weryfikacja publikacji: strona główna, manifest PWA, Service Worker, moduł Scrabble i grafika SVG odpowiadają HTTP 200; podgląd przeglądarkowy załadował wszystkie 10 gier.
+- Do wykonania. Własna domena `szpilplac.pl` / `www.szpilplac.pl`: oba adresy pokazują parking Aftermarket.pl, a dostęp do panelu rejestratora/strefy DNS nie jest potwierdzony. Nie można ich skierować na portal bez uprawnień do domeny; działającym adresem jest obecnie `szpilplac.pages.dev`.
+- Ukończone i zweryfikowane. Dodano `https://szpilplac.pages.dev` do CORS Workera TURN; endpoint zwrócił HTTP 200 i serwery ICE dla tego originu.
+- Ograniczenie: potwierdzono CORS i wydanie ICE, ale nie wykonano rzeczywistej rozgrywki między dwoma klientami ani testu połączenia TURN między różnymi sieciami.
+- Ograniczenie: stan UI i funkcjonowanie WebRTC wymagają jeszcze realnego testu na dwóch urządzeniach oraz z TURN, którego konfiguracja jest ustawiona.
+- Do wykonania. Rzeczywista aktualizacja na domenie.
+- Do wykonania. Zachowanie po utracie internetu na urządzeniu mobilnym.
+- Do wykonania. Odzyskiwanie połączenia w realnym multiplayer.
+- Do wykonania. Weryfikacja urządzeń mobilnych i pamięci cache.
+
+## ETAP H - Koncowa kontrola
+- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 112/112.
+- [~] W trakcie pracy. Kontrola składni i konsoli.
+- [~] W trakcie pracy. Kontrola wszystkich 10 gier: mechaniki i testy jednostkowe obejmują każdą pozycję, realna rozgrywka przeglądarkowa pozostaje do wykonania.
+- Do wykonania. Kontrola multiplayer.
+- Do wykonania. Kontrola telefon/komputer.
+- [~] W trakcie pracy. Aktualizacja dokumentacji.
+- Do wykonania. Raport końcowy.

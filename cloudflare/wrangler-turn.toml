@@ -1,9 +1,10 @@
-name = "szpilplac-turn"
+name = "szpil-turn-api"
 main = "turn-worker.js"
 compatibility_date = "2026-12-28"
 
 [vars]
-# Set TURN provider credentials as encrypted secrets, never commit them.
-# TURN_API_URL = "https://provider.example/api/credentials"
+ALLOWED_ORIGINS = "https://szpilplac.pl,https://www.szpilplac.pl,https://szpilplac.pages.dev,https://szpil-plac-myszka-miki.ciasto44-917.workers.dev,http://127.0.0.1:4173"
+# TURN_KEY_ID is kept as a remote Worker variable and passed by deployment CLI.
+# Do not add the API token or TURN credentials to this repository.
 
 # Configure rate limiting with a durable shared service before public production use.

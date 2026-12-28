@@ -74,3 +74,59 @@ test('Polski Scrabble: pierwszy ruch musi utworzyć słowo z co najmniej dwóch 
   board[112] = 'A';
   assert.equal(tiles.collectWords(board, [{cellIdx:112,letter:'A'}]).length, 0);
 });
+
+test('Polski Scrabble: jeden ruch punktuje jednocześnie słowo główne i krzyżujące', () => {
+  const board = Array(225).fill('');
+  board[112] = 'A';
+  board[113] = 'K';
+  board[98] = 'O';
+  board[128] = 'T';
+  const placements = [{cellIdx:113,letter:'K'}];
+  const words = tiles.collectWords(board, placements);
+  assert.equal(words.length, 2);
+  assert.equal(tiles.scoreMove(board, placements), 8);
+});
+
+test('Polski Scrabble: podwójna premia słowa mnoży całe słowo', () => {
+  const board = Array(225).fill('');
+  board[112] = 'A';
+  board[113] = 'Ł';
+  board[114] = 'A';
+  const placements = [{cellIdx:112,letter:'A'}, {cellIdx:113,letter:'Ł'}, {cellIdx:114,letter:'A'}];
+  assert.equal(tiles.scoreMove(board, placements), 10);
+});
+
+test('Polski Scrabble: potrójna premia słowa mnoży całe słowo', () => {
+  const board = Array(225).fill('');
+  board[0] = 'A';
+  board[1] = 'Ł';
+  board[2] = 'A';
+  const placements = [{cellIdx:0,letter:'A'}, {cellIdx:1,letter:'Ł'}, {cellIdx:2,letter:'A'}];
+  assert.equal(tiles.scoreMove(board, placements), 15);
+});
+
+test('Polski Scrabble: premia pola działa tylko na nowo położone litery', () => {
+  const board = Array(225).fill('');
+  board[112] = 'A';
+  board[113] = 'Ł';
+  board[114] = 'A';
+  const score = tiles.scoreMove(board, [{cellIdx:114,letter:'A'}]);
+  assert.equal(score, 5);
+});
+
+test('Polski Scrabble: legalny słownik JSON wymaga licencji i listy słów', () => {
+  assert.throws(() => tiles.loadDictionaryData({words:['DOM']}), /licencj/i);
+  assert.throws(() => tiles.loadDictionaryData({license:{name:'Licencja testowa',url:'https://example.org/license'}}), /listy słów/i);
+});
+
+test('Polski Scrabble: legalny słownik aktywuje walidację i odrzuca nieznane słowo', () => {
+  const status = tiles.loadDictionaryData({
+    license:{name:'Licencja testowa',url:'https://example.org/license'},
+    words:['DOM','LAS','ĄŻA']
+  });
+  assert.equal(status.active,true);
+  assert.equal(status.wordCount,3);
+  assert.deepEqual(Array.from(tiles.validateDictionaryWords(['dom','LAS','XYZ']).invalid), ['XYZ']);
+  tiles.clearDictionary();
+  assert.equal(tiles.dictionaryStatus().active,false);
+});

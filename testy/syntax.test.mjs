@@ -133,3 +133,15 @@ test('Katalog gier: wyszukiwanie, ulubione i ostatnio grane są dostępne',()=>{
   assert.match(html,/szpil_recent_games/);
   assert.match(html,/favorite-toggle/);
 });
+
+
+test('Katalog: kolekcje tematyczne i linki do konkretnych gier są dostępne',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/data-collection="quick"/);
+  assert.match(html,/data-collection="duel"/);
+  assert.match(html,/data-collection="party"/);
+  assert.match(html,/catalogCollection/);
+  assert.match(html,/shareGame\(gameId\)/);
+  assert.match(html,/searchParams\.set\('gra',gameId\)/);
+  assert.match(html,/get\('gra'\)/);
+});

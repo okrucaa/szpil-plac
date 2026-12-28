@@ -61,7 +61,7 @@ test('Scrabble: interfejs i logika obsługują legalny słownik opcjonalnie',()=
 test('Katalog: nagłówek liczby gier odpowiada aktualnemu katalogowi 10',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.match(html,/id="catalog-count"/);
-  assert.match(html,/GAMES_CATALOG\.length/);
+  assert.match(html,/const total=games\.length/);
   assert.doesNotMatch(html,/11 DOSTĘPNYCH TYTUŁÓW/);
 });
 

@@ -13,13 +13,13 @@ function extract(name){
  for(let i=start;i<html.length;i++){const c=html[i];if(q){if(esc){esc=false;continue}if(c==='\\\\'){esc=true;continue}if(c==="'"||c==='"'){if(c===q)q=null;continue}continue}if(c==="'"||c==='"'){q=c;continue}if(c==='`'){tmpl=!tmpl;continue}if(tmpl)continue;if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(m.index,i+1);}
  throw Error('Nie zamknięto '+name);
 }
-const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleExchange','scrabbleSetExchangeMode','scrabbleToggleExchange','scrabbleFinish','applyRemoteAction'].map(extract).join(',');
+const source=['cardPlay','cardDraw','makaoDeclare','makaoApplyMissedDeclaration','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleExchange','scrabbleSetExchangeMode','scrabbleToggleExchange','scrabbleFinish','applyRemoteAction'].map(extract).join(',');
 const notices=[];const Arena={currentGameId:'makao',state:{},sync(){},render(){}};
 const App={toast(x){notices.push(x)},recordMatch(){}};
 const Net={roomCode:false,isHost:true,connections:[],requestGameAction(){}};
 const shuffleInPlace=a=>a;
 function engine(shuffler=shuffleInPlace){return new Function('Arena','App','Net','shuffleInPlace','ScrabbleTiles','return ({request(){return false},'+source+'})')(Arena,App,Net,shuffler,ScrabbleTiles)}
-function reset(){notices.length=0;Arena.currentGameId='makao';Arena.state={turn:0,hands:[[{r:'2',s:'♠'},{r:'7',s:'♥'},{r:'Q',s:'♦'},{r:'J',s:'♣'}],[{r:'9',s:'♣'}]],discard:[{r:'5',s:'♠'}],deck:[{r:'A',s:'♥'},{r:'K',s:'♣'},{r:'3',s:'♦'}],pendingDraw:0};}
+function reset(){notices.length=0;Arena.currentGameId='makao';Arena.state={turn:0,hands:[[{r:'2',s:'♠'},{r:'7',s:'♥'},{r:'Q',s:'♦'},{r:'J',s:'♣'}],[{r:'9',s:'♣'}]],discard:[{r:'5',s:'♠'}],deck:[{r:'A',s:'♥'},{r:'K',s:'♣'},{r:'3',s:'♦'}],pendingDraw:0,makaoPending:[false,false],makaoDeclared:[false,false]};}
 test('Makao: niepasująca karta jest blokowana, dama może wejść na dowolną',()=>{reset();const e=engine();e.cardPlay(0,1);assert.equal(Arena.state.hands[0].length,4);assert.match(notices.at(-1),/pasować/);e.cardPlay(0,2);assert.equal(Arena.state.discard.at(-1).r,'Q');assert.equal(Arena.state.turn,1);});
 test('Makao: dwójki i trójki kumulują karę, zwykła karta jej nie przebija',()=>{reset();const e=engine();e.cardPlay(0,0);assert.equal(Arena.state.pendingDraw,2);Arena.state.turn=0;Arena.state.hands[0].push({r:'3',s:'♥'});e.cardPlay(0,3);assert.equal(Arena.state.pendingDraw,5);Arena.state.hands[0].push({r:'8',s:'♠'});Arena.state.turn=0;e.cardPlay(0,3);assert.equal(Arena.state.pendingDraw,5);assert.match(notices.at(-1),/dwójkę lub trójkę/);});
 test('Makao: dobranie pobiera całą karę i oddaje kolejkę',()=>{reset();const e=engine();Arena.state.pendingDraw=5;e.cardDraw(0);assert.equal(Arena.state.hands[0].length,7);assert.equal(Arena.state.pendingDraw,0);assert.equal(Arena.state.turn,1);});
@@ -111,7 +111,25 @@ test('Makao: po wyczerpaniu talii odtwarza ją ze stosu odrzuconych poza wierzch
  assert.equal(Arena.state.discard.length,1);assert.equal(Arena.state.discard[0].r,'5');
 });
 test('Makao: zagranie ostatniej karty kończy partię',()=>{
- reset();Arena.state.hands[0]=[{r:'8',s:'♠'}];Arena.state.discard=[{r:'5',s:'♠'}];
- engine().cardPlay(0,0);
+ reset();Arena.state.hands[0]=[{r:'8',s:'♠'},{r:'7',s:'♠'}];Arena.state.discard=[{r:'5',s:'♠'}];
+ const e=engine();e.cardPlay(0,0);
+ assert.equal(Arena.state.makaoPending[0],true);assert.equal(Arena.state.winner,undefined);
+ e.makaoDeclare(0);
+ Arena.state.turn=0;e.cardPlay(0,0);
  assert.equal(Arena.state.winner,0);assert.equal(Arena.state.hands[0].length,0);
+});
+
+test('Makao: zagranie ostatniej karty bez deklaracji jest blokowane',()=>{
+ reset();Arena.state.hands[0]=[{r:'8',s:'♠'},{r:'7',s:'♠'}];Arena.state.discard=[{r:'5',s:'♠'}];
+ const e=engine();e.cardPlay(0,0);Arena.state.turn=0;
+ e.cardPlay(0,0);
+ assert.equal(Arena.state.hands[0].length,1);assert.equal(Arena.state.winner,undefined);
+ assert.match(notices.at(-1),/deklaruj Makao/);
+});
+test('Makao: brak deklaracji przed ruchem przeciwnika daje karę dwóch kart',()=>{
+ reset();Arena.state.hands[0]=[{r:'8',s:'♠'},{r:'7',s:'♠'}];Arena.state.discard=[{r:'5',s:'♠'}];
+ const e=engine();e.cardPlay(0,0);assert.equal(Arena.state.turn,1);
+ Arena.state.turn=1;e.cardDraw(1);
+ assert.equal(Arena.state.hands[0].length,3);assert.equal(Arena.state.makaoPending[0],false);
+ assert.match(notices.at(-1),/kara 2 karty/);
 });

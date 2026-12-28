@@ -1558,7 +1558,7 @@ const GAMES_CATALOG = [
         name: 'Makao',
         players: '2 Graczy',
         desc: 'Dynamiczna gra karciana oparta na dopasowaniu koloru lub figury. Dwójki i trójki nakładają dobieranie, Walet pomija ruch przeciwnika, a Dama jest kartą specjalną.',
-        rules: 'Zagraj kartę zgodną kolorem lub wartością ze stosem. Dama pasuje zawsze, dwójki i trójki nakładają kary dobierania, a Walet daje dodatkowy ruch. Jeśli nie masz ruchu, dobierz karty.'
+        rules: 'Zagraj kartę zgodną kolorem lub wartością ze stosem. Dama pasuje zawsze, dwójki i trójki nakładają kary dobierania, a Walet daje dodatkowy ruch. Gdy zostaje jedna karta, deklaruj Makao; brak deklaracji przed ruchem przeciwnika oznacza karę dwóch kart.'
     },
     {
         id: 'remik',
@@ -2675,6 +2675,8 @@ const Arena = {
                 selectedMeld: id === 'remik' ? [null, null] : undefined,
                 hasDrawn: id === 'remik' ? [false, false] : undefined,
                 pendingDraw: 0,
+                makaoPending: id === 'makao' ? [false,false] : undefined,
+                makaoDeclared: id === 'makao' ? [false,false] : undefined,
                 lastAction: ''
             };
         } else if (id === 'scrabble') {
@@ -2772,7 +2774,8 @@ const Arena = {
                         <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.12em;">Twoja ręka</div>
                         <div class="hand-row">${hand.map((c,idx)=>`<button class="playing-card ${c.red?'red':''}" onclick="Engines.cardPlay(${activeHandIdx},${idx})"><span>${c.r}</span><span style="align-self:center;font-size:22px;">${c.s}</span><span style="align-self:flex-end;">${c.r}</span></button>`).join('')}</div>
                     </div>
-                    <p class="challenge-note">Dama może być zagrana na dowolną kartę. Dwójka i trójka nakładają dobieranie; walet pomija ruch przeciwnika.</p>
+                    ${s.makaoPending?.[activeHandIdx] ? `<button class="btn btn-gold" onclick="Engines.makaoDeclare(${activeHandIdx})" ${s.makaoDeclared?.[activeHandIdx]?'disabled':''}>${s.makaoDeclared?.[activeHandIdx]?'Makao zadeklarowane':'Deklaruj Makao'}</button>` : ''}
+                    <p class="challenge-note">Dama może być zagrana na dowolną kartę. Dwójka i trójka nakładają dobieranie; walet pomija ruch przeciwnika. Przy jednej karcie zadeklaruj Makao przed zakończeniem gry.</p>
                 </div>`;
         } else if (id === 'remik') {
             const s = this.state;
@@ -2962,6 +2965,7 @@ const Engines = {
             shipFire: () => this.shipFire(2, p.idx, 1),
             cardPlay: () => this.cardPlay(1, p.cardIdx, 1),
             cardDraw: () => this.cardDraw(1, 1),
+            makaoDeclare: () => this.makaoDeclare(1, 1),
             scrabblePlace: () => this.scrabblePlace(1, p.cellIdx, 1, p.tileIdx, p.blankLetter),
             scrabbleEndTurn: () => this.scrabbleEndTurn(1, 1),
             scrabblePass: () => this.scrabblePass(1, 1),
@@ -3037,11 +3041,13 @@ const Engines = {
     },
     cardPlay(handIdx, cardIdx, actorIndex) {
         if(this.request('cardPlay',{cardIdx},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hands[handIdx][cardIdx]){App.toast('To nie jest Twoja tura.');return;}
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hands[handIdx][cardIdx]){App.toast('To nie jest Twoja tura.');return;}
+        if(Arena.currentGameId==='makao')this.makaoApplyMissedDeclaration(handIdx);
         const card=s.hands[handIdx][cardIdx],top=s.discard[s.discard.length-1];
         if(Arena.currentGameId==='makao'){
             if(s.pendingDraw>0&&!['2','3'].includes(card.r)){App.toast('Możesz dołożyć tylko dwójkę lub trójkę albo dobrać karę.');return;}
             if(!s.pendingDraw&&card.s!==top.s&&card.r!==top.r&&card.r!=='Q'){App.toast('Karta musi pasować kolorem lub figurą.');return;}
+            if(s.hands[handIdx].length===1&&!s.makaoDeclared?.[handIdx]){App.toast('Najpierw deklaruj Makao.');return;}
         }
         s.hands[handIdx].splice(cardIdx,1);s.discard.push(card);
         if(Arena.currentGameId==='makao'){
@@ -3049,14 +3055,35 @@ const Engines = {
             if(card.r==='J')s.lastAction='Walet: przeciwnik traci kolejkę.';
             else if(card.r==='Q')s.lastAction='Dama: karta specjalna.';
             else s.lastAction='Zagrano '+card.r+card.s;
+            if(s.hands[handIdx].length===1){if(!Array.isArray(s.makaoPending))s.makaoPending=[false,false];if(!Array.isArray(s.makaoDeclared))s.makaoDeclared=[false,false];s.makaoPending[handIdx]=true;s.makaoDeclared[handIdx]=false;}
+            else if(s.hands[handIdx].length===0){if(Array.isArray(s.makaoPending))s.makaoPending[handIdx]=false;if(Array.isArray(s.makaoDeclared))s.makaoDeclared[handIdx]=false;}
         }
         if(s.hands[handIdx].length===0){s.winner=handIdx;App.recordMatch(handIdx===0);App.toast('Koniec kart w ręce — zwycięstwo!');}
         if(Arena.currentGameId==='makao'&&card.r==='J')s.turn=handIdx; else s.turn=handIdx===0?1:0;
         Arena.sync();Arena.render();
     },
+    makaoDeclare(handIdx,actorIndex){
+        if(this.request('makaoDeclare',{},actorIndex))return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.hands[handIdx].length!==1||!s.makaoPending?.[handIdx]){App.toast('Makao można zadeklarować tylko mając jedną kartę.');return;}
+        s.makaoDeclared[handIdx]=true;App.toast('Makao zadeklarowane!');Arena.sync();Arena.render();
+    },
+    makaoApplyMissedDeclaration(activeHandIdx){
+        const s=Arena.state;if(!Array.isArray(s.makaoPending)||!Array.isArray(s.makaoDeclared))return;
+        for(let handIdx=0;handIdx<2;handIdx++){
+            if(handIdx!==activeHandIdx&&s.makaoPending[handIdx]&&!s.makaoDeclared[handIdx]){
+                for(let i=0;i<2;i++){
+                    if(!s.deck.length&&s.discard.length>1){const top=s.discard.pop();s.deck=shuffleInPlace(s.discard.splice(0));s.discard=[top];}
+                    if(s.deck.length)s.hands[handIdx].push(s.deck.pop());
+                }
+                s.makaoPending[handIdx]=false;s.makaoDeclared[handIdx]=false;
+                App.toast('Brak deklaracji Makao — kara 2 karty.');
+            }
+        }
+    },
     cardDraw(handIdx, actorIndex) {
         if(this.request('cardDraw',{},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx){App.toast('To nie jest Twoja tura.');return;}
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx){App.toast('To nie jest Twoja tura.');return;}
+        if(Arena.currentGameId==='makao')this.makaoApplyMissedDeclaration(handIdx);
         let amount=1;if(Arena.currentGameId==='makao'&&s.pendingDraw>0){amount=s.pendingDraw;s.pendingDraw=0;}
         for(let i=0;i<amount;i++){
             if(!s.deck.length){if(s.discard.length<=1)break;const top=s.discard.pop();s.deck=shuffleInPlace(s.discard);s.discard=[top];}

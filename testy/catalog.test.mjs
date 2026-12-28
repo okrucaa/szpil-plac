@@ -50,10 +50,8 @@ test('Kafelki WebP nie zawierają już nieużywanych reguł ilustracji SVG',()=>
 });
 
 test('Układ tabletowy ma jedną końcową regułę responsywną',()=>{
-  const tabletRules=html.match(/@media\\s*\\(max-width:\\s*900px\\)/g)||[];
-  assert.equal(tabletRules.length,1,'Powinna istnieć jedna reguła dla szerokości 900 px');
-  assert.match(html,/@media\\(max-width:900px\\)\\s*\\{\\s*\\.games-grid\\s*\\{[^}]*repeat\\(2,minmax\\(0,1fr\\)\\)/);
-  assert.match(html,/\\.game-cover\\s*\\{\\s*aspect-ratio:16\\/7\\.8;\\s*min-height:165px;/);
+  assert.equal((html.match(/@media\\(max-width:900px\\)/g)||[]).length,1,'Powinna istnieć jedna reguła dla szerokości 900 px');
+  assert.ok(html.includes('@media(max-width:900px) { .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .game-cover { aspect-ratio:16/7.8; min-height:165px; } }'));
 });
 
 test('Grafiki kafelków ładują się bez przewijania całej strony',()=>{

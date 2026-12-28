@@ -42,3 +42,17 @@ test('Każda gra ma własną grafikę SVG jako ścieżkę zapasową',()=>{
     assert.equal(fs.existsSync(path),true,'Brak grafiki dla '+id);
   }
 });
+
+test('Nazwy gier w katalogu są po polsku i nie pokazują nazw roboczych',()=>{
+  const names=catalog.map(game=>game.name);
+  assert.deepEqual(names,['Słowne Starcie','Makao','Remik 51','Statki','Wisielec','Kółko i Krzyżyk','Pamięć','Minigolf','Wieża lodowa','Bingo muzyczne']);
+  assert.ok(!names.includes('Memory'));
+  assert.ok(!names.includes('Bitwa Morska'));
+  assert.ok(!names.some(name=>/Icy Tower|Golf Party|Scrabble/.test(name)));
+});
+test('Kafelki mają własną grafikę, opisy i wyraźny przycisk rozpoczęcia',()=>{
+  assert.match(html,/class="game-cover game-cover-\+g\.id/);
+  assert.match(html,/class="game-art"/);
+  assert.match(html,/Zagraj teraz/);
+  assert.match(html,/Kafelki gier — odświeżona, wyrazista oprawa/);
+});

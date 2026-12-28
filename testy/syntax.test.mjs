@@ -71,3 +71,9 @@ test('Cloudflare: konfiguracja podglądu zawiera wymagany blok previews',()=>{
   assert.match(config,/^\[previews\]\s*$/m,'wrangler preview wymaga bloku [previews]');
   assert.match(config,/^pages_build_output_dir\s*=\s*["']\.\/site["']/m);
 });
+
+
+test('Cloudflare: Wrangler preview używa domyślnego pliku wrangler.toml',()=>{
+  const config=fs.readFileSync(path.resolve('wrangler.toml'),'utf8');
+  assert.match(config,/^\[previews\]\s*$/m,'npx wrangler preview automatycznie odczytuje wrangler.toml');
+});

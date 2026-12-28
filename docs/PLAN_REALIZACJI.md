@@ -2,6 +2,12 @@
 
 Stan integracji: 28.12.2026. Aktualna gałąź wdrożeniowa: `main`. Pojedyncze źródło prawdy o etapach. Starsze wpisy w tym dokumencie opisują stan historyczny; przy rozbieżności pierwszeństwo ma ta notatka i bieżący kod.
 
+### Ostatnia potwierdzona zmiana – grafiki kafelków
+- Ukończone i zweryfikowane. Wgrano 10 grafik WebP do `site/assets/games/` i podłączono je do katalogu przez `gameCover(id)`.
+- Ukończone i zweryfikowane. PR #10 scalony do `main`; testy PR i testy po scaleniu zakończone powodzeniem.
+- Ukończone i zweryfikowane. Publikacja Cloudflare Pages po scaleniu zakończona powodzeniem; kontrola publicznej strony w zadaniu wdrożeniowym zaliczona.
+- Do wykonania. Ręczna ocena wyglądu wszystkich kafelków na komputerze i telefonie; automatyczny test wdrożenia nie zastępuje oceny wizualnej.
+
 ## ETAP A - Remik 51
 - Ukończone i zweryfikowane. Wybór konkretnego układu docelowego.
 - Ukończone i zweryfikowane. Wybór układu własnego lub przeciwnika.
@@ -69,9 +75,9 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Dodano responsywne kafle, zawijanie kontroli Scrabble i `touch-action` na sterowanych elementach.
 - Ukończone i zweryfikowane. Nagłówek katalogu pokazuje rzeczywistą liczbę 10 gier; test katalogu i HTML przechodzi.
 - Ukończone i zweryfikowane. Liczba gier w nagłówku jest generowana z `GAMES_CATALOG.length`, a nie wpisana statycznie.
-- [~] W trakcie pracy. Spójność 10 kafli i SVG; nazwy katalogowe są po polsku tam, gdzie nie chodzi o oryginalną nazwę marki/gry; zachowano Scrabble i Icy Tower, a identyfikatory techniczne i adresy gier pozostają bez zmian.
+- [~] W trakcie pracy. Spójność 10 kafli i grafik WebP; nazwy katalogowe są po polsku tam, gdzie nie chodzi o oryginalną nazwę marki/gry; zachowano Scrabble i Icy Tower, a identyfikatory techniczne i adresy gier pozostają bez zmian. Wszystkie 10 plików WebP istnieje w repozytorium i jest wskazywanych przez `gameCover(id)`.
 - [~] W trakcie pracy. Czytelność telefon/komputer; dodano osobne reguły układu dla dużego ekranu, tabletu i telefonu.
-- Audyt katalogu: usunięto odziedziczone wewnętrzne wypełnienie całego kafelka przy szerokości do 620 px; okładka wraca do krawędzi karty, a odstępy pozostają wyłącznie w treści i stopce. Oczekuje na testy, kontrolę wdrożenia i sprawdzenie na stronie.
+- Audyt katalogu: usunięto odziedziczone wewnętrzne wypełnienie całego kafelka przy szerokości do 620 px; okładka wraca do krawędzi karty, a odstępy pozostają wyłącznie w treści i stopce. Testy automatyczne i publikacja po ostatniej zmianie zaliczone; ręczne sprawdzenie na różnych szerokościach ekranu nadal do wykonania.
 - Ujednolicono część tekstów lobby, pokoi, połączeń i sporów; nie zastępowano mechaniki ani nie zmieniano technicznych nazw wewnętrznych.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.
 - Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.
@@ -87,7 +93,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Live Worker `szpil-turn-api` wdrożony i odpowiada HTTP 200 z TURN/STUN dla produkcyjnego originu i lokalnego podglądu; CORS zawiera oba originy.
 - Ukończone i zweryfikowane. Dodano `https://szpilplac.pl` i `https://www.szpilplac.pl` do CORS live Workera TURN; oba originy zwracają HTTP 200.
 - Ukończone i zweryfikowane. Opublikowano portal Cloudflare Pages pod jedynym aktualnym adresem https://szpilplac.pages.dev/ z gałęzi `okrucaa-remik-51-target-meld`; tymczasowy projekt `szpilplac-gry` usunięto.
-- Weryfikacja publikacji: strona główna, manifest PWA, Service Worker, moduł Scrabble i grafika SVG odpowiadają HTTP 200; podgląd przeglądarkowy załadował wszystkie 10 gier.
+- Weryfikacja publikacji: strona główna, manifest PWA, Service Worker i moduł Scrabble odpowiadają HTTP 200; podgląd przeglądarkowy załadował wszystkie 10 gier. Aktualne kafelki korzystają z 10 grafik WebP; poprzednie pliki SVG pozostają w repozytorium jako nieużywane zasoby.
 - Do wykonania. Własna domena `szpilplac.pl` / `www.szpilplac.pl`: oba adresy pokazują parking Aftermarket.pl, a dostęp do panelu rejestratora/strefy DNS nie jest potwierdzony. Nie można ich skierować na portal bez uprawnień do domeny; działającym adresem jest obecnie `szpilplac.pages.dev`.
 - Ukończone i zweryfikowane. Dodano `https://szpilplac.pages.dev` do CORS Workera TURN; endpoint zwrócił HTTP 200 i serwery ICE dla tego originu.
 - Ograniczenie: potwierdzono CORS i wydanie ICE, ale nie wykonano rzeczywistej rozgrywki między dwoma klientami ani testu połączenia TURN między różnymi sieciami.

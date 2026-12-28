@@ -1,0 +1,9 @@
+name = "szpilplac-turn"
+main = "turn-worker.js"
+compatibility_date = "2026-12-28"
+
+[vars]
+# Set TURN provider credentials as encrypted secrets, never commit them.
+# TURN_API_URL = "https://provider.example/api/credentials"
+
+# Configure rate limiting with a durable shared service before public production use.

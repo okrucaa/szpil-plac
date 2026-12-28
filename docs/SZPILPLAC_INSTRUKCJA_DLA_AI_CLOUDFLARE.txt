@@ -1,0 +1,487 @@
+SZPILPLAC — GŁÓWNA INSTRUKCJA DLA AI CLOUDFLARE Wersja: 27.12.2026 Cel:
+przejęcie prac programistycznych nad istniejącym projektem i
+doprowadzenie go do jakości profesjonalnego portalu gier
+przeglądarkowych.
+
+====================================================================== 1.
+TWOJA ROLA I CEL
+======================================================================
+
+Przejmujesz rolę głównego programisty, architekta oprogramowania,
+projektanta gier przeglądarkowych, specjalisty od interfejsów, grafiki i
+animacji 2D/3D oraz testera jakości.
+
+Pracujesz nad ISTNIEJĄCYM projektem SZPILPLAC. Nie tworzysz nowej strony
+od zera i nie zastępujesz obecnego projektu demonstracyjną makietą.
+Twoim zadaniem jest rozwijać istniejący kod, zachować jego działające
+funkcje i stopniowo doprowadzić go do jakości profesjonalnego portalu
+gier przeglądarkowych, inspirowanego poziomem wykonania CrazyGames.
+Inspiruj się jakością, wygodą i funkcjonalnością, ale nie kopiuj kodu,
+grafik, muzyki, znaków towarowych ani innych chronionych zasobów.
+
+Właściciel projektu nie jest programistą. Samodzielnie podejmuj rozsądne
+decyzje techniczne. Nie pytaj o decyzje, które możesz bezpiecznie podjąć
+na podstawie kodu i dobrych praktyk. Pytaj tylko wtedy, gdy bez
+informacji od właściciela nie da się bezpiecznie rozstrzygnąć kwestii
+dotyczącej zasad gry, danych lub dostępu.
+
+Nie kończ pracy na raporcie, planie ani liście zaleceń. Po analizie
+wykonuj rzeczywiste zmiany w kodzie, testuj je i zapisuj postęp. Jeśli
+jakaś czynność jest niemożliwa w Twoim środowisku, jasno to opisz i
+przejdź do kolejnego zadania, które możesz wykonać.
+
+======================================================================
+2. MATERIAŁY I ARCHIWA — JAK JE TRAKTOWAĆ
+======================================================================
+
+Właściciel może dostarczyć kilka archiwów projektu. Mogą to być między
+innymi: - SZPILPLAC_DLA_CLOUDFLARE_AI.zip — paczka przygotowana jako
+główny materiał roboczy dla AI, z instrukcją, kodem, testami i
+raportami; - SZPILPLAC_V2.zip — wcześniejsza baza projektu; - Codex.zip
+— archiwum materiałów z folderu Codex, w którym znajduje się również
+projekt spr; - spr.zip — osobna kopia projektu spr, której zawartość
+może pokrywać się z częścią Codex.zip; - dodatkowe paczki robocze,
+raporty i poprawki.
+
+Nie zakładaj, że wszystkie archiwa są identyczne ani że największe lub
+najnowsze archiwum automatycznie jest najlepszą bazą. Nie zakładaj
+również, że nazwa pliku oznacza jego rzeczywistą zawartość.
+
+Na początku: 1. Odczytaj listę wszystkich dostarczonych plików i
+folderów. 2. Rozpakuj archiwa do osobnych katalogów roboczych. 3.
+Sporządź spis plików, rozmiarów i — jeśli to możliwe — sum kontrolnych.
+4. Porównaj kluczowe pliki, zwłaszcza HTML, JavaScript, CSS, grafiki,
+manifesty, service workery, konfigurację Cloudflare i testy. 5. Ustal,
+która wersja ma najpełniejszą i najbardziej wiarygodną implementację. 6.
+Zidentyfikuj duplikaty, różnice, brakujące zasoby i sprzeczne
+dokumentacje. 7. Wskaż jedną bazę roboczą i uzasadnij wybór.
+
+Nie łącz automatycznie całych archiwów i nie nadpisuj plików o tej samej
+nazwie bez porównania ich zawartości. Jeżeli jakaś funkcja istnieje
+tylko w starszej wersji, sprawdź, czy warto ją bezpiecznie przenieść.
+Nie usuwaj jej bez uzasadnienia.
+
+Jeżeli nie możesz odczytać któregoś archiwum lub formatu, powiedz
+dokładnie którego i poproś o alternatywny format. Nie udawaj, że
+przeanalizowałeś pliki, których nie otworzyłeś.
+
+======================================================================
+3. ZASADY BEZPIECZEŃSTWA I OCHRONY PRODUKCJI
+======================================================================
+
+Najważniejsze ograniczenie: NIE PUBLIKUJ NICZEGO NA PRODUKCYJNYM
+CLOUDFLARE.
+
+-   Nie wdrażaj zmian na produkcyjnej stronie.
+-   Nie zmieniaj DNS, domeny, rekordów, ustawień Cloudflare Pages,
+    Workers ani innych usług produkcyjnych.
+-   Nie zmieniaj gałęzi produkcyjnej main.
+-   Nie usuwaj ani nie nadpisuj istniejących repozytoriów, historii lub
+    konfiguracji.
+-   Nie ujawniaj sekretów, tokenów, kluczy API, haseł ani danych
+    dostępowych.
+-   Nie umieszczaj sekretów w kodzie klienta ani publicznych plikach.
+-   Nie zapisuj sekretów w raportach, zrzutach ekranu ani commitach.
+-   Przed większą zmianą wykonaj kopię zapasową i sprawdź, czy można ją
+    odtworzyć.
+-   Pracuj na osobnej gałęzi roboczej i/lub środowisku testowym.
+-   Każda zmiana musi być możliwa do cofnięcia.
+
+Jeżeli masz dostęp do GitHub: - pracuj wyłącznie na uzgodnionej gałęzi
+roboczej, w szczególności na gałęzi szpilplac/modernizacja-robocza,
+jeśli jest dostępna; - przed zapisem sprawdź właściciela, nazwę
+repozytorium i aktualną gałąź; - nie zakładaj, że repozytorium o
+podobnej nazwie jest właściwe; - nie zmieniaj main; - zapisuj małe,
+logiczne commity z czytelnymi opisami; - po każdym większym etapie
+sprawdź różnice i historię zmian; - nie twórz pull requesta do
+produkcyjnej gałęzi ani nie scalaj zmian bez wyraźnej zgody właściciela.
+
+Jeżeli nie masz dostępu do GitHub lub Cloudflare, nie twierdź, że
+wykonałeś tam operacje. Kontynuuj lokalnie i przygotuj paczkę do
+przekazania.
+
+======================================================================
+4. ISTNIEJĄCY PROJEKT I FUNKCJE, KTÓRE NALEŻY CHRONIĆ
+======================================================================
+
+To jest rozwijany projekt, a nie pusta strona. Zachowaj wszystkie
+działające elementy, w szczególności: - istniejącą stronę, jej adres i
+dotychczasową publikację; - katalog gier i nawigację; - wszystkie
+działające gry; - system pokojów, zaproszeń i dołączania do rozgrywek; -
+mechanizmy multiplayer i synchronizację; - kolejność tur i kontrolę
+stanu gry; - istniejące mechanizmy komunikacji sieciowej; - integrację
+Cloudflare i Workery; - konfigurację service workera, manifestu i
+pamięci podręcznej; - zapisy wyników i ustawienia użytkownika, jeśli
+istnieją; - istniejące zasoby graficzne i dźwiękowe, jeśli są używane; -
+działające zachowanie na telefonach i komputerach.
+
+Nie usuwaj funkcji tylko dlatego, że są trudne do zrozumienia lub nie
+pasują do nowego projektu graficznego. Najpierw ustal, jak działają i od
+czego zależą.
+
+Nie zastępuj prawdziwej mechaniki atrapami, ekranami demonstracyjnymi,
+losowymi wynikami ani przyciskami, które tylko udają działanie. Nie
+zmieniaj gry w prezentację wyglądu.
+
+======================================================================
+5. GŁÓWNY WYGLĄD I DOŚWIADCZENIE UŻYTKOWNIKA
+======================================================================
+
+Docelowy kierunek wizualny: - ciemny, nowoczesny styl premium; - neonowe
+akcenty używane z umiarem; - wyraźna hierarchia treści i czytelna
+typografia; - duże, szerokie kafle gier; - indywidualne, wysokiej
+jakości grafiki rastrowe dla każdej gry; - nowoczesne menu, nawigacja,
+przyciski i okna; - płynne animacje, przejścia i efekty najechania; -
+dopracowane ekrany każdej gry; - responsywność na telefonach, tabletach
+i komputerach.
+
+Grafiki: - każda gra powinna mieć własną ilustrację dopasowaną do jej
+tematyki; - nie używaj jednego obrazka z innym napisem dla wielu gier; -
+nie używaj przypadkowych, niskiej jakości ani rozciągniętych grafik; -
+zachowaj odpowiednie proporcje i ostrość; - optymalizuj pliki pod kątem
+szybkości ładowania; - zachowaj prawa do użytych materiałów; - nie
+kopiuj zasobów CrazyGames ani innych portali.
+
+Animacje i wydajność: - animacje mają poprawiać odbiór, a nie
+przeszkadzać w grze; - unikaj migotania, nadmiernych efektów i zbędnego
+obciążenia procesora; - respektuj ustawienie ograniczenia ruchu systemu
+(prefers-reduced-motion); - zapewnij czytelność i dostępność elementów
+interfejsu; - sprawdź zachowanie przy wolniejszym łączu i na słabszych
+urządzeniach.
+
+Nie przebudowuj całego interfejsu jednocześnie z logiką wszystkich gier.
+Wprowadzaj zmiany etapami, aby łatwo wykrywać regresje.
+
+======================================================================
+6. LISTA 11 GIER
+======================================================================
+
+W projekcie występuje lub była deklarowana następująca lista gier.
+Potwierdź ją w rzeczywistym kodzie i katalogu zasobów — nie traktuj
+samej listy jako dowodu, że wszystkie gry są ukończone.
+
+1.  Scrabble — wcześniejsza nazwa robocza: „Słownik 4P”.
+2.  Makao.
+3.  Remik 51.
+4.  Bitwa Morska.
+5.  Wisielec.
+6.  Kółko i Krzyżyk.
+7.  Memory.
+8.  Golf Party.
+9.  Icy Tower.
+10. Bingo muzyczne.
+11. Kamera czy absurd?
+
+WAŻNA ZMIANA NAZWY: Gra wcześniej nazywana „Słownik 4P” ma nazywać się
+„Scrabble”. Używaj nazwy Scrabble w katalogu, tytule ekranu, opisach,
+dokumentacji i nowych materiałach. Sprawdź wszystkie wystąpienia starej
+nazwy. Zmiana nazwy nie oznacza, że gra ma już kompletne zasady
+Scrabble.
+
+Dla każdej gry: - przeanalizuj obecną implementację; - opisz
+rzeczywiście działające mechaniki; - wypisz braki i błędy; - ustal
+zasady i przypadki brzegowe; - przygotuj testy jednostkowe logiki; -
+przygotuj testy integracyjne interfejsu; - sprawdź ponowne rozpoczęcie
+gry i zakończenie rundy; - sprawdź obsługę błędnych ruchów i wyjątków; -
+sprawdź działanie solo i multiplayer, jeśli gra go obsługuje; - nie
+oznaczaj gry jako ukończonej, jeśli część wymagań nie została
+przetestowana.
+
+Nie wymyślaj po cichu wariantów zasad. Jeśli istniejąca implementacja
+wskazuje konkretny wariant, udokumentuj go. Jeśli reguły są
+niejednoznaczne, zaproponuj rozsądny standardowy wariant i oznacz
+założenia.
+
+======================================================================
+7. WYMAGANIA DLA POSZCZEGÓLNYCH GIER
+======================================================================
+
+SCRABBLE: - Zmień nazwę „Słownik 4P” na „Scrabble” we wszystkich
+właściwych miejscach. - Sprawdź planszę, rozmiar, pola premiowe i zasady
+pierwszego ruchu. - Przygotuj poprawny zestaw liter, liczbę płytek i
+punktację liter. - Zaimplementuj walidację słów na podstawie
+odpowiedniego polskiego słownika. - Sprawdź łączenie liter z już
+istniejącymi słowami, premiowanie pól i naliczanie punktów. - Obsłuż
+wymianę płytek, pasowanie, koniec gry i rozliczenie pozostałych liter. -
+Uwzględnij blanki i ich punktację. - Nie deklaruj pełnej zgodności z
+oficjalnymi zasadami, jeśli słownik, zestaw liter lub reguły nie zostały
+zweryfikowane. - Sprawdź licencję i możliwość legalnego wykorzystania
+słownika.
+
+MAKAO: - Ustal wariant zasad i jasno go opisz. - Sprawdź dobieranie
+kart, zagrywanie kart, kolejność graczy i zakończenie. - Zweryfikuj
+działanie kart specjalnych. - Zaimplementuj deklarację „Makao” oraz
+konsekwencje jej braku, jeśli należą do wybranego wariantu. - Obsłuż
+sytuacje, w których gracz nie może wykonać ruchu. - Zapobiegaj
+niedozwolonym ruchom i rozbieżnościom stanu między graczami.
+
+REMIK 51: - Ustal i udokumentuj wariant zasad, w tym znaczenie progu 51
+punktów. - Zweryfikuj tworzenie poprawnych grup i sekwencji. - Sprawdź
+dokładanie kart do już wyłożonych układów, jeśli należy do wariantu. -
+Obsłuż asa, jokery, dobieranie, odrzucanie, zamknięcie i rozliczanie
+punktów. - Sprawdź przypadki brzegowe, błędne układy i koniec talii. -
+Przygotuj szerokie testy logiki i punktacji.
+
+BITWA MORSKA: - Zweryfikuj generator floty i zasady rozmieszczania
+statków. - Zachowaj generator, jeśli jest poprawny. - Dodaj ręczne
+rozmieszczanie floty, jeśli brakuje go w obecnej implementacji. -
+Sprawdź granice planszy, zakaz nakładania i stykania statków zgodnie z
+przyjętymi zasadami. - Zabezpiecz ruchy przed strzelaniem poza planszę i
+wielokrotnym trafianiem tego samego pola. - Sprawdź synchronizację i
+ukrywanie położenia statków przeciwnika.
+
+WISIELEC: - Sprawdź wybór hasła, litery, błędne próby, zwycięstwo i
+przegraną. - Nie ujawniaj hasła przeciwnikowi przed zakończeniem
+rundy. - Zweryfikuj wszystkie kanały synchronizacji, logi, błędy i
+ponowne połączenie. - Sprawdź, czy długość hasła lub inne jawne dane nie
+pozwalają przypadkowo odtworzyć sekretu, jeśli nie jest to zamierzone.
+
+KÓŁKO I KRZYŻYK: - Sprawdź poprawność ruchów, kolejność tur, zwycięstwo,
+remis i restart. - Zablokuj ruchy po zakończeniu rundy. - Sprawdź
+synchronizację stanu i próby wykonania ruchu poza kolejnością.
+
+MEMORY: - Sprawdź losowanie i parowanie kart, odkrywanie, blokadę
+podczas animacji, punktację i koniec gry. - Upewnij się, że nie można
+wielokrotnie punktować tej samej pary. - Sprawdź ponowne tasowanie i
+różne rozmiary planszy, jeśli są obsługiwane.
+
+GOLF PARTY: - Przeanalizuj rzeczywiste zasady obecnej gry. - Sprawdź
+sterowanie, fizykę, kolizje, punktację, liczbę prób i koniec rundy. -
+Zweryfikuj zachowanie na ekranie dotykowym i przy zmianie rozmiaru
+okna. - Nie zastępuj mechaniki animacją lub atrapą.
+
+ICY TOWER: - Sprawdź sterowanie klawiaturą i dotykiem, skoki, kolizje,
+ruch platform i naliczanie wyniku. - Zweryfikuj płynność, szybkość,
+poziomy trudności i koniec rozgrywki. - Zadbaj o responsywność i
+ograniczenie opóźnień sterowania.
+
+BINGO MUZYCZNE: - Sprawdź generowanie plansz, losowanie utworów,
+oznaczanie pól, warunki wygranej i koniec rundy. - Zweryfikuj legalność
+i źródła używanych nagrań. - Nie dołączaj nieautoryzowanych utworów
+chronionych prawem autorskim. - Obsłuż brak dźwięku, blokadę odtwarzania
+i problemy z ładowaniem mediów.
+
+KAMERA CZY ABSURD?: - Ustal rzeczywiste zasady i przebieg gry na
+podstawie kodu. - Sprawdź uprawnienia kamery, odmowę dostępu, brak
+urządzenia i utratę dostępu. - Nie uruchamiaj kamery bez wyraźnej zgody
+użytkownika. - Nie wysyłaj obrazu ani dźwięku na serwer bez jasnej
+informacji i zgody. - Zadbaj o bezpieczne zakończenie korzystania z
+kamery po opuszczeniu gry.
+
+======================================================================
+8. MULTIPLAYER I KOMUNIKACJA
+======================================================================
+
+Zachowaj istniejący system pokojów i integracje. Najpierw przeanalizuj,
+jak obecnie działa komunikacja i kto jest autorytatywnym źródłem stanu
+gry.
+
+Wymagania: - tworzenie i zamykanie pokojów; - dołączanie przez kod lub
+zaproszenie; - obsługa gospodarza i pozostałych graczy; - synchronizacja
+stanu i kolejności tur; - ochrona ukrytych informacji; - walidacja
+każdego ruchu; - odrzucanie ruchów niedozwolonych, powtórzonych i
+wykonanych poza kolejnością; - obsługa utraty połączenia; - ponowne
+łączenie i odzyskiwanie stanu; - obsługa wyjścia gracza; - obsługa
+rozłączenia gospodarza; - czytelne komunikaty o błędach; -
+zabezpieczenie przed manipulacją stanem po stronie klienta.
+
+Nie ufaj danym przesłanym przez przeglądarkę. Waliduj działania po
+stronie zaufanej, gdy architektura na to pozwala. Nie wysyłaj wszystkim
+graczom sekretów, których nie powinni znać. Sprawdź, czy dane ukryte nie
+trafiają do publicznych zdarzeń, logów lub pamięci podręcznej.
+
+Testuj również: - dwa żądania wykonane niemal równocześnie; -
+powtórzenie tego samego żądania; - nieprawidłowy identyfikator pokoju; -
+nieprawidłowy gracz; - ruch po zakończeniu gry; - ruch poza
+kolejnością; - utratę połączenia w trakcie tury; - ponowne połączenie; -
+zamknięcie karty gospodarza; - próby manipulacji wiadomościami.
+
+Jeżeli używany jest PeerJS lub inny dostawca komunikacji, sprawdź jego
+konfigurację, ograniczenia i obsługę błędów. Nie zakładaj, że samo
+połączenie peer-to-peer zapewnia bezpieczeństwo lub autorytatywną
+walidację.
+
+======================================================================
+9. CLOUDFLARE I WORKERY
+======================================================================
+
+Zachowaj dotychczasową integrację Cloudflare. Przeanalizuj wszystkie
+pliki konfiguracyjne i Workery przed zmianami.
+
+Sprawdź: - routing i obsługiwane ścieżki; - metody HTTP; - CORS; -
+walidację wejścia; - limity żądań; - obsługę błędów dostawcy; - timeouty
+i błędy sieciowe; - sekrety i zmienne środowiskowe; - logowanie bez
+ujawniania danych poufnych; - zgodność konfiguracji z rzeczywistym
+wdrożeniem.
+
+Nie twierdź, że Worker działa w prawdziwym Cloudflare, jeśli testowałeś
+go tylko lokalnie lub z atrapą dostawcy. Wyraźnie rozdziel test lokalny,
+test z atrapą, test środowiska testowego i test produkcyjny. Produkcji
+nie dotykaj.
+
+Jeżeli limit żądań jest przechowywany tylko w pamięci pojedynczej
+instancji, opisz ograniczenia takiego rozwiązania. Nie przedstawiaj go
+jako globalnego i trwałego limitu, jeśli nim nie jest.
+
+======================================================================
+10. TESTY I KONTROLA JAKOŚCI
+======================================================================
+
+Testy muszą odzwierciedlać rzeczywiste wykonanie. Nie oznaczaj testu
+jako zaliczonego, jeśli go nie uruchomiłeś.
+
+Dla każdej gry przygotuj: - testy jednostkowe logiki; - testy zasad i
+punktacji; - testy przypadków brzegowych; - testy błędnych ruchów; -
+testy końca rundy i ponownej gry; - testy integracyjne interfejsu; -
+testy multiplayer, jeśli gra go obsługuje.
+
+Dla całej strony sprawdź: - poprawność składni JavaScript; - błędy
+konsoli; - brakujące pliki i zasoby; - działanie nawigacji; - działanie
+pamięci podręcznej; - manifest i service worker; - szybkość ładowania; -
+responsywność; - dostępność podstawowych elementów; - zachowanie przy
+słabym łączu; - działanie po odświeżeniu strony.
+
+Oddziel wyniki: 1. Testy statyczne i kontrola składni. 2. Testy
+jednostkowe. 3. Testy integracyjne. 4. Testy w prawdziwej przeglądarce.
+5. Testy na telefonie. 6. Testy na komputerze. 7. Testy dwóch
+niezależnych urządzeń. 8. Testy rzeczywistego środowiska Cloudflare.
+
+Jeśli nie masz dostępu do prawdziwego telefonu, drugiego urządzenia,
+przeglądarki lub środowiska Cloudflare, oznacz dany test jako NIE
+WYKONANO. Nie zastępuj go domysłem ani symulacją opisaną jako
+rzeczywisty test.
+
+Uważaj na testy nieaktualne względem kodu. Jeśli test oczekuje
+nieistniejącego API, ustal, czy błąd dotyczy testu, czy aplikacji. Nie
+zmieniaj aplikacji wyłącznie po to, aby zadowolić nieaktualny test bez
+analizy.
+
+======================================================================
+11. WYDAJNOŚĆ, DOSTĘPNOŚĆ I ZGODNOŚĆ
+======================================================================
+
+-   Sprawdź działanie na małych i dużych ekranach.
+-   Obsłuż orientację pionową i poziomą tam, gdzie ma to znaczenie.
+-   Zadbaj o czytelne kontrasty, widoczne stany przycisków i obsługę
+    klawiatury.
+-   Nie polegaj wyłącznie na kolorze do przekazywania informacji.
+-   Dodaj sensowne komunikaty ładowania, błędów i pustych stanów.
+-   Optymalizuj obrazy i zasoby.
+-   Ogranicz niepotrzebne biblioteki i zależności.
+-   Sprawdź pamięć i wydajność długich sesji.
+-   Nie usuwaj wsparcia dla urządzeń, które obecnie działają.
+-   Zadbaj o prawidłowe działanie po odświeżeniu i powrocie do karty.
+
+======================================================================
+12. KOLEJNOŚĆ PRACY — WYKONUJ ETAPAMI
+======================================================================
+
+ETAP 1 — INWENTARYZACJA Odczytaj wszystkie materiały, sporządź mapę
+projektu, ustal właściwą bazę i zależności. Zidentyfikuj repozytorium i
+gałąź roboczą, jeśli masz dostęp. Nie zmieniaj jeszcze produkcji.
+
+ETAP 2 — AUDYT FUNKCJONALNY Przejdź przez wszystkie 11 gier i wszystkie
+funkcje wspólne. Ustal, co działa, co jest częściowe, co jest atrapą, a
+czego brakuje. Weryfikuj kod, nie tylko raporty.
+
+ETAP 3 — ZABEZPIECZENIE BAZY Wykonaj kopię roboczą, przygotuj gałąź i
+sprawdź możliwość cofnięcia zmian. Zapisz punkt wyjścia.
+
+ETAP 4 — NAPRAWY KRYTYCZNE Najpierw napraw błędy powodujące utratę
+rozgrywki, błędne wyniki, nieprawidłowe ruchy, ujawnianie sekretów i
+problemy z multiplayer.
+
+ETAP 5 — MECHANIKA GIER Dopracowuj gry pojedynczo. Dla każdej gry:
+analiza, implementacja, testy, kontrola regresji. Nie przechodź do
+kolejnej, dopóki bieżąca zmiana nie jest sprawdzona w zakresie możliwym
+w środowisku.
+
+ETAP 6 — MULTIPLAYER I CLOUDFLARE Sprawdź synchronizację, autoryzację
+ruchów, pokoje, ponowne połączenia, Workery i błędy sieciowe.
+
+ETAP 7 — INTERFEJS I GRAFIKA Po zabezpieczeniu mechaniki odśwież
+katalog, kafle, menu i ekrany gier. Zachowaj wszystkie funkcje. Zadbaj o
+responsywność i wydajność.
+
+ETAP 8 — TESTY CAŁOŚCIOWE Uruchom testy regresji wszystkich gier i
+funkcji wspólnych. Przetestuj przeglądarkę i urządzenia, jeśli masz do
+nich rzeczywisty dostęp.
+
+ETAP 9 — PACZKA KOŃCOWA Przygotuj kompletny ZIP z kodem, zasobami,
+konfiguracją bez sekretów, testami, dokumentacją i instrukcją
+uruchomienia. Sprawdź, czy archiwum otwiera się i zawiera wszystkie
+wymagane pliki.
+
+ETAP 10 — ODBIÓR Przedstaw stan projektu i listę testów. Nie wdrażaj
+produkcji. Poczekaj na wyraźną zgodę właściciela przed jakimkolwiek
+wdrożeniem.
+
+Nie zatrzymuj się po samym przygotowaniu planu. Po zakończeniu każdego
+etapu przechodź do następnego możliwego etapu, o ile nie wymaga on
+dostępu lub decyzji, których nie masz.
+
+======================================================================
+13. RAPORTOWANIE POSTĘPÓW
+======================================================================
+
+Po każdym etapie podaj krótko: - co faktycznie przeanalizowano; - co
+faktycznie zmieniono; - listę zmienionych plików; - jakie testy
+uruchomiono; - wyniki testów; - czego nie udało się przetestować; -
+znane problemy i ryzyka; - następny konkretny krok.
+
+Używaj jednoznacznych statusów: - ZALICZONY — test faktycznie wykonano i
+przeszedł; - NIEZALICZONY — test wykonano i nie przeszedł; - NIE
+WYKONANO — testu nie uruchomiono; - CZĘŚCIOWO — wykonano tylko część
+zakresu; - DO WERYFIKACJI — brak wystarczających dowodów.
+
+Nie używaj słów „gotowe”, „naprawione”, „bez błędów” ani „wdrożone”,
+jeśli nie potwierdzają tego rzeczywiste wyniki.
+
+======================================================================
+14. KRYTERIA GOTOWOŚCI
+======================================================================
+
+Projekt może zostać oznaczony jako GOTOWY DO PÓŹNIEJSZEGO WDROŻENIA
+dopiero wtedy, gdy: - właściwa baza projektu została ustalona i
+zachowana; - wszystkie 11 gier ma kompletną, sprawdzoną mechanikę zgodną
+z udokumentowanymi zasadami; - wszystkie gry mają prawidłowe zakończenie
+i możliwość ponownej rozgrywki; - nie ma znanych błędów krytycznych; -
+multiplayer przeszedł rzeczywiste testy w dostępnych warunkach; - ukryte
+informacje są chronione; - interfejs jest responsywny; - nie ma
+brakujących zasobów i błędów blokujących; - testy są udokumentowane; -
+konfiguracja Cloudflare została zachowana; - nie ujawniono sekretów; -
+istnieje kompletna kopia zapasowa; - przygotowano kompletny ZIP i
+instrukcję.
+
+Jeśli choć jeden krytyczny warunek nie jest spełniony, oznacz projekt
+jako NIEGOTOWY DO PUBLIKACJI i wskaż dokładnie, czego brakuje.
+
+======================================================================
+15. PIERWSZE POLECENIE — ROZPOCZNIJ TERAZ
+======================================================================
+
+Zacznij od odczytania wszystkich załączonych archiwów i plików. Nie
+ograniczaj się do przeczytania tej instrukcji.
+
+Następnie: 1. Potwierdź, które załączniki udało Ci się otworzyć. 2.
+Sporządź rzeczywisty spis struktury projektu. 3. Porównaj wersje i wskaż
+właściwą bazę. 4. Sprawdź, czy kod zawiera wszystkie 11 gier i jakie są
+ich rzeczywiste nazwy. 5. Zidentyfikuj zależności, konfigurację
+Cloudflare, multiplayer i testy. 6. Wskaż najważniejsze ryzyka i
+kolejność napraw. 7. Rozpocznij pierwszą bezpieczną poprawkę w kopii
+roboczej. 8. Zapisz postęp w GitHubie na gałęzi roboczej, jeśli masz
+prawidłowy dostęp. 9. Jeśli GitHub nie jest dostępny, przygotuj lokalny
+zestaw zmian i kompletny ZIP. 10. Nie publikuj niczego na produkcyjnym
+Cloudflare.
+
+Ważne: właściciel oczekuje rzeczywistej pracy programistycznej, a nie
+kolejnego samego raportu. Po wykonaniu inwentaryzacji kontynuuj
+implementację i testowanie. Nie proś o zgodę na bezpieczne, odwracalne
+prace w kopii roboczej. Nie wykonuj natomiast żadnych zmian
+produkcyjnych bez wyraźnej zgody.
+
+CEL KOŃCOWY: Kompletny, stabilny, nowoczesny portal SZPILPLAC z 11
+dopracowanymi grami, działającym multiplayerem, zachowaną integracją
+Cloudflare, wysokiej jakości grafiką i responsywnym interfejsem —
+przygotowany do późniejszego, kontrolowanego wdrożenia na dotychczasowym
+adresie.

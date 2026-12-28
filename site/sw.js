@@ -1,5 +1,5 @@
-const CACHE_NAME = "szpilplac-shell-v1";
-const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icon.svg"];
+const CACHE_NAME = "szpilplac-shell-v2";
+const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icon.svg", "/scrabble-tiles.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {

@@ -32,14 +32,14 @@ test('Polski Scrabble: rozdanie pobiera 7 płytek dla każdego gracza z jednego 
 
 test('Polski Scrabble: dobieranie nie tworzy płytek, gdy worek jest pusty', () => {
   const bag = ['A', 'Ż'];
-  assert.deepEqual(tiles.draw(bag, 7), ['A', 'Ż']);
+  assert.deepEqual(Array.from(tiles.draw(bag, 7)), ['A', 'Ż']);
   assert.deepEqual(bag, []);
-  assert.deepEqual(tiles.draw(bag, 7), []);
+  assert.deepEqual(Array.from(tiles.draw(bag, 7)), []);
 });
 
 test('Polski Scrabble: losowanie jest powtarzalne dla tego samego generatora', () => {
   let a = 1, b = 1;
   const rngA = () => ((a = (a * 16807) % 2147483647) - 1) / 2147483646;
   const rngB = () => ((b = (b * 16807) % 2147483647) - 1) / 2147483646;
-  assert.deepEqual(tiles.createBag(rngA), tiles.createBag(rngB));
+  assert.deepEqual(Array.from(tiles.createBag(rngA)), Array.from(tiles.createBag(rngB)));
 });

@@ -25,5 +25,7 @@ jobs:
         run: node --test testy/game-logic.test.mjs
       - name: Testy zasad Remika 51
         run: node --test testy/remik.test.mjs
+      - name: Testy rozkładu płytek Scrabble
+        run: node --test testy/scrabble-tiles.test.mjs
       - name: Testy charakterystyki Makao i Scrabble
         run: node --test testy/makao-scrabble.test.mjs

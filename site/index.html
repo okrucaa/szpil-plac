@@ -2646,7 +2646,7 @@ const Arena = {
         } else if (id === 'wisielec') {
             const words = ['ARCHITEKTURA', 'GENTLEMAN', 'DYPLOMACJA', 'STRATEGIA', 'REZYDENCJA', 'KONESER', 'HARMONIA', 'PRECYZJA', 'MONOPOL', 'KLASYKA'];
             const word = words[Math.floor(Math.random() * words.length)];
-            this.state = { word, guessed: [], mistakes: 0, maxMistakes: 7, turn: 0 };
+            this.state = { word, guessed: [], mistakes: 0, maxMistakes: 7, turn: 0, winner: null };
         } else if (id === 'statki') {
             this.state = {
                 p1Grid: generateShipFleet(),
@@ -2732,7 +2732,7 @@ const Arena = {
                 : Array.from({length: wordLength}, () => '_').join(' ');
             const lost = s.mistakes >= s.maxMistakes;
             const won = secretWord ? !masked.includes('_') : !!s.finished && !lost;
-            turnEl.textContent = `Błędy: ${s.mistakes} / ${s.maxMistakes}`;
+            turnEl.textContent = s.winner ? `Wynik: ${s.winner}` : `Błędy: ${s.mistakes} / ${s.maxMistakes} · Tura ${s.turn+1}`;
             const alphabet = 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'.split('');
 
             stage.innerHTML = `
@@ -3013,13 +3013,15 @@ const Engines = {
     },
     hangmanGuess(letter, actorIndex) {
         if (this.request('hangmanGuess', { letter }, actorIndex)) return;
-        const s = Arena.state; if (!s || !letter || s.mistakes >= s.maxMistakes || s.word.split('').every(ch=>s.guessed.includes(ch)) || s.guessed.includes(letter)) return;
+        const s = Arena.state; if (!s || s.winner || !letter || s.mistakes >= s.maxMistakes || s.word.split('').every(ch=>s.guessed.includes(ch)) || s.guessed.includes(letter)) return;
         const actor = actorIndex ?? this.actorForTurn(s.turn || 0);
         if (actor !== (s.turn || 0)) { App.toast('Poczekaj na swoją kolej.'); return; }
         s.guessed.push(letter); if (!s.word.includes(letter)) s.mistakes++;
         const won=s.word.split('').every(ch=>s.guessed.includes(ch)), lost=s.mistakes>=s.maxMistakes;
         if (won || lost) s.finished = true;
-        if (won) App.recordMatch(actor===0); else if (lost) App.recordMatch(false); else s.turn=s.turn===0?1:0;
+        if (won) { s.winner=`Gracz ${actor+1}`; App.recordMatch(actor===0); }
+        else if (lost) { s.winner='Wisielec'; App.recordMatch(false); }
+        else s.turn=s.turn===0?1:0;
         Arena.sync(); Arena.render();
     },
     shipFire(attacker, idx, actorIndex) {

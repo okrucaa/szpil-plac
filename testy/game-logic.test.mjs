@@ -33,6 +33,7 @@ const generateShipFleet = new Function(fleetSource + '\nreturn generateShipFleet
 // Metoda TTT jest również pobierana bezpośrednio z obiektu Engines.
 const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');
 const memSource = extractBetween('memFlip(idx, actorIndex) {', '\n    hangmanGuess(letter, actorIndex) {');
+const hangSource = extractBetween('hangmanGuess(letter, actorIndex) {', '\n    shipFire(attacker, idx, actorIndex) {');
 const events = [];
 const Arena = { state: null, sync() { events.push('sync'); }, render() { events.push('render'); } };
 const App = { recordMatch(win) { events.push(win ? 'win' : 'loss'); }, toast(message) { events.push(message); } };
@@ -42,6 +43,8 @@ ttt.actorForTurn = turn => turn;
 const mem = new Function('Arena', 'App', 'setTimeout', 'return ({' + memSource + '})')(Arena, App, () => {});
 mem.request = () => false;
 mem.actorForTurn = turn => turn;
+const hang = new Function('Arena', 'App', 'return ({' + hangSource + '})')(Arena, App);
+hang.request = () => false;
 
 test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
   for (let round = 0; round < 40; round++) {
@@ -160,4 +163,20 @@ test('Memory: rozpoznaje remis po ostatniej parze i blokuje dalsze ruchy', () =>
   assert.equal(Arena.state.winner,'Remis');
   mem.memFlip(0,1);
   assert.equal(Arena.state.cards[0].flipped,false);
+});
+
+test('Wisielec: poprawne odgadnięcie kończy rundę i pokazuje zwycięzcę', () => {
+  Arena.state = {word:'A',guessed:[],mistakes:0,maxMistakes:7,turn:0,winner:null};
+  hang.hangmanGuess('A',0);
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,'Gracz 1');
+});
+
+test('Wisielec: siódmy błąd wywołuje przegraną i blokuje dalsze litery', () => {
+  Arena.state = {word:'XYZ',guessed:[],mistakes:6,maxMistakes:7,turn:1,winner:null};
+  hang.hangmanGuess('A',1);
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,'Wisielec');
+  hang.hangmanGuess('B',1);
+  assert.equal(Arena.state.guessed.length,1);
 });

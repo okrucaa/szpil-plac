@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `okrucaa-remik-51-target-meld`
-Ostatnia zmiana kodu: `652e5ce` — jawne zakończenie rundy Wisielca, PWA i Memory
+Ostatnia zmiana kodu: `a995fea` — deklaracja Makao i kara za jej brak
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -33,6 +33,12 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Testy Remika i składni: 21 zaliczonych. Nie wykonano testów w przeglądarce ani testów dwóch klientów.
 - Nie potwierdzono pełnej zgodności z konkretnym regulaminem turniejowym Remika 51.
 
+### Makao
+- Gdy karta zostawia gracza z jedną kartą, interfejs pozwala zadeklarować Makao.
+- Zagranie ostatniej karty bez deklaracji jest blokowane.
+- Brak deklaracji przed pierwszym ruchem przeciwnika daje karę dwóch kart graczowi, który jej nie złożył.
+- Dodano synchronizację deklaracji i testy zasad w trybie lokalnym.
+
 ### PWA i aktualizacje
 - Dodano wykrywanie utraty i przywrócenia połączenia z komunikatem w interfejsie.
 - Dodano informację o dostępnej nowej wersji oraz przycisk aktywującej aktualizacji Service Workera.
@@ -51,7 +57,7 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Wszystkie są włączone do GitHub Actions.
 
 ### Dodatkowe testy i ograniczenia po ostatniej zmianie
-- 28.12.2026: pełny zestaw `node --test testy/*.test.mjs` — 73/73 testów zaliczonych.
+- 28.12.2026: pełny zestaw `node --test testy/*.test.mjs` — 75/75 testów zaliczonych.
 - Memory rozpoznaje zwycięzcę i remis po ostatniej parze, blokuje dalsze ruchy i pokazuje wynik w nagłówku gry.
 - Wisielec pokazuje zwycięzcę lub Wisielca po zakończeniu rundy i blokuje kolejne litery.
 - Naprawiono parser testu generatora floty; test potwierdził 10 pól i cztery jednostki o długościach 4, 3, 2, 1 bez stykania się.
@@ -63,7 +69,7 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 ## Pozostałe prace / ograniczenia
 1. Scrabble: legalny słownik i automatyczna walidacja oraz test dwóch rzeczywistych klientów.
 2. Remik 51: sekwensy dłuższe niż cztery karty są obsługiwane; pozostaje pełniejsza obsługa wariantów zasad i test dwóch klientów.
-3. Makao: brak deklaracji „Makao” i kary za brak deklaracji; wariant reguł wymaga zatwierdzenia przez właściciela.
+3. Makao: przyjęto deklarację Makao i karę 2 kart w ramach wariantu wymagającego jawnego zatwierdzenia przed ruchem przeciwnika; nadal wymagany jest test rzeczywistego multiplayer.
 4. Multiplayer: testy rzeczywistych klientów, autorytatywna walidacja akcji po stronie hosta, odporność na błędne komunikaty i ponowne łączenie.
 5. TURN: domeny CORS i sekrety muszą zostać sprawdzone w Cloudflare; brak dostępu do panelu z tej sesji.
 6. PWA i Service Worker mają kontrolę składni oraz testy, ale instalacja, aktualizacja i tryb offline na prawdziwej domenie oraz urządzeniach mobilnych nie zostały potwierdzone wizualnie.

@@ -2937,7 +2937,7 @@ const Arcade = {
         }
     },
     nextHole(){const s=Arena.state;if(Net.roomCode&&!Net.isHost){App.toast('Następny dołek uruchamia gospodarz.');return}if(!s.finished)return;if(s.hole>=s.holes){App.toast('Mecz zakończony — uruchom rewanż!');return}s.hole++;s.finished=false;s.players.forEach(p=>Object.assign(p,{x:.14,y:.78,vx:0,vy:0,shots:0,done:false}));Arena.sync();Arena.render()},
-    nextRound(){const s=Arena.state;if(!s.finished)return;if(s.round>=s.rounds){Arena.restartGame();return}s.round++;s.seed=Math.floor(Math.random()*999999);s.finished=false;s.time=0;s.players.forEach(p=>Object.assign(p,{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}));Arena.sync();Arena.render()}
+    nextRound(){const s=Arena.state;if(Net.roomCode&&!Net.isHost){App.toast('Następną rundę uruchamia gospodarz.');return}if(!s.finished)return;if(s.round>=s.rounds){Arena.restartGame();return}s.round++;s.seed=Math.floor(Math.random()*999999);s.finished=false;s.time=0;s.players.forEach(p=>Object.assign(p,{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}));Arena.sync();Arena.render()}
 };
 
 window.addEventListener('keydown',e=>{if(Arena.currentGameId==='tower'&&e.code==='Space')e.preventDefault()});

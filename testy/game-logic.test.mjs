@@ -46,6 +46,10 @@ mem.actorForTurn = turn => turn;
 const hang = new Function('Arena', 'App', 'return ({' + hangSource + '})')(Arena, App);
 hang.request = () => false;
 
+const nextRoundSource = extractFunction(html, '    nextRound(){');
+const arcadeNet = {roomCode:true,isHost:false};
+const arcade = new Function('Arena', 'App', 'Net', 'return ({' + nextRoundSource + '})')(Arena, App, arcadeNet);
+
 test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
   for (let round = 0; round < 40; round++) {
     const fleet = generateShipFleet();
@@ -179,4 +183,14 @@ test('Wisielec: siódmy błąd wywołuje przegraną i blokuje dalsze litery', ()
   assert.equal(Arena.state.winner,'Wisielec');
   hang.hangmanGuess('B',1);
   assert.equal(Arena.state.guessed.length,1);
+});
+
+test('Icy Tower: gość nie może uruchomić następnej rundy zamiast gospodarza', () => {
+  Arena.state = {finished:true,round:1,rounds:3,players:[{score:10},{score:20}]};
+  arcadeNet.roomCode=true;
+  arcadeNet.isHost=false;
+  events.length=0;
+  arcade.nextRound();
+  assert.equal(Arena.state.round,1);
+  assert.equal(events.at(-1),'Następną rundę uruchamia gospodarz.');
 });

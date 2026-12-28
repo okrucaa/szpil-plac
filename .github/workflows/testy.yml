@@ -2,9 +2,10 @@ name: Testy logiki i TURN
 on:
   push:
     branches:
-      - szpilplac/modernizacja-robocza
+      - okrucaa-remik-51-target-meld
   pull_request:
     branches:
+      - szpilplac/etap-2-remik-scrabble
       - main
   workflow_dispatch:
 permissions:

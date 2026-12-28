@@ -13,8 +13,22 @@ function extractBetween(startMarker, endMarker) {
 }
 
 // Testowana jest funkcja wyjęta bezpośrednio z kodu aplikacji, nie jej kopia.
-const fleetSource = extractBetween('function generateShipFleet() {', '\n}\n\n/**\n * ARENA & GAME ENGINES');
-const generateShipFleet = new Function(fleetSource + '\n}; return generateShipFleet;')();
+function extractFunction(source, signature) {
+  const start = source.indexOf(signature);
+  assert.notEqual(start, -1, 'Nie znaleziono sygnatury funkcji: ' + signature);
+  const open = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    if (source[i] === '}') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error('Nie znaleziono końca funkcji: ' + signature);
+}
+const fleetSource = extractFunction(html, 'function generateShipFleet()');
+const generateShipFleet = new Function(fleetSource + '\nreturn generateShipFleet;')();
 
 // Metoda TTT jest również pobierana bezpośrednio z obiektu Engines.
 const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');

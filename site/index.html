@@ -6,6 +6,14 @@
     <title>SZPIL PLAC — Klub Myszka &amp; Miki</title>
     <meta name="theme-color" content="#080a10">
     <meta name="description" content="Szpilplac — prywatny salon gier. Twórz pokoje, zapraszaj znajomych i graj razem.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://szpilplac.pages.dev/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Szpilplac">
+    <meta property="og:title" content="Szpilplac — Klub gier ze znajomymi">
+    <meta property="og:description" content="Wybierz grę, utwórz pokój i zaproś znajomych. Graj bez instalowania.">
+    <meta property="og:url" content="https://szpilplac.pages.dev/">
+    <meta name="twitter:card" content="summary">
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1363,6 +1371,18 @@
         .pwa-status.offline { border-color:#f0be6a66; }
         .pwa-status button { flex:none; }
 
+
+        /* Osiągnięcia lokalne — bez konta i bez wysyłania statystyk na serwer */
+        .achievements-section { margin:28px 0 8px; padding:22px; border:1px solid var(--border-subtle); border-radius:var(--radius-md); background:linear-gradient(145deg,#17191d,#101114); }
+        .achievements-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:16px; }
+        .achievement-card { display:flex; gap:12px; align-items:center; min-height:76px; padding:12px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-primary); }
+        .achievement-card.unlocked { border-color:#c8a96e77; background:linear-gradient(120deg,#c8a96e16,transparent); }
+        .achievement-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:10px; background:#ffffff0b; font-size:19px; }
+        .achievement-card.unlocked .achievement-icon { background:#c8a96e20; }
+        .achievement-title { font-size:13px; font-weight:700; color:var(--text-primary); }
+        .achievement-desc { font-size:11px; color:var(--text-muted); }
+        .achievement-state { margin-left:auto; font:10px var(--font-mono); color:var(--text-muted); white-space:nowrap; }
+        .achievement-card.unlocked .achievement-state { color:var(--accent-gold); }
     </style>
 </head>
 <body>
@@ -1488,6 +1508,15 @@
                     <div class="stat-value" id="stat-disputes">0</div>
                 </div>
             </div>
+        </section>
+
+        <section class="achievements-section" aria-labelledby="achievements-title">
+            <div class="panel-label" style="margin:0;">
+                <span id="achievements-title">Twoje osiągnięcia</span>
+                <span>POSTĘPY NA TYM URZĄDZENIU</span>
+            </div>
+            <div id="achievements-grid" class="achievements-grid" aria-live="polite"></div>
+            <p style="margin-top:12px;color:var(--text-muted);font-size:11px;">Osiągnięcia są zapisywane lokalnie w tej przeglądarce. Nie wymagają konta i nie są wysyłane na serwer.</p>
         </section>
     </main>
 
@@ -2138,6 +2167,23 @@ const App = {
         const rate = this.stats.played ? Math.round((this.stats.won / this.stats.played) * 100) : 0;
         document.getElementById('stat-rate').textContent = rate + '%';
         document.getElementById('stat-disputes').textContent = this.stats.disputes;
+        this.renderAchievements();
+    },
+
+    renderAchievements() {
+        const grid=document.getElementById('achievements-grid');
+        if(!grid)return;
+        const played=Math.max(0,Number(this.stats.played)||0);
+        const won=Math.max(0,Number(this.stats.won)||0);
+        const rate=played?Math.round(won/played*100):0;
+        const items=[
+            {icon:'🎲',title:'Pierwsza partia',desc:'Rozegraj swoją pierwszą grę.',done:played>=1,progress:Math.min(played,1),target:1},
+            {icon:'🃏',title:'Stały bywalec',desc:'Rozegraj 10 gier.',done:played>=10,progress:Math.min(played,10),target:10},
+            {icon:'🏆',title:'Pierwsze zwycięstwo',desc:'Wygraj swoją pierwszą grę.',done:won>=1,progress:Math.min(won,1),target:1},
+            {icon:'⭐',title:'Kolekcjoner zwycięstw',desc:'Zdobądź 10 zwycięstw.',done:won>=10,progress:Math.min(won,10),target:10},
+            {icon:'🎯',title:'Celność',desc:'Utrzymaj skuteczność 60% po 10 grach.',done:played>=10&&rate>=60,progress:played>=10?rate:Math.min(played,10),target:played>=10?60:10,unit:played>=10?'%':' gier'}
+        ];
+        grid.innerHTML=items.map(item=>'<div class="achievement-card'+(item.done?' unlocked':'')+'"><span class="achievement-icon" aria-hidden="true">'+(item.done?item.icon:'◇')+'</span><div><div class="achievement-title">'+item.title+'</div><div class="achievement-desc">'+item.desc+'</div></div><span class="achievement-state">'+(item.done?'ZDOBYTE':item.progress+'/'+item.target+(item.unit||''))+'</span></div>').join('');
     },
 
     toast(msg) {

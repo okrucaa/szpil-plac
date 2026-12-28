@@ -2624,7 +2624,10 @@ const Arena = {
                 selectedTile: null,
                 scores: [0, 0],
                 turnPlacements: [],
-                turn: 0
+                turn: 0,
+                scorelessTurns: 0,
+                gameOver: false,
+                finalReason: ''
             };
         }
     },
@@ -2745,9 +2748,11 @@ const Arena = {
                     ${rack.map((letter, idx) => `
                         <button class="tile-btn ${s.selectedTile === idx ? 'selected' : ''}" onclick="Engines.scrabbleSelect(${idx})">${letter === '?' ? '□' : letter}</button>
                     `).join('')}
-                    <button class="btn btn-gold btn-sm" onclick="Engines.scrabbleEndTurn(${activeIdx})">Zatwierdź Ruch</button>
+                    <button class="btn btn-gold btn-sm" onclick="Engines.scrabbleEndTurn(${activeIdx})" ${s.gameOver?'disabled':''}>Zatwierdź ruch</button>
+                    <button class="btn btn-secondary btn-sm" onclick="Engines.scrabblePass(${activeIdx})" ${s.gameOver?'disabled':''}>Pasuj</button>
+                    <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchangeAll(${activeIdx})" ${s.gameOver || (s.tileBag||[]).length<7?'disabled':''}>Wymień 7 płytek</button>
                 </div>
-                <p class="challenge-note">Sprawdzanie słów nie jest jeszcze automatyczne. W razie sporu skorzystaj z <a href="https://www.pfs.org.pl/osps.php" target="_blank" rel="noopener noreferrer">Oficjalnego Słownika Polskiego Scrabblisty</a>.</p>
+                <p class="challenge-note">${s.gameOver ? 'Koniec partii: '+s.finalReason+'. Wynik końcowy: '+s.scores[0]+' : '+s.scores[1] : 'Worek: '+(s.tileBag||[]).length+' płytek · Bez punktów przez: '+(s.scorelessTurns||0)+'/6 tur.'} Sprawdzanie słów nie jest automatyczne; sporne wyrazy sprawdź w <a href="https://www.pfs.org.pl/osps.php" target="_blank" rel="noopener noreferrer">Oficjalnym Słowniku Polskiego Scrabblisty</a>.</p>
             `;
         } else if (id === 'musicbingo') {
             Music.renderBingoArena(stage);
@@ -2881,6 +2886,8 @@ const Engines = {
             cardDraw: () => this.cardDraw(1, 1),
             scrabblePlace: () => this.scrabblePlace(1, p.cellIdx, 1, p.tileIdx, p.blankLetter),
             scrabbleEndTurn: () => this.scrabbleEndTurn(1, 1),
+            scrabblePass: () => this.scrabblePass(1, 1),
+            scrabbleExchangeAll: () => this.scrabbleExchangeAll(1, 1),
             remikSelect: () => this.remikSelect(1, p.cardIdx, 1),
             remikDraw: () => this.remikDraw(1, !!p.fromDiscard, 1),
             remikMeld: () => this.remikMeld(1, 1),
@@ -3070,27 +3077,70 @@ const Engines = {
         s.turnPlacements.push({cellIdx,letter,originalTile:tile,isBlank});s.selectedTile=null;
         Arena.sync();Arena.render();
     },
+    scrabbleFinish(s, reason, wentOutPlayer = null){
+        if(s.gameOver)return;
+        if(wentOutPlayer!==null){
+            const other=wentOutPlayer===0?1:0;
+            const remaining=s.racks.map(rack=>rack.reduce((sum,tile)=>sum+(ScrabbleTiles.VALUES[tile]||0),0));
+            s.scores[wentOutPlayer]+=remaining[other];
+            s.scores[other]-=remaining[other];
+        } else {
+            for(let i=0;i<2;i++) s.scores[i]-=s.racks[i].reduce((sum,tile)=>sum+(ScrabbleTiles.VALUES[tile]||0),0);
+        }
+        s.gameOver=true;s.finalReason=reason;s.winner=s.scores[0]===s.scores[1]?'Remis':(s.scores[0]>s.scores[1]?'Gracz 1':'Gracz 2');
+        App.recordMatch(s.scores[0]>s.scores[1]);
+    },
+    scrabblePass(playerIdx,actorIndex){
+        if(this.request('scrabblePass',{},actorIndex))return;
+        const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx)return;
+        if((s.turnPlacements||[]).length){App.toast('Najpierw zatwierdź albo cofnij wyłożone płytki.');return;}
+        s.scorelessTurns=(s.scorelessTurns||0)+1;
+        if(s.scorelessTurns>=6){this.scrabbleFinish(s,'sześć kolejnych tur bez punktów');}
+        else s.turn=playerIdx===0?1:0;
+        Arena.sync();Arena.render();
+    },
+    scrabbleExchangeAll(playerIdx,actorIndex){
+        if(this.request('scrabbleExchangeAll',{},actorIndex))return;
+        const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx)return;
+        if((s.turnPlacements||[]).length){App.toast('Najpierw zatwierdź albo cofnij wyłożone płytki.');return;}
+        if(!Array.isArray(s.tileBag)||s.tileBag.length<7){App.toast('Wymiana wymaga co najmniej 7 płytek w worku.');return;}
+        const oldRack=s.racks[playerIdx].slice();
+        const replacement=ScrabbleTiles.draw(s.tileBag,oldRack.length);
+        s.racks[playerIdx]=replacement;
+        s.tileBag.push(...oldRack);shuffleInPlace(s.tileBag);
+        s.scorelessTurns=(s.scorelessTurns||0)+1;
+        if(s.scorelessTurns>=6)this.scrabbleFinish(s,'sześć kolejnych tur bez punktów');
+        else s.turn=playerIdx===0?1:0;
+        s.selectedTile=null;Arena.sync();Arena.render();
+    },
     scrabbleEndTurn(playerIdx,actorIndex){
         if(this.request('scrabbleEndTurn',{},actorIndex))return;
-        const s=Arena.state;if(s.turn!==playerIdx){App.toast('Poczekaj na swoją kolej.');return;}
-        const placements=s.turnPlacements||[];if(!placements.length){App.toast('Najpierw ułóż co najmniej jedną płytkę.');return;}
+        const s=Arena.state;if(!s||s.gameOver||s.turn!==playerIdx){App.toast('Poczekaj na swoją kolej.');return;}
+        const placements=s.turnPlacements||[];if(!placements.length){App.toast('Najpierw ułóż co najmniej jedną płytkę albo wybierz pasowanie.');return;}
         const rows=new Set(placements.map(p=>Math.floor(p.cellIdx/15))),cols=new Set(placements.map(p=>p.cellIdx%15));
         let continuous=rows.size===1||cols.size===1;
         if(continuous&&placements.length>1){
             if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%15)),max=Math.max(...placements.map(p=>p.cellIdx%15));for(let c=min;c<=max;c++)if(!s.board[row*15+c])continuous=false;}
             else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/15))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/15)));for(let r=min;r<=max;r++)if(!s.board[r*15+col])continuous=false;}
         }
-        if(!continuous){
+        const connected=placements.every(p=>{
+            const row=Math.floor(p.cellIdx/15),col=p.cellIdx%15;
+            return (p.cellIdx===112&&!s.board.some((v,i)=>v&&i!==p.cellIdx)) ||
+                [[row-1,col],[row+1,col],[row,col-1],[row,col+1]].some(([r,c])=>r>=0&&r<15&&c>=0&&c<15&&s.board[r*15+c]&&!placements.some(q=>q.cellIdx===r*15+c));
+        });
+        if(!continuous||!connected){
             for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}
-            s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Płytki muszą tworzyć jeden ciągły wiersz lub kolumnę. Ruch cofnięto.');return;
+            s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Płytki muszą tworzyć jeden ciągły wyraz połączony z planszą. Ruch cofnięto.');return;
         }
         const formedWords=ScrabbleTiles.collectWords(s.board,placements);
         if(!formedWords.length){for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Ruch musi utworzyć co najmniej jedno słowo złożone z dwóch lub więcej liter.');return;}
         const score=ScrabbleTiles.scoreMove(s.board,placements,s.blankCells||[])+(placements.length===7?50:0);
-        s.scores[playerIdx]+=score;
+        s.scores[playerIdx]+=score;s.scorelessTurns=0;
         const needed=Math.max(0,7-s.racks[playerIdx].length);
         if(needed&&Array.isArray(s.tileBag)&&s.tileBag.length)s.racks[playerIdx].push(...s.tileBag.splice(0,needed));
-        s.turnPlacements=[];s.turn=playerIdx===0?1:0;s.selectedTile=null;Arena.sync();Arena.render();
+        s.turnPlacements=[];s.turn=playerIdx===0?1:0;s.selectedTile=null;
+        if(s.tileBag.length===0&&s.racks[playerIdx].length===0)this.scrabbleFinish(s,'wyczerpano płytki',playerIdx);
+        Arena.sync();Arena.render();
     }
 };
 

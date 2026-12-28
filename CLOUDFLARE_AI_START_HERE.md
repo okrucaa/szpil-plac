@@ -54,7 +54,7 @@ Nie twierdź, że to oficjalne Scrabble, jeśli zasady/licencja lub słownik nie
 - Dodaj testy dla wszystkich przyjętych reguł.
 
 ### D. Pozostałe gry i sieć
-- Przejrzyj wszystkie 11 gier: Scrabble, Makao, Remik 51, Bitwa Morska, Wisielec, Kółko i Krzyżyk, Memory, Golf Party, Icy Tower, Bingo muzyczne, Kamera czy absurd?
+- Przejrzyj wszystkie 10 gier: Scrabble, Makao, Remik 51, Bitwa Morska, Wisielec, Kółko i Krzyżyk, Memory, Golf Party, Icy Tower i Bingo muzyczne.
 - Sprawdź multiplayer na dwóch rzeczywistych klientach, walidację komunikatów po stronie hosta, prywatność danych graczy i obsługę rozłączeń.
 - Host przeglądarkowy nie jest serwerem autorytatywnym. Nie przedstawiaj tego modelu jako odpornego na oszustwa.
 - Zweryfikuj TURN: domeny CORS muszą odpowiadać rzeczywistym domenom strony; wymagane sekrety powinny być skonfigurowane w Cloudflare, ale nie ujawniaj ich.

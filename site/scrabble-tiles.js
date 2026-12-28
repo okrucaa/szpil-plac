@@ -1,6 +1,7 @@
 /* Polski zestaw płytek Scrabble: 98 liter + 2 blanki. */
 (function (root) {
   'use strict';
+  let dictionary = null;
   const DISTRIBUTION = Object.freeze({
     'A':9,'Ą':1,'B':2,'C':3,'Ć':1,'D':3,'E':7,'Ę':1,'F':1,'G':2,'H':2,
     'I':8,'J':2,'K':3,'L':3,'Ł':2,'M':3,'N':5,'Ń':1,'O':6,'Ó':1,'P':3,
@@ -70,6 +71,35 @@
       return total+sum*multiplier;
     },0);
   }
-  root.ScrabbleTiles = Object.freeze({ DISTRIBUTION, VALUES, PREMIUMS, createBag, draw, premiumAt, collectWords, scoreMove });
+  function normalizeDictionaryWord(word) {
+    return String(word||'').normalize('NFC').toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ]/g,'');
+  }
+  function loadDictionaryData(data) {
+    if(!data||typeof data!== 'object') throw new TypeError('Nieprawidłowy format słownika.');
+    const license=data.license;
+    if(!license||typeof license.name!== 'string'||typeof license.url!== 'string'||!license.name.trim()||!/^https?:\/\//i.test(license.url)) throw new TypeError('Słownik musi zawierać nazwę i URL licencji.');
+    if(!Array.isArray(data.words)||!data.words.length) throw new TypeError('Słownik nie zawiera listy słów.');
+    const words=new Set();
+    for(const item of data.words){const word=normalizeDictionaryWord(item);if(word.length>=2&&word.length<=15)words.add(word);}
+    if(!words.size) throw new TypeError('Słownik nie zawiera poprawnych słów.');
+    dictionary=Object.freeze({license:Object.freeze({name:license.name.trim(),url:license.url.trim()}),words:Object.freeze([...words])});
+    return dictionaryStatus();
+  }
+  function clearDictionary() {
+    dictionary=null;
+    return dictionaryStatus();
+  }
+  function dictionaryStatus() {
+    return dictionary?{active:true,wordCount:dictionary.words.length,license:dictionary.license}:{active:false,wordCount:0,license:null};
+  }
+  function validateDictionaryWords(words) {
+    if(!dictionary)return {active:false,invalid:[],valid:[]};
+    const set=new Set(dictionary.words);
+    const normalized=(Array.isArray(words)?words:[]).map(normalizeDictionaryWord);
+    const invalid=normalized.filter(word=>word.length>=2&&!set.has(word));
+    const valid=normalized.filter(word=>word.length>=2&&set.has(word));
+    return {active:true,invalid,valid};
+  }
+  root.ScrabbleTiles = Object.freeze({ DISTRIBUTION, VALUES, PREMIUMS, createBag, draw, premiumAt, collectWords, scoreMove, loadDictionaryData, clearDictionary, dictionaryStatus, validateDictionaryWords, normalizeDictionaryWord });
   if (typeof module !== 'undefined' && module.exports) module.exports = root.ScrabbleTiles;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

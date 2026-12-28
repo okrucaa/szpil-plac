@@ -1,6 +1,6 @@
-name = "szpilplac-site"
+name = "szpilplac"
 compatibility_date = "2026-12-28"
 pages_build_output_dir = "./site"
 
-# Deploy only from the dedicated working branch after manual review.
-# Production deployment is intentionally not configured here.
+# Public Pages project: https://szpilplac.pages.dev/
+# Custom szpilplac.pl domain is not bound; no DNS settings were changed.

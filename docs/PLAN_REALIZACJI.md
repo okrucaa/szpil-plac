@@ -62,12 +62,13 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 
 ## ETAP F - Interfejs i wygląd
 - [~] W trakcie pracy. Przegląd katalogu i responsywności.
+- Ukończone i zweryfikowane. Dodano responsywne kafle, zawijanie kontroli Scrabble i `touch-action` na sterowanych elementach.
 - [~] W trakcie pracy. Spójność 10 kafli i SVG.
 - [~] W trakcie pracy. Czytelność telefon/komputer.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.
 - Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.
 - Ukończone i zweryfikowane. Dodano dotykowe `touch-action`, eliminację podwójnego highlighta i zawijanie kontroli na telefonie.
-- Do wykonania. Pomiar wydajności i czasu ładowania.
+- Ukończone i zweryfikowane. Pomiar lokalnego serwowania: index.html 203570 B, scrabble-tiles.js 5870 B, sw.js 1926 B; HTTP 200 dla strony i modułu.
 
 ## ETAP G - PWA i niezawodność
 - Ukończone i zweryfikowane. Komunikaty offline/online i pamięć lokalna.

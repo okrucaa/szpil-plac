@@ -4127,5 +4127,98 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     });
 }
 </script>
+
+<!-- Konto internetowe i ranking globalny Szpilplac -->
+<style>
+#szp-online{position:fixed;right:16px;top:76px;z-index:1200;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;background:#111318;border:1px solid #c8a96e66;border-radius:12px;padding:14px;box-shadow:0 16px 48px #0009;color:#f4f4f6;font:13px Inter,system-ui,sans-serif}
+#szp-online h3{font-size:14px;letter-spacing:.08em;color:#e7ca91;margin:0 0 10px}
+#szp-online input{width:100%;margin:4px 0;padding:9px;border:1px solid #3f3f46;border-radius:7px;background:#090b10;color:#fff}
+#szp-online button{margin:4px 4px 4px 0;padding:8px 10px;border:1px solid #c8a96e66;border-radius:7px;background:#c8a96e18;color:#f4dfb6;cursor:pointer}
+#szp-online .szp-muted{color:#a1a1aa;font-size:11px}
+#szp-online ol{padding-left:22px;margin:8px 0}
+#szp-online li{padding:3px 0}
+#szp-online .szp-head{display:flex;justify-content:space-between;align-items:center}
+#szp-online [hidden]{display:none!important}
+</style>
+<section id="szp-online" aria-label="Konto i ranking globalny">
+ <div class="szp-head"><h3>SZPILPLAC ONLINE</h3><button type="button" id="szp-toggle" aria-label="Zwiń panel">−</button></div>
+ <div id="szp-online-body">
+  <div id="szp-auth">
+   <p class="szp-muted">Zaloguj się, aby synchronizować profil i pojawić się w rankingu.</p>
+   <form id="szp-auth-form">
+    <input id="szp-email" type="email" placeholder="Adres e-mail" autocomplete="email" required>
+    <input id="szp-password" type="password" placeholder="Hasło (min. 8 znaków)" minlength="8" autocomplete="current-password" required>
+    <input id="szp-username" type="text" placeholder="Nick do rejestracji" maxlength="20" autocomplete="nickname">
+    <button type="submit" id="szp-login">Zaloguj</button>
+    <button type="button" id="szp-register">Utwórz konto</button>
+   </form>
+  </div>
+  <div id="szp-account" hidden>
+   <p id="szp-account-label"></p><button type="button" id="szp-logout">Wyloguj</button>
+  </div>
+  <p id="szp-status" class="szp-muted" role="status">Łączenie…</p>
+  <hr style="border:0;border-top:1px solid #ffffff18;margin:10px 0">
+  <h3>RANKING GLOBALNY</h3><ol id="szp-global-ranking"><li class="szp-muted">Ładowanie rankingu…</li></ol>
+  <p class="szp-muted">Punkty: 100 za zwycięstwo + 10 za rozegraną partię. Wyniki zgłaszane przez grę nie są jeszcze niezależnie weryfikowane.</p>
+ </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const URL='https://muunnepmpmmrszuzdags.supabase.co';
+ const KEY='sb_publishable_5vux49w-xH5ZX78qYgdasQ_zsvFVE7E';
+ const status=document.getElementById('szp-status');
+ const say=t=>{if(status)status.textContent=t};
+ const supabase=window.supabase?.createClient(URL,KEY);
+ if(!supabase){say('Nie udało się uruchomić połączenia. Odśwież stronę.');return}
+ window.SzpilplacOnline={client:supabase,user:null,refreshRanking:null};
+ const auth=document.getElementById('szp-auth'), account=document.getElementById('szp-account');
+ const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function ranking(){
+  const list=document.getElementById('szp-global-ranking');
+  const {data,error}=await supabase.from('global_leaderboard').select('id,username,avatar,played,wins,points').order('points',{ascending:false}).order('wins',{ascending:false}).limit(20);
+  if(error){list.innerHTML='<li class="szp-muted">Ranking chwilowo niedostępny.</li>';return}
+  list.innerHTML=data?.length?data.map((p,i)=>'<li><strong>'+escapeHtml(p.username)+'</strong> — '+p.points+' pkt <span class="szp-muted">('+p.wins+'/'+p.played+')</span></li>').join(''):'<li class="szp-muted">Jeszcze nie ma wyników. Zagraj pierwszą partię!</li>';
+ }
+ window.SzpilplacOnline.refreshRanking=ranking;
+ async function applySession(session){
+  const user=session?.user||null; window.SzpilplacOnline.user=user;
+  auth.hidden=!!user;account.hidden=!user;
+  if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
+  const {data:profile,error}=await supabase.from('profiles').select('username,avatar').eq('id',user.id).single();
+  if(error){say('Zalogowano, ale nie udało się pobrać profilu.');return}
+  document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
+  if(window.App){
+   const local=App.activeProfile?.();
+   if(local){local.name=profile.username;App.playerName=profile.username;App.persistProfiles?.();App.renderProfileHub?.()}
+  }
+  say('Konto połączone. Profil i ranking są dostępne online.');
+  await ranking();
+ }
+ document.getElementById('szp-auth-form').addEventListener('submit',async e=>{
+  e.preventDefault();const email=document.getElementById('szp-email').value.trim(),password=document.getElementById('szp-password').value;
+  say('Logowanie…');const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error){say(error.message);return}await applySession(data.session);
+ });
+ document.getElementById('szp-register').addEventListener('click',async()=>{
+  const email=document.getElementById('szp-email').value.trim(),password=document.getElementById('szp-password').value;
+  const username=document.getElementById('szp-username').value.trim();
+  if(!email||password.length<8||username.length<2){say('Podaj e-mail, hasło (min. 8 znaków) i nick (min. 2 znaki).');return}
+  say('Tworzenie konta…');
+  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username}}});
+  if(error){say(error.message);return}
+  if(data.session)await applySession(data.session);else say('Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, a następnie się zaloguj.');
+ });
+ document.getElementById('szp-logout').addEventListener('click',async()=>{await supabase.auth.signOut();await applySession(null);});
+ document.getElementById('szp-toggle').addEventListener('click',()=>{
+  const body=document.getElementById('szp-online-body');body.hidden=!body.hidden;
+  document.getElementById('szp-toggle').textContent=body.hidden?'+':'−';
+ });
+ supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0)});
+ supabase.auth.getSession().then(({data})=>applySession(data.session));
+ ranking();
+})();
+</script>
+
 </body>
 </html>

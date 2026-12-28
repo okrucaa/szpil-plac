@@ -33,7 +33,7 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
 test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/SKIP_WAITING/);
-  assert.match(sw,/szpilplac-shell-v8/);
+  assert.match(sw,/szpilplac-shell-v9/);
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });
@@ -182,4 +182,13 @@ test('Sklep online: zakup i wyposażenie dodatków korzysta z bezpiecznych opera
   assert.match(html,/purchase_cosmetic/);
   assert.match(html,/equip_cosmetic/);
   assert.match(html,/async buyCosmetic\(id\)/);
+});
+
+
+test('Fair play: statystyki przyjmują tylko ukończoną partię i blokują powtórne zaliczenie',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/state\.finished===true\|\|state\.gameOver===true\|\|state\.winner!==null/);
+ assert.match(html,/state\.__szpResultRecorded/);
+ assert.match(html,/Partia nie została ukończona/);
+ assert.match(html,/from\('game_results'\)\.insert/);
 });

@@ -50,3 +50,10 @@ test('Golf: ruch po zakończeniu meczu jest blokowany',()=>{
   assert.match(html,/if\(s\.finished\)return;const r=c\.getBoundingClientRect/);
   assert.match(html,/if\(s\.finished\|\|!this\.pointer\)return/);
 });
+
+test('Scrabble: interfejs i logika obsługują legalny słownik opcjonalnie',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/scrabbleLoadDictionary/);
+  assert.match(html,/Słownik: \${dictionaryStatus\.wordCount}/);
+  assert.match(html,/Słownik odrzucił ruch/);
+});

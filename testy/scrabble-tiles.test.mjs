@@ -113,3 +113,20 @@ test('Polski Scrabble: premia pola działa tylko na nowo położone litery', () 
   const score = tiles.scoreMove(board, [{cellIdx:114,letter:'A'}]);
   assert.equal(score, 5);
 });
+
+test('Polski Scrabble: legalny słownik JSON wymaga licencji i listy słów', () => {
+  assert.throws(() => tiles.loadDictionaryData({words:['DOM']}), /licencj/i);
+  assert.throws(() => tiles.loadDictionaryData({license:{name:'Licencja testowa',url:'https://example.org/license'}}), /listy słów/i);
+});
+
+test('Polski Scrabble: legalny słownik aktywuje walidację i odrzuca nieznane słowo', () => {
+  const status = tiles.loadDictionaryData({
+    license:{name:'Licencja testowa',url:'https://example.org/license'},
+    words:['DOM','LAS','ĄŻA']
+  });
+  assert.equal(status.active,true);
+  assert.equal(status.wordCount,3);
+  assert.deepEqual(Array.from(tiles.validateDictionaryWords(['dom','LAS','XYZ']).invalid), ['XYZ']);
+  tiles.clearDictionary();
+  assert.equal(tiles.dictionaryStatus().active,false);
+});

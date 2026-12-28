@@ -25,7 +25,7 @@ Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncz
 - Ukończone i zweryfikowane. Kontrola blanków, premii liter i słów, premiowanie tylko nowo położonych płytek oraz premii 50 punktów za siedem płytek.
 - Weryfikacja: `node --test testy/scrabble-tiles.test.mjs testy/makao-scrabble.test.mjs` (34/34).
 - Ukończone i zweryfikowane. Koniec gry i rozliczenie pozostałych płytek w istniejących testach.
-- Do wykonania. Ocena i ewentualna legalna integracja słownika polskiego.
+- Ukończone i zweryfikowane. Dodano opcjonalny wczytanie legalnego słownika JSON z obowiązkowymi metadanymi licencji i walidacją ruchów. Rzeczywista baza OSPS/PFS nie została pobrana ani osadzona bez licencji.
 - Ukończone i zweryfikowane. Mapowanie wymiany płytek w multiplayer.
 - Ukończone i zweryfikowane. Maskowanie kolejności worka i cudzej podstawki w istniejącym teście prywatności.
 
@@ -66,6 +66,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - [~] W trakcie pracy. Czytelność telefon/komputer.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.
 - Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.
+- Ukończone i zweryfikowane. Dodano dotykowe `touch-action`, eliminację podwójnego highlighta i zawijanie kontroli na telefonie.
 - Do wykonania. Pomiar wydajności i czasu ładowania.
 
 ## ETAP G - PWA i niezawodność
@@ -80,7 +81,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Do wykonania. Weryfikacja urządzeń mobilnych i pamięci cache.
 
 ## ETAP H - Koncowa kontrola
-- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 95/95.
+- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 98/98.
 - [~] W trakcie pracy. Kontrola składni i konsoli.
 - Do wykonania. Kontrola wszystkich 10 gier.
 - Do wykonania. Kontrola multiplayer.

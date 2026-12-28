@@ -954,6 +954,25 @@
             gap: 8px;
             flex-wrap: wrap;
         }
+        .scrabble-dictionary {
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex-wrap:wrap;
+        }
+        .scrabble-dictionary input {
+            max-width:220px;
+            font-size:11px;
+        }
+        button,.tile-btn,.playing-card,.mem-card,.ttt-cell,.ship-cell,.sc-cell {
+            touch-action:manipulation;
+            -webkit-tap-highlight-color:transparent;
+        }
+        @media (max-width:640px) {
+            .rack-tiles { flex-wrap:wrap; justify-content:center; }
+            .scrabble-dictionary { width:100%; justify-content:center; }
+            .scrabble-exchange-actions { width:100%; justify-content:center; }
+        }
 
         /* Toast Notification */
         .toast {
@@ -2765,6 +2784,7 @@ const Arena = {
             const s = this.state;
             const activeIdx = Net.isHost || !Net.roomCode ? 0 : 1;
             const rack = s.racks[activeIdx] || s.racks[0];
+            const dictionaryStatus = ScrabbleTiles.dictionaryStatus();
             turnEl.textContent = `Punkty: ${s.scores[0]} : ${s.scores[1]} | Tura Gracza ${s.turn + 1}`;
 
             stage.innerHTML = `
@@ -2789,6 +2809,11 @@ const Arena = {
                     <div class="scrabble-exchange-actions">
                         <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleSetExchangeMode(${activeIdx})" ${s.gameOver || (s.turnPlacements||[]).length ? 'disabled' : ''}>${s.exchangeMode ? 'Anuluj wybór' : 'Wybierz płytki do wymiany'}</button>
                         ${s.exchangeMode ? `<span class="challenge-note">Wybrane do wymiany: ${(s.exchangeSelection||[]).length}</span><button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchange(${activeIdx})" ${(s.exchangeSelection||[]).length<1 || (s.tileBagCount ?? (s.tileBag||[]).length)<(s.exchangeSelection||[]).length || s.gameOver || (s.turnPlacements||[]).length ? 'disabled' : ''}>Potwierdź wymianę</button>` : ''}
+                    </div>
+                    <div class="scrabble-dictionary">
+                        ${dictionaryStatus.active
+                            ? `<span class="challenge-note">Słownik: ${dictionaryStatus.wordCount} słów · licencja: ${dictionaryStatus.license.name}</span><button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleClearDictionary()">Wyłącz słownik</button>`
+                            : `<label class="challenge-note">Wczytaj własny słownik JSON<input type="file" accept=".json,application/json" onchange="Engines.scrabbleLoadDictionary(this)" /></label>`}
                     </div>
                 </div>
                 <p class="challenge-note">${s.gameOver ? 'Koniec partii: '+s.finalReason+'. Wynik końcowy: '+s.scores[0]+' : '+s.scores[1] : 'Worek: '+(s.tileBagCount ?? (s.tileBag||[]).length)+' płytek · Bez punktów przez: '+(s.scorelessTurns||0)+'/6 tur.'} Sprawdzanie słów nie jest automatyczne; sporne wyrazy sprawdź w <a href="https://www.pfs.org.pl/osps.php" target="_blank" rel="noopener noreferrer">Oficjalnym Słowniku Polskiego Scrabblisty</a>.</p>
@@ -3256,6 +3281,23 @@ const Engines = {
         if((s.turnPlacements||[]).length){App.toast('Najpierw zatwierdź albo cofnij wyłożone płytki.');return;}
         this.scrabbleExchange(playerIdx,(s.racks[playerIdx]||[]).map((_,idx)=>idx),actorIndex);
     },
+    scrabbleLoadDictionary(input){
+        const file=input?.files?.[0];if(!file)return;
+        file.text().then(text=>{
+            try{
+                const status=ScrabbleTiles.loadDictionaryData(JSON.parse(text));
+                App.toast(`Włączono słownik: ${status.wordCount} słów · ${status.license.name}`);
+                Arena.render();
+            }catch(error){
+                App.toast(error?.message||'Nie udało się wczytać słownika.');
+            }
+        }).catch(()=>App.toast('Nie udało się odczytać pliku słownika.'));
+    },
+    scrabbleClearDictionary(){
+        ScrabbleTiles.clearDictionary();
+        App.toast('Słownik wyłączony. Sprawdź sporne słowa ręcznie.');
+        Arena.render();
+    },
     scrabbleExchange(playerIdx,tileIndices,actorIndex){
         const s=Arena.state;
         const selection=tileIndices===undefined?s?.exchangeSelection:tileIndices;
@@ -3303,6 +3345,13 @@ const Engines = {
         }
         const formedWords=ScrabbleTiles.collectWords(s.board,placements);
         if(!formedWords.length){for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Ruch musi utworzyć co najmniej jedno słowo złożone z dwóch lub więcej liter.');return;}
+        const dictionaryCheck=ScrabbleTiles.validateDictionaryWords(formedWords.map(word=>word.word));
+        if(dictionaryCheck.active&&dictionaryCheck.invalid.length){
+            for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}
+            s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();
+            App.toast('Słownik odrzucił ruch: '+dictionaryCheck.invalid.join(', ')+'.');
+            return;
+        }
         const score=ScrabbleTiles.scoreMove(s.board,placements,s.blankCells||[])+(placements.length===7?50:0);
         s.scores[playerIdx]+=score;s.scorelessTurns=0;
         const needed=Math.max(0,7-s.racks[playerIdx].length);

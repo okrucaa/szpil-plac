@@ -190,7 +190,7 @@ test('Fair play: statystyki przyjmują tylko ukończoną partię i blokują powt
  assert.match(html,/state\.finished===true\|\|state\.gameOver===true\|\|state\.winner!==null/);
  assert.match(html,/state\.__szpResultRecorded/);
  assert.match(html,/Partia nie została ukończona/);
- assert.match(html,/from\('game_results'\)\.insert/);
+ assert.doesNotMatch(html,/from\('game_results'\)\.insert/);
 });
 
 

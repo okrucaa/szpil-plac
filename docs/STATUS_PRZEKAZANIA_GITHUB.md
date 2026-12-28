@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `okrucaa-remik-51-target-meld`
-Ostatnia zmiana kodu: `46ef24f` — PWA offline i aktualizacja Service Workera
+Ostatnia zmiana kodu: `285e6e8` — prawidłowe zakończenie gry Memory i aktualizacje PWA
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -51,7 +51,8 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Wszystkie są włączone do GitHub Actions.
 
 ### Dodatkowe testy i ograniczenia po ostatniej zmianie
-- 28.12.2026: pełny zestaw `node --test testy/*.test.mjs` — 69/69 testów zaliczonych.
+- 28.12.2026: pełny zestaw `node --test testy/*.test.mjs` — 71/71 testów zaliczonych.
+- Memory rozpoznaje zwycięzcę i remis po ostatniej parze, blokuje dalsze ruchy i pokazuje wynik w nagłówku gry.
 - Naprawiono parser testu generatora floty; test potwierdził 10 pól i cztery jednostki o długościach 4, 3, 2, 1 bez stykania się.
 - Scrabble: testy cofania, pasowania, wymiany całej podstawki i dowolnie wybranych płytek, zbyt małego worka, pustego wyboru, odznaczania oraz mapowania akcji multiplayer przechodzą.
 - 28.12.2026: `node --test testy/makao-scrabble.test.mjs testy/scrabble-tiles.test.mjs testy/syntax.test.mjs` — 31/31 testów zaliczonych.

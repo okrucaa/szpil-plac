@@ -145,3 +145,19 @@ test('Katalog: kolekcje tematyczne i linki do konkretnych gier są dostępne',()
   assert.match(html,/searchParams\.set\('gra',gameId\)/);
   assert.match(html,/get\('gra'\)/);
 });
+
+
+test('Profile: profile lokalne, ranking, nagrody i sklep kosmetyczny są dostępne',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/id="profile-select"/);
+  assert.match(html,/id="local-leaderboard"/);
+  assert.match(html,/id="cosmetic-store"/);
+  assert.match(html,/id="profile-match-history"/);
+  assert.match(html,/szpil_profiles_v1/);
+  assert.match(html,/createProfile\(\)/);
+  assert.match(html,/switchProfile\(id\)/);
+  assert.match(html,/buyCosmetic\(id\)/);
+  assert.match(html,/profile\.coins=.*won\?15:5/);
+  assert.match(html,/Ranking obejmuje wyłącznie profile zapisane w tej przeglądarce/);
+  assert.match(html,/BEZ PRAWDZIWYCH PŁATNOŚCI/);
+});

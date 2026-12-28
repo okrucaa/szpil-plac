@@ -4378,7 +4378,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   document.getElementById('szp-toggle').textContent=body.hidden?'+':'−';
  });
  supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0)});
- supabase.auth.getSession().then(({data})=>applySession(data.session));
+ supabase.auth.getSession().then(async({data})=>{if(data.session){const refreshed=await supabase.auth.refreshSession();await applySession(refreshed.data?.session||data.session)}else await applySession(null)});
 
  const reportForm=document.getElementById('szp-bug-form');
  if(reportForm)reportForm.addEventListener('submit',async event=>{

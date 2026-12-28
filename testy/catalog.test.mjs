@@ -49,6 +49,13 @@ test('Kafelki WebP nie zawierają już nieużywanych reguł ilustracji SVG',()=>
   assert.doesNotMatch(html,/\.game-card > div:first-child/);
 });
 
+test('Układ tabletowy ma jedną końcową regułę responsywną',()=>{
+  const tabletRules=html.match(/@media\s*\(max-width:\s*900px\)[^{]*\{[^}]*\.games-grid[^}]*\}/g)||[];
+  assert.equal(tabletRules.length,1,'Reguły siatki dla tabletu powinny być scalone');
+  assert.match(tabletRules[0],/repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(tabletRules[0],/aspect-ratio:\s*16\/7\.8/);
+});
+
 test('Grafiki kafelków ładują się bez przewijania całej strony',()=>{
   assert.match(html,/loading="eager" decoding="async" fetchpriority="low"/);
 });

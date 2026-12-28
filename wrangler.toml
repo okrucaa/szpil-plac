@@ -1,3 +1,10 @@
-# Cloudflare Workers Builds invokes `npx wrangler preview` from the repository root.
-# Wrangler auto-discovers this file; wrangler-site.toml is a separate Pages project config.
+# Cloudflare Workers Builds runs `npx wrangler preview` from the repository root.
+# Serve the existing static site from ./site as a Workers Static Assets deployment.
+name = "szpil-plac-myszka-miki"
+compatibility_date = "2026-12-28"
+preview_urls = true
+
+[assets]
+directory = "./site"
+
 [previews]

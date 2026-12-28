@@ -2506,27 +2506,42 @@ const App = {
     escapeText(value) { return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); },
 
     recordMatch(won) {
+        const state=Arena?.state;
+        const gameId=Arena?.currentGameId;
+        if(!state||!gameId||!(state.finished===true||state.gameOver===true||state.winner!==null&&state.winner!==undefined)){
+            this.toast('Partia nie została ukończona — wynik nie został zaliczony.');
+            return false;
+        }
+        if(state.__szpResultRecorded){this.toast('Wynik tej partii został już zapisany.');return false;}
+        state.__szpResultRecorded=true;
         this.stats.played++;
         if (won) this.stats.won++;
         const profile=this.activeProfile();
+        const game=GAMES_CATALOG.find(g=>g.id===gameId);
         if(profile){
             profile.stats={...this.stats};
-            profile.coins=(Number(profile.coins)||0)+(won?15:5);
-            const game=GAMES_CATALOG.find(g=>g.id===Arena.currentGameId);
+            if(!(window.SzpilplacOnline?.user))profile.coins=(Number(profile.coins)||0)+(won?15:5);
             profile.matches.push({game:game?.name||'Gra',won:!!won,date:new Date().toLocaleDateString('pl-PL')});
             profile.matches=profile.matches.slice(-50);
         }
         this.saveStats();
         const online=window.SzpilplacOnline;
-        const gameId=Arena.currentGameId;
-        if(online?.user&&online?.client&&gameId){
+        if(online?.user&&online?.client){
             online.client.from('game_results').insert({user_id:online.user.id,game_id:gameId,won:!!won})
-                .then(({error})=>{
-                    if(error){this.toast('Wynik zapisano lokalnie; synchronizacja online nie powiodła się.');return;}
+                .then(async({error})=>{
+                    const {data:saved}=await online.client.from('profiles').select('local_stats,local_coins,local_matches').eq('id',online.user.id).single();
+                    if(saved&&profile){
+                        profile.stats=saved.local_stats||profile.stats;
+                        profile.coins=Number(saved.local_coins)||0;
+                        profile.matches=Array.isArray(saved.local_matches)?saved.local_matches.slice(-50):profile.matches;
+                        this.stats={...profile.stats};this.persistProfiles();this.updateStatsUI?.();this.renderProfileHub?.();
+                    }
+                    if(error){this.toast('Serwer odrzucił wynik: '+error.message);return;}
                     online.refreshRanking?.();
                 });
         }
-        this.toast(won?'Wygrana! +15 żetonów.':'Partia zapisana. +5 żetonów.');
+        this.toast(won?'Wygrana! +15 żetonów.':'Partia ukończona. +5 żetonów.');
+        return true;
     },
 
     saveStats() {

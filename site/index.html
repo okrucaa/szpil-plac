@@ -2335,6 +2335,7 @@ const Net = {
             // Clients receive only their own private cards/tiles and their own fleet.
             if (Array.isArray(state.hands) && state.hands.length > 1) state.hands[0] = Array(state.hands[0].length).fill(null);
             if (Array.isArray(state.racks) && state.racks.length > 1) state.racks[0] = Array(state.racks[0].length).fill(null);
+            if (Array.isArray(state.tileBag)) state.tileBag = []; // Ukryj kolejność pozostałych płytek przed gościem.
             if (Array.isArray(state.cards)) state.cards.forEach(card => { if (!card.flipped && !card.matched) card.symbol = null; });
             if (Array.isArray(state.p1Grid)) state.p1Grid = Array(64).fill(0);
             // Hangman answer is host-private until the round ends. Guests receive only its length.

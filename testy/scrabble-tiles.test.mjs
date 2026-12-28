@@ -47,7 +47,7 @@ test('Polski Scrabble: losowanie jest powtarzalne dla tego samego generatora', (
 test('Polski Scrabble: punktacja uwzględnia cały nowy wyraz, także wcześniejsze litery', () => {
   const board = Array(225).fill('');
   board[112] = 'A'; board[113] = 'Ż'; board[114] = 'E';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'Ż'},{cellIdx:62,letter:'E'}]), 7);
+  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'Ż'},{cellIdx:114,letter:'E'}]), 7);
 });
 
 test('Polski Scrabble: punktacja uwzględnia dwa słowa krzyżujące się w jednym ruchu', () => {
@@ -59,7 +59,7 @@ test('Polski Scrabble: punktacja uwzględnia dwa słowa krzyżujące się w jedn
 test('Polski Scrabble: blank zastępujący literę nie daje punktów', () => {
   const board = Array(225).fill('');
   board[112] = 'A'; board[113] = 'Ż';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'Ż',isBlank:true}], [61]), 1);
+  assert.equal(tiles.scoreMove(board, [{cellIdx:113,letter:'Ż',isBlank:true}], [113]), 1);
 });
 
 test('Polski Scrabble: plansza ma 15x15 pól, środek jest premią podwójnego słowa', () => {

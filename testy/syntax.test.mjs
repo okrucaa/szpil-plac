@@ -64,3 +64,10 @@ test('Katalog: nagłówek liczby gier odpowiada aktualnemu katalogowi 10',()=>{
   assert.match(html,/GAMES_CATALOG\.length/);
   assert.doesNotMatch(html,/11 DOSTĘPNYCH TYTUŁÓW/);
 });
+
+
+test('Cloudflare: konfiguracja podglądu zawiera wymagany blok previews',()=>{
+  const config=fs.readFileSync(path.resolve('wrangler-site.toml'),'utf8');
+  assert.match(config,/^\[previews\]\s*$/m,'wrangler preview wymaga bloku [previews]');
+  assert.match(config,/^pages_build_output_dir\s*=\s*["']\.\/site["']/m);
+});

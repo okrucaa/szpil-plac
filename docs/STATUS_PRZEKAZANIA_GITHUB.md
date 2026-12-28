@@ -1,9 +1,16 @@
 # Szpilplac — status przekazania
 
-Stan: 28.12.2026  
+Stan integracji: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
-Gałąź: `okrucaa-remik-51-target-meld`
-Ostatnia zmiana kodu: usunięcie gry „Kamera czy absurd?”
+Gałąź wdrożeniowa: `main` (`0b991581fa243a518ea87c442d8674c26f69afb4`).
+
+## Aktualny stan nadrzędny
+- PR #4 został scalony; nie ma otwartych PR-ów.
+- Cloudflare Pages `szpilplac` jest połączony z repozytorium, gałąź produkcyjna `main`, katalog wynikowy `site`, automatyczne wdrożenia włączone.
+- Cloudflare Workers Builds dla `szpil-plac-myszka-miki` zakończył podgląd gałęzi `main` powodzeniem.
+- GitHub Actions dla commitu `0b991581` zakończył testy projektu i wdrożenie Pages powodzeniem.
+- Głównym źródłem strony jest `site/index.html`; Cloudflare Pages publikuje katalog `site`, a główny `wrangler.toml` wskazuje zasoby `./site`.
+- Starsze wpisy poniżej opisują historię gałęzi i wdrożeń. Nie należy traktować ich dawnych zakazów zmian `main` ani starych nazw gałęzi jako aktualnych.
 
 ## Bezpieczeństwo
 - `main` nietknięta.

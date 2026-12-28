@@ -13,7 +13,7 @@ function extract(name){
  for(let i=start;i<html.length;i++){const c=html[i];if(q){if(esc){esc=false;continue}if(c==='\\\\'){esc=true;continue}if(c==="'"||c==='"'){if(c===q)q=null;continue}continue}if(c==="'"||c==='"'){q=c;continue}if(c==='`'){tmpl=!tmpl;continue}if(tmpl)continue;if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(m.index,i+1);}
  throw Error('Nie zamknięto '+name);
 }
-const source=['cardPlay','cardDraw','makaoDeclare','makaoApplyMissedDeclaration','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleExchange','scrabbleSetExchangeMode','scrabbleToggleExchange','scrabbleFinish','applyRemoteAction'].map(extract).join(',');
+const source=['cardPlay','cardDraw','makaoDeclare','makaoApplyMissedDeclaration','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleExchange','scrabbleSetExchangeMode','scrabbleToggleExchange','scrabbleFinish','hangmanHint','applyRemoteAction'].map(extract).join(',');
 const notices=[];const Arena={currentGameId:'makao',state:{},sync(){},render(){}};
 const App={toast(x){notices.push(x)},recordMatch(){}};
 const Net={roomCode:false,isHost:true,connections:[],requestGameAction(){}};
@@ -141,5 +141,14 @@ test('Makao: akcja multiplayer mapuje deklarację gościa do gracza 1',()=>{
  e.makaoDeclare=(playerIdx,actorIdx)=>{received={playerIdx,actorIdx}};
  e.applyRemoteAction('guest','makaoDeclare',{});
  assert.deepEqual(received,{playerIdx:1,actorIdx:1});
+ Net.connections=[];
+});
+
+test('Wisielec: akcja multiplayer przekazuje podpowiedź gościa do gospodarza',()=>{
+ Arena.currentGameId='wisielec';Net.isHost=true;Net.connections=[{peer:'guest',open:true}];
+ const e=engine();let received;
+ e.hangmanHint=actorIdx=>{received=actorIdx};
+ e.applyRemoteAction('guest','hangmanHint',{});
+ assert.equal(received,1);
  Net.connections=[];
 });

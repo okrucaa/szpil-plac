@@ -742,14 +742,29 @@
         }
 
         /* 3. Hangman */
+        .hangman-panel { width:100%; max-width:860px; margin:0 auto; display:grid; gap:18px; }
+        .hangman-setup, .hangman-card { padding:clamp(16px,3vw,24px); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); background:var(--bg-secondary); }
+        .hangman-setup-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:14px; }
+        .hangman-field { display:grid; gap:7px; color:var(--text-secondary); font-size:13px; }
+        .hangman-field input, .hangman-field select { width:100%; min-height:44px; padding:10px 12px; }
+        .hangman-note, .hangman-wrong { color:var(--text-muted); font-size:13px; line-height:1.55; }
+        .hangman-board { display:grid; grid-template-columns:minmax(130px,190px) minmax(0,1fr); align-items:center; gap:clamp(16px,4vw,36px); }
+        .hangman-drawing { width:100%; max-width:190px; margin:auto; }
+        .hangman-drawing path, .hangman-drawing circle { fill:none; stroke:var(--accent-gold); stroke-width:4; stroke-linecap:round; }
+        .hangman-status { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--text-secondary); font-size:13px; }
+        .hangman-word-wrap { min-width:0; overflow-wrap:anywhere; }
         .hangman-word {
             font-family: var(--font-mono);
-            font-size: 32px;
-            letter-spacing: 0.25em;
-            margin: 24px 0;
+            font-size: clamp(20px,5vw,32px);
+            letter-spacing: 0.14em;
+            line-height: 1.6;
+            margin: 16px 0;
             text-align: center;
             color: var(--text-primary);
+            white-space: pre-wrap;
         }
+        .hangman-letter { display:inline-flex; min-width:.82em; justify-content:center; border-bottom:2px solid var(--border-strong); }
+        .hangman-separator { display:inline-block; min-width:.42em; white-space:pre; }
 
         .keyboard-grid {
             display: flex;
@@ -779,6 +794,12 @@
         .key-btn:disabled {
             opacity: 0.25;
             cursor: default;
+        }
+
+        @media (max-width:620px) {
+            .hangman-board { grid-template-columns:1fr; }
+            .hangman-drawing { max-width:130px; }
+            .key-btn { width:38px; height:42px; }
         }
 
         /* 4. Battleships */
@@ -1384,7 +1405,7 @@
             </div>
             <div class="status-pill">
                 <span class="status-dot" id="net-dot"></span>
-                <span id="net-label">Internet • pokoje P2P</span>
+                <span id="net-label">Online · graj ze znajomymi</span>
             </div>
         </div>
     </header>
@@ -1393,28 +1414,28 @@
     <main id="view-lobby" class="view active">
         <section class="hero-section">
             <div>
-                <span class="hero-eyebrow">Prywatny Pokój Rozgrywek</span>
-                <h1 class="hero-title">Wskakuj do gry. Rywalizuj na własnych zasadach.</h1>
+                <span class="hero-eyebrow">Gry ze znajomymi</span>
+                <h1 class="hero-title">Wybierz grę i zagraj.</h1>
                 <p class="hero-desc">
-                    Wybierz grę, stwórz pokój i wyślij znajomemu kod. Stoły działają w przeglądarce, a nowe tryby zręcznościowe stawiają na szybkie, wspólne pojedynki.
+                    Utwórz pokój, wyślij znajomym kod i grajcie w przeglądarce. Bez instalowania.
                 </p>
             </div>
 
             <div class="session-panel">
                 <div class="panel-label">
-                    <span>Tożsamość przy stole</span>
+                    <span>Nazwa gracza</span>
                     <span id="role-badge">Gość</span>
                 </div>
                 <div class="profile-row">
-                    <input type="text" id="player-name" placeholder="Twój pseudonim" maxlength="16">
-                    <button class="btn" onclick="App.saveName()">Zapisz</button>
+                    <input type="text" id="player-name" placeholder="Wpisz swój nick" maxlength="16">
+                    <button class="btn" onclick="App.saveName()">Zapisz nick</button>
                 </div>
 
                 <div class="panel-label">
-                    <span>Połączenie P2P (WebRTC)</span>
+                    <span>Graj ze znajomymi</span>
                 </div>
                 <div class="room-actions">
-                    <button class="btn btn-gold" onclick="Net.createRoom()">Otwórz Stół</button>
+                    <button class="btn btn-gold" onclick="Net.createRoom()">Utwórz pokój</button>
                     <div class="join-box">
                         <input type="text" id="join-code-input" class="mono-input" placeholder="KOD" maxlength="5">
                         <button class="btn" onclick="Net.joinRoom()">Dołącz</button>
@@ -1424,12 +1445,12 @@
                 <div class="room-active-bar" id="room-active-bar">
                     <div class="room-code-display">
                         <div>
-                            <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.15em; color:var(--text-muted);">Kod Stołu</div>
+                            <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.15em; color:var(--text-muted);">Kod pokoju</div>
                             <div class="code-value" id="display-room-code">-----</div>
                         </div>
-                        <button class="btn btn-sm" onclick="App.copyCode()">Kopiuj Kod</button>
+                        <button class="btn btn-sm" onclick="App.copyCode()">Kopiuj kod</button>
                     </div>
-                    <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Uczestnicy przy stole:</div>
+                    <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Gracze w pokoju:</div>
                     <div class="peers-list" id="peers-list"></div>
                 </div>
             </div>
@@ -1437,8 +1458,8 @@
 
         <!-- GAMES CATALOG -->
         <div class="section-header">
-            <h2 class="section-title">Katalog Gier</h2>
-            <span class="section-meta" id="catalog-count">0 DOSTĘPNYCH TYTUŁÓW</span>
+            <h2 class="section-title">Wybierz grę</h2>
+            <span class="section-meta" id="catalog-count">0 gier do wyboru</span>
         </div>
 
         <div class="games-grid" id="games-grid"></div>
@@ -1446,16 +1467,16 @@
         <!-- LEDGER / STATS -->
         <section class="ledger-section">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="panel-label" style="margin:0;">Rejestr Wyników Sesji</span>
-                <button class="btn btn-ghost btn-sm" onclick="App.resetStats()">Wyzeruj rejestr</button>
+                <span class="panel-label" style="margin:0;">Twoje statystyki</span>
+                <button class="btn btn-ghost btn-sm" onclick="App.resetStats()">Wyczyść statystyki</button>
             </div>
             <div class="ledger-grid">
                 <div class="stat-item">
-                    <div class="stat-label">Rozegrane Partie</div>
+                    <div class="stat-label">Rozegrane gry</div>
                     <div class="stat-value" id="stat-played">0</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-label">Zwycięstwa</div>
+                    <div class="stat-label">Wygrane</div>
                     <div class="stat-value" id="stat-won" style="color:var(--accent-gold);">0</div>
                 </div>
                 <div class="stat-item">
@@ -1463,7 +1484,7 @@
                     <div class="stat-value" id="stat-rate">0%</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-label">Rozstrzygnięte Spory</div>
+                    <div class="stat-label">Rozwiązane spory</div>
                     <div class="stat-value" id="stat-disputes">0</div>
                 </div>
             </div>
@@ -1474,12 +1495,12 @@
     <main id="view-arena" class="view">
         <div class="arena-header">
             <div class="arena-title-group">
-                <button class="btn btn-sm" onclick="App.goHome()">← Powrót do Salonu</button>
+                <button class="btn btn-sm" onclick="App.goHome()">← Wróć do gier</button>
                 <h2 class="arena-game-title" id="arena-title">Nazwa Gry</h2>
             </div>
             <div style="display:flex; gap:10px; align-items:center;">
-                <span class="game-badge" id="arena-turn-indicator">Tura: Gospodarz</span>
-                <button class="btn btn-sm" onclick="Arena.restartGame()">Nowe Rozdanie</button>
+                <span class="game-badge" id="arena-turn-indicator">Tura gracza 1</span>
+                <button class="btn btn-sm" onclick="Arena.restartGame()">Nowa partia</button>
             </div>
         </div>
 
@@ -1491,7 +1512,7 @@
             <aside class="sidebar-panel">
                 <div class="side-card">
                     <div class="side-card-title">
-                        <span>Stół i Gracze</span>
+                        <span>Gracze w pokoju</span>
                         <span id="arena-room-tag">Lokalnie</span>
                     </div>
                     <div id="arena-players" style="display:flex; flex-direction:column; gap:8px; font-size:13px;"></div>
@@ -1500,24 +1521,24 @@
                 <!-- SĘDZIA SPORÓW -->
                 <div class="side-card dispute-box">
                     <div class="side-card-title">
-                        <span>Sędzia Sporów</span>
-                        <span style="color:var(--accent-gold);">BOT</span>
+                        <span>Rozstrzygnij spór</span>
+                        <span style="color:var(--accent-gold);">GŁOSOWANIE</span>
                     </div>
                     <p class="vote-status" id="dispute-status">
-                        Brak aktywnego sporu. W przypadku wątpliwości co do ruchu lub słowa zgłoś wniosek pod głosowanie.
+                        Nie zgadzacie się co do ruchu lub słowa? Rozpocznijcie głosowanie.
                     </p>
-                    <button class="btn btn-sm" style="width:100%;margin-bottom:8px;" onclick="Arbiter.open()">Porozmawiaj z arbitrem</button>
+                    <button class="btn btn-sm" style="width:100%;margin-bottom:8px;" onclick="Arbiter.open()">Poproś o pomoc w sporze</button>
                     <div id="dispute-controls">
-                        <button class="btn btn-sm" style="width:100%;" onclick="Dispute.initiate()">Zgłoś Wątpliwość</button>
+                        <button class="btn btn-sm" style="width:100%;" onclick="Dispute.initiate()">Rozpocznij głosowanie</button>
                     </div>
                     <div class="vote-actions" id="dispute-vote-btns" style="display:none; margin-top:10px;">
-                        <button class="btn btn-sm btn-gold" onclick="Dispute.castVote(true)">Uznaj Ruch</button>
-                        <button class="btn btn-sm" onclick="Dispute.castVote(false)">Odrzuć</button>
+                        <button class="btn btn-sm btn-gold" onclick="Dispute.castVote(true)">Ruch poprawny</button>
+                        <button class="btn btn-sm" onclick="Dispute.castVote(false)">Ruch niepoprawny</button>
                     </div>
                 </div>
 
                 <div class="side-card">
-                    <div class="side-card-title"><span>Zasady Stołu</span></div>
+                    <div class="side-card-title"><span>Zasady gry</span></div>
                     <p id="arena-rules" style="font-size:12.5px; color:var(--text-secondary); line-height:1.55;"></p>
                 </div>
             </aside>
@@ -1526,13 +1547,13 @@
 
     <footer>
         <span>SZPIL PLAC &mdash; Klub Myszka &amp; Miki</span>
-        <span>Rozgrywka P2P przez WebRTC &bull; Wymaga połączenia z internetem</span>
+        <span>Gry online wymagają połączenia z internetem.</span>
     </footer>
 </div>
 
 <div class="toast" id="toast">Komunikat</div>
 <dialog id="arbiter-dialog" style="max-width:min(620px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:1px solid #59679d;border-radius:16px;padding:20px;color:#f4f4f6;background:#171b32;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><h2 style="font-family:var(--font-serif);margin:0;">Arbiter Stołu</h2><button class="btn btn-sm" onclick="document.getElementById('arbiter-dialog').close()">Zamknij</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><h2 style="font-family:var(--font-serif);margin:0;">Pomoc przy sporze</h2><button class="btn btn-sm" onclick="document.getElementById('arbiter-dialog').close()">Zamknij</button></div>
     <p class="challenge-note">Arbiter ôdpowiado po ślōnsku. Jak rozmawiosz uprzejmie, mo życzliwy ton; po obelgach do kōńca dnia je krōtki i stanowczy. Niy ôddowo obelg. Ton niy zmienia werdyktu ani oceny argumentōw. Zbiyro argumenty, kōntrargumenty, reguła i inksze czynniki. Działo lokalnie wedle jawnych zasad; niy jest generatywnōm AI i niy weryfikuje dowodōw.</p>
     <div class="arbiter-form">
         <label>Co się wydarzyło?<input id="arb-issue" maxlength="240"></label>
@@ -1594,9 +1615,9 @@ const GAMES_CATALOG = [
         id: 'wisielec',
         index: '05',
         name: 'Wisielec',
-        players: '2–4 Graczy',
-        desc: 'Odgadywanie hasła litera po literze przy ograniczonej liczbie prób. Gospodarz lub system losuje kategorię.',
-        rules: 'Wybieraj kolejne litery alfabetu. Każde pudło przybliża do końca rundy (maksymalnie 7 błędów).'
+        players: '1–2 graczy',
+        desc: 'Trening solo, sprint pięciu haseł albo pojedynek z własnym lub losowanym hasłem.',
+        rules: 'Wybierz tryb, kategorię i poziom. Możesz używać klawiatury, a podpowiedź odkrywa literę kosztem jednej próby.'
     },
     {
         id: 'ttt',
@@ -2047,7 +2068,7 @@ const App = {
         if (!val) return;
         this.playerName = val;
         localStorage.setItem('szpil_name', val);
-        this.toast('Zaktualizowano pseudonim przy stole.');
+        this.toast('Nick zapisany.');
         Net.broadcast({ type: 'PEER_UPDATE', name: this.playerName });
         Net.renderPeers();
     },
@@ -2055,7 +2076,11 @@ const App = {
     renderCatalog() {
         const grid = document.getElementById('games-grid');
         const count=document.getElementById('catalog-count');
-        if(count) count.textContent=`${GAMES_CATALOG.length} DOSTĘPNYCH TYTUŁÓW`;
+        if(count) {
+            const total = GAMES_CATALOG.length;
+            const form = total === 1 ? 'gra' : total % 10 >= 2 && total % 10 <= 4 && (total % 100 < 12 || total % 100 > 14) ? 'gry' : 'gier';
+            count.textContent = `${total} ${form} do wyboru`;
+        }
         grid.innerHTML = GAMES_CATALOG.map(g => `
             <article class="game-card game-card-${g.id}" role="button" tabindex="0" aria-label="Uruchom grę: ${g.name}" onclick="Arena.openGame('${g.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Arena.openGame('${g.id}');}">
                 <div class="game-cover game-cover-${g.id}" aria-hidden="true">${gameCover(g.id)}</div>
@@ -2087,7 +2112,7 @@ const App = {
     copyCode() {
         if (!Net.roomCode) return;
         navigator.clipboard.writeText(Net.roomCode);
-        this.toast('Skopiowano kod stołu: ' + Net.roomCode);
+        this.toast('Skopiowano kod pokoju: ' + Net.roomCode);
     },
 
     recordMatch(won) {
@@ -2104,7 +2129,7 @@ const App = {
     resetStats() {
         this.stats = { played: 0, won: 0, disputes: 0 };
         this.saveStats();
-        this.toast('Rejestr wyników został wyzerowany.');
+        this.toast('Statystyki wyczyszczono.');
     },
 
     updateStatsUI() {
@@ -2207,13 +2232,13 @@ const Net = {
         this.peer = new Peer('SZPIL-' + this.roomCode, peerOptions);
 
         this.peer.on('open', (id) => {
-            this.setStatus('online', 'Stół Aktywny (' + this.roomCode + ')');
+            this.setStatus('online', 'Pokój aktywny (' + this.roomCode + ')');
             document.getElementById('role-badge').textContent = 'Gospodarz';
             document.getElementById('display-room-code').textContent = this.roomCode;
             document.getElementById('room-active-bar').classList.add('visible');
             this.peersInfo[id] = { name: App.playerName, isHost: true };
             this.renderPeers();
-            App.toast('Otwarto stół P2P. Kod: ' + this.roomCode);
+            App.toast('Pokój utworzono. Kod: ' + this.roomCode);
         });
 
         this.peer.on('connection', (conn) => {
@@ -2222,14 +2247,14 @@ const Net = {
 
         this.peer.on('disconnected', () => {
             if(!this.isHost)return;
-            this.setStatus('', 'Ponawianie stołu...');
+            this.setStatus('', 'Ponawianie połączenia...');
             if(this.peer&&!this.peer.destroyed)this.peer.reconnect();
         });
 
         this.peer.on('error', (err) => {
             const reason = err?.type || 'network';
             this.showNetworkError(reason === 'unavailable-id'
-                ? 'Ten kod pokoju jest już zajęty. Utwórz nowy stół.'
+                ? 'Ten kod jest już zajęty. Utwórz nowy pokój.'
                 : 'Nie udało się otworzyć pokoju. Sprawdź internet i spróbuj ponownie.');
         });
     },
@@ -2237,7 +2262,7 @@ const Net = {
     async joinRoom(codeOverride = null) {
         const code = (typeof codeOverride === 'string' ? codeOverride : document.getElementById('join-code-input').value).trim().toUpperCase();
         if (code.length !== 5) {
-            App.toast('Wprowadź poprawny 5-znakowy kod stołu.');
+            App.toast('Wpisz poprawny, 5-znakowy kod pokoju.');
             return;
         }
         if (this.peer) this.peer.destroy();
@@ -2246,7 +2271,7 @@ const Net = {
         this.roomCode = code;
         this.isHost = false;
         this.connections = [];
-        this.setStatus('connecting', 'Łączenie ze stołem...');
+        this.setStatus('connecting', 'Łączenie z pokojem...');
 
         const peerOptions = await this.peerConfig();
         this.peer = new Peer(peerOptions);
@@ -2255,7 +2280,7 @@ const Net = {
             const conn = this.peer.connect('SZPIL-' + code, { reliable: true });
             this.setupConnection(conn);
             this.connectionTimer = setTimeout(() => {
-                if (!conn.open) this.showNetworkError('Nie udało się połączyć. Sprawdź, czy gospodarz nadal ma otwarty stół i czy kod jest poprawny. Jeśli tak, spróbujcie na innej sieci lub wyłączcie VPN.');
+                if (!conn.open) this.showNetworkError('Nie udało się połączyć. Sprawdź, czy gospodarz nadal jest w pokoju i czy kod jest poprawny. Jeśli problem zostanie, spróbujcie innej sieci lub wyłączcie VPN.');
             }, 18000);
         });
 
@@ -2266,7 +2291,7 @@ const Net = {
         this.peer.on('error', (err) => {
             const reason = err?.type || 'network';
             this.showNetworkError(reason === 'peer-unavailable'
-                ? 'Nie znaleziono tego stołu. Gospodarz musi otworzyć stół i zostać na stronie.'
+                ? 'Nie znaleziono pokoju. Gospodarz musi go utworzyć i pozostać na stronie.'
                 : 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.');
         });
     },
@@ -2300,7 +2325,7 @@ const Net = {
             delete this.peersInfo[conn.peer];
             this.renderPeers();
             if(this.isHost) Music.refreshRoster();
-            App.toast('Jeden z graczy opuścił stół.');
+            App.toast('Jeden z graczy opuścił pokój.');
             if(!this.isHost)this.scheduleGuestReconnect();
         });
 
@@ -2377,9 +2402,10 @@ const Net = {
             if (Array.isArray(state.tileBag)) { state.tileBagCount = state.tileBag.length; state.tileBag = []; } // Ukryj kolejność worka, ale ujawnij liczbę płytek.
             if (Array.isArray(state.cards)) state.cards.forEach(card => { if (!card.flipped && !card.matched) card.symbol = null; });
             if (Array.isArray(state.p1Grid)) state.p1Grid = Array(64).fill(0);
-            // Hangman answer is host-private until the round ends. Guests receive only its length.
+            // Hangman answer stays host-private until the round ends; guests receive only a masked pattern.
             if (typeof state.word === 'string' && !state.finished && state.mistakes < state.maxMistakes && !state.word.split('').every(ch => (state.guessed || []).includes(ch))) {
-                state.wordLength = state.word.length;
+                state.wordLength = Array.from(state.word).length;
+                state.wordMask = maskHangmanWord(state.word, state.guessed || []);
                 state.word = null;
             }
         }
@@ -2420,7 +2446,7 @@ const Net = {
                 const row = document.createElement('div');
                 row.style.cssText = 'display:flex;justify-content:space-between;padding:6px 10px;background:var(--bg-primary);border-radius:4px;border:1px solid var(--border-subtle)';
                 const name = document.createElement('span'); name.textContent = `${i + 1}. ${String(p.name || 'Gość').slice(0, 24)}`;
-                const role = document.createElement('span'); role.style.cssText = 'color:var(--accent-gold);font-family:var(--font-mono);font-size:11px'; role.textContent = p.isHost ? 'HOST' : 'GRACZ';
+                const role = document.createElement('span'); role.style.cssText = 'color:var(--accent-gold);font-family:var(--font-mono);font-size:11px'; role.textContent = p.isHost ? 'GOSPODARZ' : 'GOŚĆ';
                 row.append(name, role); arenaEl.appendChild(row);
             });
         }
@@ -2442,7 +2468,7 @@ const Dispute = {
         this.votesYes = 0;
         this.votesNo = 0;
         this.hasVoted = false;
-        this.updateUI(`${App.playerName} zgłasza wątpliwość. Trwa głosowanie stołu...`, true);
+        this.updateUI(`${App.playerName} rozpoczął głosowanie. Oddaj swój głos.`, true);
         Net.broadcast({ type: 'DISPUTE_START', author: App.playerName });
     },
 
@@ -2451,7 +2477,7 @@ const Dispute = {
         this.votesYes = 0;
         this.votesNo = 0;
         this.hasVoted = false;
-        this.updateUI(`${author} zgłasza wątpliwość. Oddaj głos jako sędzia.`, true);
+        this.updateUI(`${author} rozpoczął głosowanie. Oddaj swój głos.`, true);
     },
 
     castVote(approve) {
@@ -2482,8 +2508,8 @@ const Dispute = {
                 this.active = false;
                 this.updateUI(
                     passed
-                        ? 'Werdykt: Ruch został uznany przez stół.'
-                        : 'Werdykt: Ruch odrzucony. Należy cofnąć zagranie.',
+                        ? 'Wynik głosowania: ruch poprawny.'
+                        : 'Wynik głosowania: ruch niepoprawny. Cofnij zagranie.',
                     false
                 );
             }, 900);
@@ -2563,6 +2589,54 @@ function generateShipFleet() {
 /**
  * ARENA & GAME ENGINES
  */
+const HANGMAN_ALPHABET = 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ';
+const HANGMAN_WORD_BANK = {
+    animals: ['KROKODYL','ŻÓŁW','WIEWIÓRKA','NIETOPERZ','MOTYL','JEŻ','HIPOPOTAM','DZIĘCIOŁ','KANGUR','KAMELEON'],
+    food: ['PIEROGI','NALEŚNIKI','TRUSKAWKA','CZEKOLADA','MAKARON','BORÓWKA','KAPUSTA','POMIDOR','KANAPKA','BISZKOPT'],
+    nature: ['WODOSPAD','TĘCZA','WULKAN','JASKINIA','BŁYSKAWICA','PÓŁNOC','GWIAZDOZBIÓR','GÓRSKI SZLAK','KWIATOSTAN','ZORZA POLARNA'],
+    places: ['PLANETARIUM','WARSZAWA','ZAMEK','LOTNISKO','OCEANARIUM','MUZEUM','TARGOWISKO','BIBLIOTEKA','LATARNIA MORSKA','STACJA KOLEJOWA'],
+    technology: ['KOMPUTER','KLAWIATURA','INTERNET','ROBOTYKA','SŁUCHAWKI','TELEFON','SATELITA','ALGORYTM','DRUKARKA','MIKROFON'],
+    sports: ['SIATKÓWKA','NARCIARSTWO','SZERMIERKA','MARATON','KOSZYKÓWKA','KAJAKARSTWO','GIMNASTYKA','ŁYŻWIARSTWO','BADMINTON','WIOŚLARSTWO']
+};
+const HANGMAN_CATEGORY_LABELS = {
+    mixed: 'Mieszanka',
+    animals: 'Zwierzęta',
+    food: 'Jedzenie',
+    nature: 'Przyroda',
+    places: 'Miejsca',
+    technology: 'Technologia',
+    sports: 'Sport'
+};
+const HANGMAN_DIFFICULTIES = { easy: 9, normal: 7, hard: 5 };
+
+function normalizeHangmanWord(value) {
+    const word = String(value ?? '').normalize('NFC').trim().toLocaleUpperCase('pl-PL').replace(/\s+/g, ' ');
+    const allowed = new RegExp(`^[${HANGMAN_ALPHABET}]+(?:[ '-][${HANGMAN_ALPHABET}]+)*$`);
+    const letters = Array.from(word).filter(char => HANGMAN_ALPHABET.includes(char)).length;
+    return word.length <= 48 && letters >= 2 && letters <= 32 && allowed.test(word) ? word : null;
+}
+
+function maskHangmanWord(word, guessed = []) {
+    const known = new Set(guessed);
+    return Array.from(word).map(char => HANGMAN_ALPHABET.includes(char) && !known.has(char) ? '_' : char).join('');
+}
+
+function isHangmanSolved(word, guessed = []) {
+    const known = new Set(guessed);
+    return Array.from(word).every(char => !HANGMAN_ALPHABET.includes(char) || known.has(char));
+}
+
+function chooseHangmanWord(category = 'mixed', usedWords = []) {
+    const categories = category === 'mixed' || !HANGMAN_WORD_BANK[category]
+        ? Object.keys(HANGMAN_WORD_BANK)
+        : [category];
+    const words = categories.flatMap(key => HANGMAN_WORD_BANK[key].map(word => ({ word, category: key })));
+    const unused = words.filter(entry => !usedWords.includes(entry.word));
+    const choices = unused.length ? unused : words;
+    const selected = choices[Math.floor(Math.random() * choices.length)];
+    return { word: selected.word, category: HANGMAN_CATEGORY_LABELS[selected.category] };
+}
+
 const Arena = {
     currentGameId: null,
     state: {},
@@ -2623,9 +2697,13 @@ const Arena = {
                 turn: 0
             };
         } else if (id === 'wisielec') {
-            const words = ['ARCHITEKTURA', 'GENTLEMAN', 'DYPLOMACJA', 'STRATEGIA', 'REZYDENCJA', 'KONESER', 'HARMONIA', 'PRECYZJA', 'MONOPOL', 'KLASYKA'];
-            const word = words[Math.floor(Math.random() * words.length)];
-            this.state = { word, guessed: [], mistakes: 0, maxMistakes: 7, turn: 0, winner: null };
+            this.state = {
+                phase: 'setup', mode: 'solo', source: 'generated', category: 'mixed',
+                difficulty: 'normal', word: '', wordLength: 0, wordMask: '',
+                guessed: [], wrongGuesses: [], mistakes: 0, maxMistakes: HANGMAN_DIFFICULTIES.normal,
+                turn: 0, winner: null, finished: false, hintUsed: false,
+                round: 1, totalRounds: 5, score: 0, roundScore: 0, usedWords: []
+            };
         } else if (id === 'statki') {
             this.state = {
                 p1Grid: generateShipFleet(),
@@ -2677,6 +2755,148 @@ const Arena = {
         }
     },
 
+    renderHangman(stage, turnEl) {
+        const s = this.state;
+        const online = !!Net.roomCode;
+        const isSetter = online && Net.isHost;
+        const modeLabels = { solo: 'Trening solo', duel: 'Pojedynek', sprint: 'Sprint · 5 haseł' };
+        const setupMode = online ? 'duel' : s.mode;
+
+        if (s.phase === 'setup') {
+            if (online && !Net.isHost) {
+                turnEl.textContent = 'Czekamy na gospodarza';
+                stage.innerHTML = '<div class="hangman-panel"><section class="hangman-card"><h3>Za chwilę zaczynamy</h3><p class="hangman-note">Gospodarz wybiera tryb i hasło. Ty będziesz zgadywać.</p></section></div>';
+                return;
+            }
+            turnEl.textContent = online ? 'Ustawienia gry' : 'Wybierz tryb';
+            const modeControl = online
+                ? '<input type="hidden" id="hangman-mode" value="duel">'
+                : `<label class="hangman-field">Tryb gry
+                    <select id="hangman-mode" onchange="Engines.updateHangmanSetup()">
+                        <option value="solo" ${s.mode==='solo'?'selected':''}>Trening solo</option>
+                        <option value="duel" ${s.mode==='duel'?'selected':''}>Pojedynek</option>
+                        <option value="sprint" ${s.mode==='sprint'?'selected':''}>Sprint · 5 haseł</option>
+                    </select>
+                </label>`;
+            const categoryOptions = Object.entries(HANGMAN_CATEGORY_LABELS)
+                .map(([key,label]) => `<option value="${key}" ${s.category===key?'selected':''}>${label}</option>`).join('');
+            stage.innerHTML = `
+                <div class="hangman-panel">
+                    <section class="hangman-setup">
+                        <h3>Przygotuj grę</h3>
+                        <p class="hangman-note">${online?'Wybierz hasło. Druga osoba będzie zgadywać.':'Wybierz sposób gry. Własne hasło możesz ustawić w pojedynku.'}</p>
+                        <div class="hangman-setup-grid">
+                            ${modeControl}
+                            <label class="hangman-field" id="hangman-source-group" style="${setupMode==='duel'?'':'display:none'}">Hasło
+                                <select id="hangman-source" onchange="Engines.updateHangmanSetup()">
+                                    <option value="generated" ${s.source==='generated'?'selected':''}>Losuj z kategorii</option>
+                                    <option value="custom" ${s.source==='custom'?'selected':''}>Wpiszę własne</option>
+                                </select>
+                            </label>
+                            <label class="hangman-field" id="hangman-category-group" style="${setupMode!=='duel'||s.source==='generated'?'':'display:none'}">Kategoria
+                                <select id="hangman-category">${categoryOptions}</select>
+                            </label>
+                            <label class="hangman-field" id="hangman-custom-group" style="${setupMode==='duel'&&s.source==='custom'?'':'display:none'}">Własne hasło
+                                <input id="hangman-custom-word" type="text" maxlength="60" autocomplete="off" placeholder="Np. żółta łódź podwodna">
+                            </label>
+                            <label class="hangman-field">Poziom
+                                <select id="hangman-difficulty">
+                                    <option value="easy" ${s.difficulty==='easy'?'selected':''}>Spokojny · 9 pomyłek</option>
+                                    <option value="normal" ${s.difficulty==='normal'?'selected':''}>Klasyczny · 7 pomyłek</option>
+                                    <option value="hard" ${s.difficulty==='hard'?'selected':''}>Trudny · 5 pomyłek</option>
+                                </select>
+                            </label>
+                        </div>
+                        <p class="hangman-note">Hasła losowane są z wbudowanych polskich kategorii. Gra działa bez dodatkowych usług.</p>
+                        <button class="btn btn-gold" onclick="Engines.startHangman()">Rozpocznij grę</button>
+                    </section>
+                </div>`;
+            return;
+        }
+
+        if (s.phase === 'handoff') {
+            turnEl.textContent = 'Przekaż urządzenie';
+            stage.innerHTML = `<div class="hangman-panel"><section class="hangman-card">
+                <h3>Hasło gotowe</h3>
+                <p class="hangman-note">Przekaż urządzenie graczowi, który będzie zgadywać. Hasło nie jest pokazane na ekranie.</p>
+                <button class="btn btn-gold" onclick="Engines.hangmanBeginGuessing()">Jestem gotowy</button>
+            </section></div>`;
+            return;
+        }
+
+        const secretWord = typeof s.word === 'string' ? s.word : '';
+        const wordLength = secretWord ? Array.from(secretWord).length : Math.max(0, Number(s.wordLength) || 0);
+        const masked = secretWord
+            ? maskHangmanWord(secretWord, s.guessed || [])
+            : (typeof s.wordMask === 'string' ? s.wordMask : Array.from({length: wordLength}, () => '_').join(' '));
+        const won = secretWord ? isHangmanSolved(secretWord, s.guessed || []) : !!s.finished && s.mistakes < s.maxMistakes;
+        const lost = !won && s.mistakes >= s.maxMistakes;
+        const canGuess = s.phase === 'playing' && !s.finished && (!online || !isSetter);
+        const isSprint = s.mode === 'sprint';
+        const modeLabel = modeLabels[s.mode] || 'Wisielec';
+        const visibleWord = lost && secretWord ? secretWord : masked;
+        const displayWord = Array.from(visibleWord).map(char => HANGMAN_ALPHABET.includes(char)
+            ? `<span class="hangman-letter">${char==='_'?'&nbsp;':char}</span>`
+            : `<span class="hangman-separator">${char}</span>`).join('');
+        const parts = [
+            '<path d="M20 155H145" />',
+            '<path d="M48 155V22" />',
+            '<path d="M48 22H125" />',
+            '<path d="M125 22V42" />',
+            '<circle cx="125" cy="55" r="13" />',
+            '<path d="M125 68V105" />',
+            '<path d="M125 78L105 96" />',
+            '<path d="M125 78L145 96" />',
+            '<path d="M125 105L107 132 M125 105L143 132" />'
+        ];
+        const mistakesText = s.wrongGuesses?.length ? s.wrongGuesses.join(' · ') : 'Brak';
+        const statusText = s.winner
+            ? `Wynik: ${s.winner}`
+            : (isSetter ? 'Ty wybrałeś hasło · druga osoba zgaduje' : `${modeLabel} · błędy ${s.mistakes}/${s.maxMistakes}`);
+        const roundResult = isSprint && s.finished
+            ? `<p class="hangman-note">${won?'Hasło odgadnięte':'Hasło nieodgadnięte'} · ${s.roundScore} pkt · Łącznie ${s.score} pkt</p>`
+            : '';
+        const sprintAction = isSprint && s.phase === 'result' && s.round < s.totalRounds
+            ? `<button class="btn btn-gold" onclick="Engines.hangmanNextSprintRound()">Następne hasło (${s.round+1}/${s.totalRounds})</button>`
+            : '';
+        const completeResult = isSprint && s.phase === 'complete'
+            ? `<p class="hangman-note">Sprint ukończony: ${s.score} punktów z ${s.totalRounds} haseł.</p>`
+            : '';
+        stage.innerHTML = `
+            <div class="hangman-panel">
+                <div class="hangman-status">
+                    <span class="arcade-chip">${modeLabel}</span>
+                    <span>${s.categoryLabel || HANGMAN_CATEGORY_LABELS[s.category] || 'Hasło własne'}</span>
+                    ${isSprint?`<span>Runda ${s.round}/${s.totalRounds} · ${s.score} pkt</span>`:''}
+                </div>
+                <section class="hangman-card">
+                    <div class="hangman-board">
+                        <svg class="hangman-drawing" viewBox="0 0 170 170" role="img" aria-label="Pomyłki: ${s.mistakes} z ${s.maxMistakes}">
+                            ${parts.slice(0,Math.min(parts.length,s.mistakes)).join('')}
+                        </svg>
+                        <div class="hangman-word-wrap">
+                            <div class="hangman-status">${statusText}</div>
+                            <div class="hangman-word" aria-label="Hasło: ${wordLength} znaków">${displayWord}</div>
+                            <p class="hangman-wrong">Błędne litery: ${mistakesText}</p>
+                        </div>
+                    </div>
+                    ${won?'<p class="hangman-note">Brawo, hasło odgadnięte!</p>':''}
+                    ${lost?`<p class="hangman-note">Koniec prób. Hasło: <strong>${secretWord}</strong></p>`:''}
+                    ${isSetter && !s.finished?'<p class="hangman-note">Czekamy, aż druga osoba odgadnie hasło.</p>':''}
+                    ${roundResult}
+                    ${completeResult}
+                    <div class="keyboard-grid" role="group" aria-label="Wybierz literę">
+                        ${Array.from(HANGMAN_ALPHABET).map(letter => `
+                            <button class="key-btn" ${s.guessed.includes(letter)||!canGuess?'disabled':''} aria-label="Litera ${letter}" aria-pressed="${s.guessed.includes(letter)}" onclick="Engines.hangmanGuess('${letter}')">${letter}</button>
+                        `).join('')}
+                    </div>
+                    ${canGuess&&!s.hintUsed?'<button class="btn" onclick="Engines.hangmanHint()">Podpowiedź · odsłoń literę, tracąc próbę</button>':''}
+                    ${sprintAction}
+                </section>
+            </div>`;
+        turnEl.textContent = statusText;
+    },
+
     render() {
         const stage = document.getElementById('board-stage');
         const turnEl = document.getElementById('arena-turn-indicator');
@@ -2705,28 +2925,7 @@ const Arena = {
                 </div>
             `;
         } else if (id === 'wisielec') {
-            const s = this.state;
-            const secretWord = typeof s.word === 'string' ? s.word : '';
-            const wordLength = secretWord ? secretWord.length : Math.max(0, Number(s.wordLength) || 0);
-            const masked = secretWord
-                ? secretWord.split('').map(ch => s.guessed.includes(ch) ? ch : '_').join(' ')
-                : Array.from({length: wordLength}, () => '_').join(' ');
-            const lost = s.mistakes >= s.maxMistakes;
-            const won = secretWord ? !masked.includes('_') : !!s.finished && !lost;
-            turnEl.textContent = s.winner ? `Wynik: ${s.winner}` : `Błędy: ${s.mistakes} / ${s.maxMistakes} · Tura ${s.turn+1}`;
-            const alphabet = 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'.split('');
-
-            stage.innerHTML = `
-                <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.15em;">Hasło do odgadnięcia</div>
-                <div class="hangman-word">${lost && secretWord ? secretWord : masked}</div>
-                ${won ? '<div style="color:var(--status-ok); margin-bottom:16px;">Hasło odgadnięte.</div>' : ''}
-                ${lost ? '<div style="color:var(--status-err); margin-bottom:16px;">Limit prób wyczerpany.</div>' : ''}
-                <div class="keyboard-grid">
-                    ${alphabet.map(l => `
-                        <button class="key-btn" ${s.guessed.includes(l) || won || lost ? 'disabled' : ''} onclick="Engines.hangmanGuess('${l}')">${l}</button>
-                    `).join('')}
-                </div>
-            `;
+            this.renderHangman(stage, turnEl);
         } else if (id === 'statki') {
             const s = this.state;
             const me = Net.roomCode && !Net.isHost ? 2 : (Net.roomCode ? 1 : s.turn);
@@ -2961,6 +3160,7 @@ const Engines = {
             tttMove: () => this.tttMove(p.idx, 1),
             memFlip: () => this.memFlip(p.idx, 1),
             hangmanGuess: () => this.hangmanGuess(p.letter, 1),
+            hangmanHint: () => this.hangmanHint(1),
             shipFire: () => this.shipFire(2, p.idx, 1),
             cardPlay: () => this.cardPlay(1, p.cardIdx, 1),
             cardDraw: () => this.cardDraw(1, 1),
@@ -3014,18 +3214,148 @@ const Engines = {
             }
         }
     },
+    updateHangmanSetup() {
+        const mode = Net.roomCode ? 'duel' : document.getElementById('hangman-mode')?.value;
+        const source = mode === 'duel' ? document.getElementById('hangman-source')?.value : 'generated';
+        const sourceGroup = document.getElementById('hangman-source-group');
+        const categoryGroup = document.getElementById('hangman-category-group');
+        const customGroup = document.getElementById('hangman-custom-group');
+        if (sourceGroup) sourceGroup.style.display = mode === 'duel' ? 'grid' : 'none';
+        if (categoryGroup) categoryGroup.style.display = mode !== 'duel' || source === 'generated' ? 'grid' : 'none';
+        if (customGroup) customGroup.style.display = mode === 'duel' && source === 'custom' ? 'grid' : 'none';
+    },
+    startHangman() {
+        if (Net.roomCode && !Net.isHost) { App.toast('Grę rozpoczyna gospodarz.'); return; }
+        const requestedMode = document.getElementById('hangman-mode')?.value || 'solo';
+        const mode = Net.roomCode ? 'duel' : (['solo','duel','sprint'].includes(requestedMode) ? requestedMode : 'solo');
+        const requestedSource = document.getElementById('hangman-source')?.value || 'generated';
+        const source = mode === 'duel' && requestedSource === 'custom' ? 'custom' : 'generated';
+        const requestedDifficulty = document.getElementById('hangman-difficulty')?.value || 'normal';
+        const difficulty = HANGMAN_DIFFICULTIES[requestedDifficulty] ? requestedDifficulty : 'normal';
+        const requestedCategory = document.getElementById('hangman-category')?.value || 'mixed';
+        const category = (HANGMAN_WORD_BANK[requestedCategory] || requestedCategory === 'mixed') ? requestedCategory : 'mixed';
+        const selectedWord = source === 'generated' ? chooseHangmanWord(category) : null;
+        const word = source === 'custom'
+            ? normalizeHangmanWord(document.getElementById('hangman-custom-word')?.value)
+            : selectedWord.word;
+        if (!word) {
+            App.toast('Wpisz hasło złożone z 2–32 liter. Możesz użyć spacji, łącznika i apostrofu.');
+            return;
+        }
+        this.hangmanSetRound({
+            mode, source, difficulty, category,
+            categoryLabel: selectedWord?.category || 'Własne hasło',
+            word, round: 1, totalRounds: mode === 'sprint' ? 5 : 1,
+            score: 0, usedWords: [word],
+            phase: mode === 'duel' && !Net.roomCode ? 'handoff' : 'playing'
+        });
+        Arena.sync();
+        Arena.render();
+    },
+    hangmanSetRound(config) {
+        const s = Arena.state || {};
+        const word = config.word;
+        Arena.state = {
+            ...s,
+            ...config,
+            word,
+            wordLength: Array.from(word).length,
+            wordMask: '',
+            guessed: [],
+            wrongGuesses: [],
+            mistakes: 0,
+            maxMistakes: HANGMAN_DIFFICULTIES[config.difficulty] || HANGMAN_DIFFICULTIES.normal,
+            turn: config.mode === 'duel' ? 1 : 0,
+            winner: null,
+            finished: false,
+            hintUsed: false,
+            roundScore: 0
+        };
+    },
+    hangmanBeginGuessing() {
+        const s = Arena.state;
+        if (!s || s.mode !== 'duel' || s.phase !== 'handoff' || Net.roomCode) return;
+        s.phase = 'playing';
+        Arena.sync();
+        Arena.render();
+    },
+    finishHangmanRound() {
+        const s = Arena.state;
+        const won = isHangmanSolved(s.word, s.guessed);
+        const lost = !won && s.mistakes >= s.maxMistakes;
+        if (!won && !lost) return false;
+        s.finished = true;
+        s.phase = 'result';
+        if (s.mode === 'sprint') {
+            s.roundScore = won ? Math.max(10, (s.maxMistakes - s.mistakes + 1) * 10) : 0;
+            s.score += s.roundScore;
+            s.winner = won ? 'Hasło odgadnięte' : 'Hasło nieodgadnięte';
+            if (s.round >= s.totalRounds) {
+                s.phase = 'complete';
+                s.winner = s.score > 0 ? 'Gracz 1' : 'Wisielec';
+                App.recordMatch(s.score > 0);
+            }
+        } else if (s.mode === 'duel') {
+            s.winner = lost ? 'Gracz 1' : 'Gracz 2';
+            App.recordMatch(lost);
+        } else {
+            s.winner = won ? 'Gracz 1' : 'Wisielec';
+            App.recordMatch(won);
+        }
+        return true;
+    },
     hangmanGuess(letter, actorIndex) {
+        const s = Arena.state;
+        if (!s || s.phase !== 'playing' || s.finished || typeof letter !== 'string' || Array.from(letter).length !== 1 || !HANGMAN_ALPHABET.includes(letter) || s.guessed.includes(letter)) return;
         if (this.request('hangmanGuess', { letter }, actorIndex)) return;
-        const s = Arena.state; if (!s || s.winner || !letter || s.mistakes >= s.maxMistakes || s.word.split('').every(ch=>s.guessed.includes(ch)) || s.guessed.includes(letter)) return;
+        if (typeof s.word !== 'string') return;
         const actor = actorIndex ?? this.actorForTurn(s.turn || 0);
-        if (actor !== (s.turn || 0)) { App.toast('Poczekaj na swoją kolej.'); return; }
-        s.guessed.push(letter); if (!s.word.includes(letter)) s.mistakes++;
-        const won=s.word.split('').every(ch=>s.guessed.includes(ch)), lost=s.mistakes>=s.maxMistakes;
-        if (won || lost) s.finished = true;
-        if (won) { s.winner=`Gracz ${actor+1}`; App.recordMatch(actor===0); }
-        else if (lost) { s.winner='Wisielec'; App.recordMatch(false); }
-        else s.turn=s.turn===0?1:0;
-        Arena.sync(); Arena.render();
+        if (actor !== (s.turn || 0)) { App.toast('Nie jest teraz Twoja kolej.'); return; }
+        s.guessed.push(letter);
+        if (!s.word.includes(letter)) {
+            s.mistakes++;
+            s.wrongGuesses.push(letter);
+        }
+        this.finishHangmanRound();
+        Arena.sync();
+        Arena.render();
+    },
+    hangmanHint(actorIndex) {
+        const s = Arena.state;
+        if (!s || s.phase !== 'playing' || s.finished || s.hintUsed) return;
+        if (this.request('hangmanHint', {}, actorIndex)) return;
+        if (typeof s.word !== 'string') return;
+        const actor = actorIndex ?? this.actorForTurn(s.turn || 0);
+        if (actor !== (s.turn || 0)) { App.toast('Nie jest teraz Twoja kolej.'); return; }
+        const hidden = [...new Set(Array.from(s.word).filter(char => HANGMAN_ALPHABET.includes(char) && !s.guessed.includes(char)))];
+        if (!hidden.length) return;
+        s.guessed.push(hidden[Math.floor(Math.random() * hidden.length)]);
+        s.hintUsed = true;
+        s.mistakes++;
+        this.finishHangmanRound();
+        Arena.sync();
+        Arena.render();
+    },
+    hangmanNextSprintRound() {
+        const s = Arena.state;
+        if (Net.roomCode || !s || s.mode !== 'sprint' || s.phase !== 'result' || s.round >= s.totalRounds) return;
+        const selected = chooseHangmanWord(s.category, s.usedWords);
+        s.round++;
+        s.usedWords.push(selected.word);
+        s.word = selected.word;
+        s.wordLength = Array.from(selected.word).length;
+        s.categoryLabel = selected.category;
+        s.wordMask = '';
+        s.guessed = [];
+        s.wrongGuesses = [];
+        s.mistakes = 0;
+        s.winner = null;
+        s.finished = false;
+        s.hintUsed = false;
+        s.roundScore = 0;
+        s.phase = 'playing';
+        Arena.sync();
+        Arena.render();
     },
     shipFire(attacker, idx, actorIndex) {
         if (actorIndex === undefined && Net.roomCode && !Net.isHost) { if (attacker === 2) Net.requestGameAction('shipFire',{idx}); return; }
@@ -3365,6 +3695,15 @@ const Engines = {
 };
 
 window.addEventListener('DOMContentLoaded', () => App.init());
+window.addEventListener('keydown', event => {
+    if (Arena.currentGameId !== 'wisielec' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    const letter = event.key.toLocaleUpperCase('pl-PL');
+    if (HANGMAN_ALPHABET.includes(letter)) {
+        event.preventDefault();
+        Engines.hangmanGuess(letter);
+    }
+});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(registration=>{

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+const hangAlphabet = html.match(/const HANGMAN_ALPHABET = '([^']+)';/)[1];
 
 function extractBetween(startMarker, endMarker) {
   const start = html.indexOf(startMarker);
@@ -33,7 +34,10 @@ const generateShipFleet = new Function(fleetSource + '\nreturn generateShipFleet
 // Metoda TTT jest również pobierana bezpośrednio z obiektu Engines.
 const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');
 const memSource = extractBetween('memFlip(idx, actorIndex) {', '\n    hangmanGuess(letter, actorIndex) {');
-const hangSource = extractBetween('hangmanGuess(letter, actorIndex) {', '\n    shipFire(attacker, idx, actorIndex) {');
+const hangGuessSource = extractFunction(html, '    hangmanGuess(letter, actorIndex) {');
+const hangFinishSource = extractFunction(html, '    finishHangmanRound() {');
+const hangSolvedSource = extractFunction(html, 'function isHangmanSolved(word, guessed = [])');
+const hangSolved = new Function('HANGMAN_ALPHABET', 'return (' + hangSolvedSource + ')')(hangAlphabet);
 const shipSource = extractBetween('shipFire(attacker, idx, actorIndex) {', '\n    cardPlay(handIdx, cardIdx, actorIndex) {');
 const events = [];
 const Arena = { state: null, sync() { events.push('sync'); }, render() { events.push('render'); } };
@@ -44,7 +48,9 @@ ttt.actorForTurn = turn => turn;
 const mem = new Function('Arena', 'App', 'setTimeout', 'return ({' + memSource + '})')(Arena, App, () => {});
 mem.request = () => false;
 mem.actorForTurn = turn => turn;
-const hang = new Function('Arena', 'App', 'return ({' + hangSource + '})')(Arena, App);
+const hang = new Function('Arena', 'App', 'isHangmanSolved', 'HANGMAN_ALPHABET', 'return ({' + hangFinishSource + ',' + hangGuessSource + '})')(
+  Arena, App, hangSolved, hangAlphabet
+);
 hang.request = () => false;
 const ship = new Function('Arena', 'App', 'Net', 'return ({request(){return false},' + shipSource + '})')(Arena, App, {roomCode:false,isHost:true});
 
@@ -178,14 +184,14 @@ test('Memory: rozpoznaje remis po ostatniej parze i blokuje dalsze ruchy', () =>
 });
 
 test('Wisielec: poprawne odgadnięcie kończy rundę i pokazuje zwycięzcę', () => {
-  Arena.state = {word:'A',guessed:[],mistakes:0,maxMistakes:7,turn:0,winner:null};
+  Arena.state = {phase:'playing',mode:'solo',word:'A',guessed:[],wrongGuesses:[],mistakes:0,maxMistakes:7,turn:0,winner:null};
   hang.hangmanGuess('A',0);
   assert.equal(Arena.state.finished,true);
   assert.equal(Arena.state.winner,'Gracz 1');
 });
 
 test('Wisielec: siódmy błąd wywołuje przegraną i blokuje dalsze litery', () => {
-  Arena.state = {word:'XYZ',guessed:[],mistakes:6,maxMistakes:7,turn:1,winner:null};
+  Arena.state = {phase:'playing',mode:'solo',word:'XYZ',guessed:[],wrongGuesses:[],mistakes:6,maxMistakes:7,turn:1,winner:null};
   hang.hangmanGuess('A',1);
   assert.equal(Arena.state.finished,true);
   assert.equal(Arena.state.winner,'Wisielec');

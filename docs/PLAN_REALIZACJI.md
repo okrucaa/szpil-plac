@@ -44,7 +44,10 @@ Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncz
 Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi etapami.
 - Ukończone i zweryfikowane. Bitwa Morska: 10 pól floty, trafienie/pudło, kolejka i dziesiąte trafienie kończące partię.
 - Weryfikacja: `node --test testy/game-logic.test.mjs testy/catalog.test.mjs` - testy logiki i katalogu zaliczone; testy realnego multiplayer z odległymi klientami pozostają do wykonania.
-- Ukończone i zweryfikowane. Wisielec: koniec rundy i blokada liter.
+- Rozbudowano Wisielca: trening solo, pojedynek z przekazaniem urządzenia, sprint pięciu haseł, własne i losowane hasła, sześć kategorii, trzy poziomy trudności, jednorazowa podpowiedź za próbę, klawiatura ekranowa i fizyczna oraz punktacja sprintu.
+- Multiplayer Wisielca: gospodarz wybiera hasło, gość zgaduje; synchronizacja przekazuje zamaskowany wzór, a testy obejmują prywatność hasła i mapowanie akcji gościa. Test dwóch rzeczywistych klientów pozostaje do wykonania.
+- Ograniczenie Wisielca: hasła losowe pochodzą z wbudowanej polskiej puli offline; nie zintegrowano zewnętrznego słownika. Własne hasła są walidowane i nie trafiają do gościa w jawnej postaci.
+- Weryfikacja: `node --test testy/hangman.test.mjs testy/game-logic.test.mjs testy/multiplayer-privacy.test.mjs testy/makao-scrabble.test.mjs testy/syntax.test.mjs` - testy logiki, trybów, synchronizacji i prywatności zaliczone.
 - Ukończone i zweryfikowane. Kółko i Krzyżyk: ruchy, błąd, zwycięstwo i remis.
 - Ukończone i zweryfikowane. Memory: wynik, remis i blokada po zakończeniu.
 - Ukończone i zweryfikowane. Golf Party: wynik, remis i blokada uderzeń po meczu są zweryfikowane testami. Realna rozgrywka 3 trybów i dotykowa weryfikacja przeglądarkowa pozostają do wykonania.
@@ -67,6 +70,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Liczba gier w nagłówku jest generowana z `GAMES_CATALOG.length`, a nie wpisana statycznie.
 - [~] W trakcie pracy. Spójność 10 kafli i SVG.
 - [~] W trakcie pracy. Czytelność telefon/komputer.
+- Ujednolicono część tekstów lobby, pokoi, połączeń i sporów; nie zastępowano mechaniki ani nie zmieniano technicznych nazw wewnętrznych.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.
 - Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.
 - Ukończone i zweryfikowane. Dodano dotykowe `touch-action`, eliminację podwójnego highlighta i zawijanie kontroli na telefonie.
@@ -92,7 +96,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Do wykonania. Weryfikacja urządzeń mobilnych i pamięci cache.
 
 ## ETAP H - Koncowa kontrola
-- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 99/99.
+- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 112/112.
 - [~] W trakcie pracy. Kontrola składni i konsoli.
 - [~] W trakcie pracy. Kontrola wszystkich 10 gier: mechaniki i testy jednostkowe obejmują każdą pozycję, realna rozgrywka przeglądarkowa pozostaje do wykonania.
 - Do wykonania. Kontrola multiplayer.

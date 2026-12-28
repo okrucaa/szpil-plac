@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `okrucaa-remik-51-target-meld`
-Ostatnia zmiana kodu: `85d91cceef79f0fcf7b146cf3c9860d375e4e6b7`
+Ostatnia zmiana kodu: `9b8ac2a` — dowolna wymiana płytek Scrabble
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -18,7 +18,8 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - 100 płytek według polskiego rozkładu, w tym 2 blanki; losowanie Fishera–Yatesa i dobieranie z jednego worka.
 - Plansza 15×15, pola premiowe, punktacja nowych słów i słów krzyżujących się, blank 0 pkt, premia 50 pkt za 7 płytek.
 - Sprawdzanie ciągłości i połączenia z planszą; cofanie błędnego ruchu.
-- Pasowanie, cofnięcie bieżącego ruchu, wymiana całej podstawki (tylko gdy worek ma min. 7 płytek).
+- Pasowanie, cofnięcie bieżącego ruchu, wymiana dowolnie wybranych płytek; stare płytki wracają do worka, który jest tasowany przed dobraniem tej samej liczby.
+- Wymiana wymaga zaznaczenia co najmniej jednej płytki i worka zawierającego co najmniej tyle płytek, ile jest zaznaczonych. `scrabbleExchangeAll` zachowano dla zgodności; multiplayer używa akcji `scrabbleExchange` z indeksami zaznaczonych płytek.
 - Koniec po sześciu kolejnych turach bez punktów lub po wyjściu przy pustym worku; rozliczanie wartości pozostałych płytek.
 - Gość otrzymuje liczbę płytek w worku, ale nie ich kolejność.
 - Brak automatycznej walidacji słów. OSPS PFS zabrania automatycznego pobierania/przetwarzania bazy; w UI pozostaje odnośnik do ręcznego sprawdzania.
@@ -43,12 +44,13 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Wszystkie są włączone do GitHub Actions.
 
 ### Dodatkowe testy i ograniczenia po ostatniej zmianie
-- Scrabble: testy cofania, pasowania, wymiany całej podstawki i rozliczenia końcowego przechodzą.
+- Scrabble: testy cofania, pasowania, wymiany całej podstawki i dowolnie wybranych płytek, zbyt małego worka, pustego wyboru, odznaczania oraz mapowania akcji multiplayer przechodzą.
+- 28.12.2026: `node --test testy/makao-scrabble.test.mjs testy/scrabble-tiles.test.mjs testy/syntax.test.mjs` — 31/31 testów zaliczonych.
 - Remik 51: testy dokładania do układu, odrzucania niepasującej karty i odtwarzania talii przechodzą.
 - Ostatni przebieg kodu to `52224980484` — success. Testuje także zakończenie Makao, odtwarzanie talii i punktację końcową Remika. Dodano kontrolę składni osadzonych skryptów i plików PWA.
 
 ## Pozostałe prace / ograniczenia
-1. Scrabble: legalny słownik i automatyczna walidacja, wybór dowolnej liczby płytek do wymiany, test dwóch rzeczywistych klientów.
+1. Scrabble: legalny słownik i automatyczna walidacja oraz test dwóch rzeczywistych klientów.
 2. Remik 51: sekwensy dłuższe niż cztery karty są obsługiwane; pozostaje pełniejsza obsługa wariantów zasad i test dwóch klientów.
 3. Makao: brak deklaracji „Makao” i kary za brak deklaracji; wariant reguł wymaga zatwierdzenia przez właściciela.
 4. Multiplayer: testy rzeczywistych klientów, autorytatywna walidacja akcji po stronie hosta, odporność na błędne komunikaty i ponowne łączenie.

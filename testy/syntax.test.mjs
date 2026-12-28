@@ -120,3 +120,16 @@ test('Lobby: codzienny wybór wskazuje istniejącą grę i uruchamia ją przycis
   assert.match(html,/button\.onclick=\(\)=>Arena\.openGame\(game\.id\)/);
   assert.match(html,/const ids=\['scrabble','makao','remik','statki','wisielec','ttt','memory','golf','tower','musicbingo'\]/);
 });
+
+
+test('Katalog gier: wyszukiwanie, ulubione i ostatnio grane są dostępne',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/id="game-search"/);
+  assert.match(html,/data-filter="favorites"/);
+  assert.match(html,/data-filter="recent"/);
+  assert.match(html,/toggleFavorite\(gameId\)/);
+  assert.match(html,/rememberGame\(gameId\)/);
+  assert.match(html,/szpil_favorites/);
+  assert.match(html,/szpil_recent_games/);
+  assert.match(html,/favorite-toggle/);
+});

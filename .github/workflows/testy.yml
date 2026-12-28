@@ -4,6 +4,7 @@ on:
     branches:
       - okrucaa-remik-51-target-meld
       - szpilplac/modernizacja-robocza
+      - main
   pull_request:
     branches:
       - szpilplac/etap-2-remik-scrabble

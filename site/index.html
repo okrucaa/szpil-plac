@@ -4299,8 +4299,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if(error){say('Zalogowano, ale nie udało się pobrać profilu.');return}
   const local=window.App?.activeProfile?.();
   const importedNow=!profile.local_data_synced_at;
-  if(importedNow){
-   if(!local){say('Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.');return}
+  if(importedNow&&local){
    say('Bezpieczne przenoszenie lokalnego profilu…');
    const {data:imported,error:importError}=await supabase.rpc('import_local_profile',{
     p_username:local.name,
@@ -4327,7 +4326,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
    window.App.renderProfileHub?.();
   }
   document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
-  say(importedNow?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
+  say(importedNow&&local?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':importedNow?'Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
   await ranking();
   const adminPanel=document.getElementById('szp-admin-reports');
   const isAdmin=user.app_metadata?.role==='admin';

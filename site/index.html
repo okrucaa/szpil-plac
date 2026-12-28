@@ -1438,7 +1438,7 @@
         <!-- GAMES CATALOG -->
         <div class="section-header">
             <h2 class="section-title">Katalog Gier</h2>
-            <span class="section-meta">10 DOSTĘPNYCH TYTUŁÓW</span>
+            <span class="section-meta" id="catalog-count">0 DOSTĘPNYCH TYTUŁÓW</span>
         </div>
 
         <div class="games-grid" id="games-grid"></div>
@@ -2054,6 +2054,8 @@ const App = {
 
     renderCatalog() {
         const grid = document.getElementById('games-grid');
+        const count=document.getElementById('catalog-count');
+        if(count) count.textContent=`${GAMES_CATALOG.length} DOSTĘPNYCH TYTUŁÓW`;
         grid.innerHTML = GAMES_CATALOG.map(g => `
             <article class="game-card game-card-${g.id}" role="button" tabindex="0" aria-label="Uruchom grę: ${g.name}" onclick="Arena.openGame('${g.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Arena.openGame('${g.id}');}">
                 <div class="game-cover game-cover-${g.id}" aria-hidden="true">${gameCover(g.id)}</div>

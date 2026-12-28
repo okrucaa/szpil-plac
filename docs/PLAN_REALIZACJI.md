@@ -64,6 +64,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - [~] W trakcie pracy. Przegląd katalogu i responsywności.
 - Ukończone i zweryfikowane. Dodano responsywne kafle, zawijanie kontroli Scrabble i `touch-action` na sterowanych elementach.
 - Ukończone i zweryfikowane. Nagłówek katalogu pokazuje rzeczywistą liczbę 10 gier; test katalogu i HTML przechodzi.
+- Ukończone i zweryfikowane. Liczba gier w nagłówku jest generowana z `GAMES_CATALOG.length`, a nie wpisana statycznie.
 - [~] W trakcie pracy. Spójność 10 kafli i SVG.
 - [~] W trakcie pracy. Czytelność telefon/komputer.
 - Do wykonania. Poprawa nierówności wizualnych i przejścia.

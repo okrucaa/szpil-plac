@@ -4364,7 +4364,20 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const {error}=await supabase.from('bug_reports').insert(payload);
   submit.disabled=false;
   if(error){message.textContent='Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.';return}
-  reportForm.reset();message.textContent='Dziękujemy! Zgłoszenie zostało zapisane. Przejrzymy je i wykorzystamy do poprawy Szpilplaca.';
+  reportForm.reset();message.textContent='Zgłoszenie zapisane. Darmowa AI analizuje opis…';
+  try{
+   const aiResponse=await fetch('/api/ai/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:payload.category,description:details,page_url:payload.page_url,browser,platform,device})});
+   const aiResult=await aiResponse.json();
+   if(aiResponse.ok&&aiResult.success&&aiResult.analysis){
+    const a=aiResult.analysis;
+    const priority={low:'niski',normal:'zwykły',high:'wysoki',critical:'krytyczny'}[a.priority]||a.priority;
+    message.textContent='Zgłoszenie zapisane. Wstępna analiza AI: '+a.summary+' Priorytet: '+priority+'. Proponowane działanie: '+a.suggested_action;
+   }else{
+    message.textContent='Zgłoszenie zapisane. Analiza AI jest chwilowo niedostępna (możliwy dzienny limit darmowy).';
+   }
+  }catch{
+   message.textContent='Zgłoszenie zapisane. Nie udało się teraz połączyć z darmową analizą AI.';
+  }
  });
  ranking();
 })();

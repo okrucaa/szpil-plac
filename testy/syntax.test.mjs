@@ -244,7 +244,7 @@ test('Panel online: startuje zwinięty i nie zasłania górnej części strony',
  assert.match(html,/id="szp-online-body" hidden/);
  assert.ok(html.includes('#szp-online{position:fixed;right:14px;bottom:14px;top:auto'));
  assert.match(html,/Rozwiń panel/);
- assert.match(html,/panel\\.setAttribute\\('aria-expanded',String\\(expanded\\)\\)/);
+ assert.ok(html.includes("panel.setAttribute('aria-expanded',String(expanded))"));
 });
 
 test('Panel zgłoszeń: pokazuje sekcję po zalogowaniu, a dostęp do danych kontroluje Supabase',()=>{

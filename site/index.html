@@ -2609,6 +2609,7 @@ const Arena = {
                 hands: [deck.slice(0, handCount), deck.slice(handCount, handCount * 2)],
                 turn: 0,
                 melded: id === 'remik' ? [[], []] : [],
+                meldGroups: id === 'remik' ? [[], []] : undefined,
                 opened: id === 'remik' ? [false, false] : undefined,
                 selected: id === 'remik' ? [[], []] : undefined,
                 hasDrawn: id === 'remik' ? [false, false] : undefined,
@@ -2723,7 +2724,7 @@ const Arena = {
                 <div class="table-center"><button class="playing-card back" onclick="Engines.remikDraw(${activeHandIdx},false)" ${!isMyTurn||s.hasDrawn[activeHandIdx]?'disabled':''}>TALIA<br>${s.deck.length}</button><button class="playing-card ${topCard.red?'red':''}" onclick="Engines.remikDraw(${activeHandIdx},true)" ${!isMyTurn||s.hasDrawn[activeHandIdx]?'disabled':''}><span>${topCard.r}</span><span style="align-self:center;font-size:22px;">${topCard.s}</span><span style="align-self:flex-end;">ODRZUT</span></button></div>
                 <div class="remik-melds"><div><b>Twój stół</b><div class="meld-row">${(s.melded[activeHandIdx]||[]).map(c=>`<span class="meld-card">${c.r}${c.s}</span>`).join('')||'<span class="challenge-note">Jeszcze nic nie wyłożono</span>'}</div></div><div><b>Stół rywala</b><div class="meld-row">${(s.melded[activeHandIdx===0?1:0]||[]).map(c=>`<span class="meld-card">${c.r}${c.s}</span>`).join('')||'<span class="challenge-note">Jeszcze nic nie wyłożono</span>'}</div></div></div>
                 <div style="width:100%;text-align:center;"><div class="panel-label">Twoje karty · zaznaczone: ${selected.length}</div><div class="hand-row">${hand.map((c,idx)=>`<button class="playing-card ${c.red?'red':''} ${selected.includes(idx)?'selected':''}" onclick="Engines.remikSelect(${activeHandIdx},${idx})"><span>${c.r}</span><span style="align-self:center;font-size:22px;">${c.s}</span><span style="align-self:flex-end;">${c.r}</span></button>`).join('')}</div></div>
-                <div class="remik-actions"><button class="btn btn-gold" onclick="Engines.remikMeld(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length<3?'disabled':''}>Wyłóż układ</button><button class="btn" onclick="Engines.remikDiscard(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1?'disabled':''}>Odrzuć zaznaczoną kartę</button></div>
+                <div class="remik-actions"><button class="btn btn-gold" onclick="Engines.remikMeld(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length<3?'disabled':''}>Wyłóż układ</button><button class="btn" onclick="Engines.remikDiscard(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1?'disabled':''}>Odrzuć zaznaczoną kartę</button><button class="btn" onclick="Engines.remikLayoff(${activeHandIdx})" ${!isMyTurn||!s.hasDrawn[activeHandIdx]||selected.length!==1||!s.opened[activeHandIdx]?"disabled":""}>Dołóż do układu</button></div>
                 <p class="challenge-note">Układ: minimum 3 kolejne karty w jednym kolorze albo 3–4 karty tej samej wartości. Pierwsze wyłożenie musi mieć łącznie minimum 51 punktów.</p>
             </div>`;
         } else if (id === 'scrabble') {
@@ -3011,7 +3012,30 @@ const Engines = {
             return null;
         };
         return search(cards,[]);
-    },    remikSelect(handIdx,cardIdx,actorIndex){
+    },    remikFinish(s,winner){
+        if(s.winner!==undefined&&s.winner!==null)return;
+        const loser=winner===0?1:0;
+        const penalty=s.hands[loser].reduce((sum,card)=>sum+this.cardPoints(card),0);
+        s.roundScores=s.roundScores||[0,0];s.roundScores[winner]=(s.roundScores[winner]||0)+penalty;s.roundScores[loser]=(s.roundScores[loser]||0)-penalty;
+        s.winner=winner;s.finalPenalty=penalty;App.recordMatch(winner===0);App.toast('Koniec rozdania. Gracz '+(winner+1)+' wygrywa; rozliczenie '+penalty+' pkt.');
+    },
+    remikLayoff(handIdx,actorIndex){
+        if(this.request('remikLayoff',{cardIdx:(Arena.state.selected?.[handIdx]||[])[0]},actorIndex))return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
+        const indices=s.selected[handIdx]||[];if(indices.length!==1){App.toast('Zaznacz dokładnie jedną kartę.');return;}
+        const card=s.hands[handIdx][indices[0]];if(!card)return;
+        if(!Array.isArray(s.meldGroups))s.meldGroups=[[],[]];
+        for(let owner=0;owner<2;owner++)for(const group of s.meldGroups[owner]||[]){
+            if(group.length>=4)continue;
+            if(this.validMeld([...group,card])){
+                group.push(card);s.melded[owner].push(card);s.hands[handIdx].splice(indices[0],1);s.selected[handIdx]=[];
+                if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
+                Arena.sync();Arena.render();return;
+            }
+        }
+        App.toast('Ta karta nie pasuje do żadnego wyłożonego układu.');
+    },
+    remikSelect(handIdx,cardIdx,actorIndex){
         if(this.request('remikSelect',{cardIdx},actorIndex))return;
         const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.hands[handIdx][cardIdx])return;
         const list=s.selected[handIdx],pos=list.indexOf(cardIdx);if(pos>=0)list.splice(pos,1);else list.push(cardIdx);
@@ -3032,9 +3056,11 @@ const Engines = {
         if(!groups){App.toast('Zaznaczone karty muszą tworzyć poprawne grupy lub sekwensy po 3–4 karty.');return;}
         const points=cards.reduce((sum,c)=>sum+this.cardPoints(c),0);
         if(!s.opened[handIdx]&&points<51){App.toast('Pierwsze wyłożenie musi mieć co najmniej 51 punktów łącznie.');return;}
+        if(!Array.isArray(s.meldGroups))s.meldGroups=[[],[]];
+        s.meldGroups[handIdx].push(...groups.map(group=>group.slice()));
         s.melded[handIdx].push(...cards);for(const i of indices.reverse())s.hands[handIdx].splice(i,1);
         s.opened[handIdx]=true;s.selected[handIdx]=[];
-        if(!s.hands[handIdx].length){s.winner=handIdx;App.recordMatch(handIdx===0);App.toast('Remik! Wygrałeś rundę.');}
+        if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
         Arena.sync();Arena.render();
     },
     remikDiscard(handIdx,actorIndex){
@@ -3042,8 +3068,9 @@ const Engines = {
         const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
         const indices=s.selected[handIdx]||[];if(indices.length!==1){App.toast('Zaznacz dokładnie jedną kartę do odrzucenia.');return;}
         const idx=indices[0],card=s.hands[handIdx][idx];if(!card)return;
-        s.hands[handIdx].splice(idx,1);s.discard.push(card);s.selected[handIdx]=[];s.hasDrawn[handIdx]=false;s.turn=handIdx===0?1:0;
-        if(!s.hands[handIdx].length){s.winner=handIdx;App.recordMatch(handIdx===0);}
+        s.hands[handIdx].splice(idx,1);s.discard.push(card);s.selected[handIdx]=[];s.hasDrawn[handIdx]=false;
+        if(!s.hands[handIdx].length)this.remikFinish(s,handIdx);
+        else s.turn=handIdx===0?1:0;
         Arena.sync();Arena.render();
     },
     scrabbleSelect(tileIdx){

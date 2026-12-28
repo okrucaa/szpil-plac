@@ -58,3 +58,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 9175897011b6ff46edce2f717be7c6f7
+      - name: Sprawdź aktualną wersję publicznej strony
+        run: |
+          node --input-type=module <<'NODE'
+          const url = `https://szpilplac.pages.dev/?kontrola=${Date.now()}`;
+          const response = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
+          const html = await response.text();
+          const ok = response.ok && html.includes('function gameCover(id)') && html.includes('game-cover-');
+          console.log(`Adres: ${url}`);
+          console.log(`HTTP: ${response.status}`);
+          console.log(`Nowa funkcja ilustracji: ${html.includes('function gameCover(id)')}`);
+          console.log(`Kafelki korzystają z ilustracji: ${html.includes('game-cover-')}`);
+          if (!ok) process.exit(1);
+          NODE

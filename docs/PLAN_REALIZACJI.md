@@ -1,6 +1,6 @@
 # Szpilplac - plan realizacji
 
-Stan na 28.12.2026. Aktualna gałąź: `szpilplac/modernizacja-robocza`. Pojedyncze źródło prawdy o etapach.
+Stan integracji: 28.12.2026. Aktualna gałąź wdrożeniowa: `main`. Pojedyncze źródło prawdy o etapach. Starsze wpisy w tym dokumencie opisują stan historyczny; przy rozbieżności pierwszeństwo ma ta notatka i bieżący kod.
 
 ## ETAP A - Remik 51
 - Ukończone i zweryfikowane. Wybór konkretnego układu docelowego.

@@ -77,7 +77,7 @@ test('Remik 51: nie pozwala dołożyć karty do niepasującego układu',()=>{
  assert.match(notices.at(-1),/nie pasuje/);
 });
 test('Remik 51: po wyczerpaniu talii odtwarza stos zrzutu poza wierzchnią kartą',()=>{
- Arena.state={turn:0,hasDrawn:[false,false],hands:[[],[]],deck:[],discard:[c('2','♣'),c('3','♦'),c('4','♥')]};
+ Arena.state={turn:0,hasDrawn:[false,false],hands:[[],[]],selected:[[],[]],deck:[],discard:[c('2','♣'),c('3','♦'),c('4','♥')]};
  Engines.remikDraw(0,false);
  assert.equal(Arena.state.hands[0].length,1);assert.equal(Arena.state.hands[0][0].r,'3');
  assert.equal(Arena.state.discard.length,1);assert.equal(Arena.state.discard[0].r,'4');

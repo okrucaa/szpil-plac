@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+
+function extractBetween(startMarker, endMarker) {
+  const start = html.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Nie znaleziono fragmentu kodu: ' + startMarker);
+  const end = html.indexOf(endMarker, start);
+  assert.notEqual(end, -1, 'Nie znaleziono końca fragmentu: ' + endMarker);
+  return html.slice(start, end).trim();
+}
+
+// Testowana jest funkcja wyjęta bezpośrednio z kodu aplikacji, nie jej kopia.
+const fleetSource = extractBetween('function generateShipFleet() {', '\n}\n\n/**\n * ARENA & GAME ENGINES');
+const generateShipFleet = new Function(fleetSource + '; return generateShipFleet;')();
+
+// Metoda TTT jest również pobierana bezpośrednio z obiektu Engines.
+const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');
+const events = [];
+const Arena = { state: null, sync() { events.push('sync'); }, render() { events.push('render'); } };
+const App = { recordMatch(win) { events.push(win ? 'win' : 'loss'); }, toast(message) { events.push(message); } };
+const ttt = new Function('Arena', 'App', 'return ({' + tttSource + '})')(Arena, App);
+ttt.request = () => false;
+ttt.actorForTurn = turn => turn;
+
+test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
+  for (let round = 0; round < 40; round++) {
+    const fleet = generateShipFleet();
+    assert.equal(fleet.length, 64);
+    assert.ok(fleet.every(cell => cell === 0 || cell === 1));
+    assert.equal(fleet.reduce((sum, cell) => sum + cell, 0), 10);
+
+    // Każdy statek identyfikujemy jako osobną składową połączeń ortogonalnych.
+    const seen = new Set();
+    const lengths = [];
+    for (let i = 0; i < 64; i++) {
+      if (!fleet[i] || seen.has(i)) continue;
+      const stack = [i];
+      seen.add(i);
+      let count = 0;
+      while (stack.length) {
+        const cell = stack.pop();
+        count++;
+        const row = Math.floor(cell / 8), col = cell % 8;
+        for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+          const r = row + dr, c = col + dc, next = r * 8 + c;
+          if (r >= 0 && r < 8 && c >= 0 && c < 8 && fleet[next] && !seen.has(next)) {
+            seen.add(next); stack.push(next);
+          }
+        }
+      }
+      lengths.push(count);
+    }
+    assert.deepEqual(lengths.sort((a,b) => b-a), [4,3,2,1]);
+
+    // Żadne dwa pola floty nie mogą stykać się po przekątnej ani bokiem,
+    // chyba że należą do tego samego statku.
+    for (let i = 0; i < 64; i++) if (fleet[i]) {
+      const row = Math.floor(i / 8), col = i % 8;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const r = row + dr, c = col + dc;
+        if (r < 0 || r >= 8 || c < 0 || c >= 8 || !fleet[r*8+c]) continue;
+        if (dr && dc) assert.fail('Statki stykają się po przekątnej');
+      }
+    }
+  }
+});
+
+test('kółko i krzyżyk: poprawny ruch zmienia pole i kolej', () => {
+  Arena.state = { board: Array(9).fill(''), turn: 'X', winner: null };
+  events.length = 0;
+  ttt.tttMove(0, 0);
+  assert.equal(Arena.state.board[0], 'X');
+  assert.equal(Arena.state.turn, 'O');
+  assert.equal(Arena.state.winner, null);
+  assert.ok(events.includes('sync'));
+});
+
+test('kółko i krzyżyk: odrzuca zajęte i nieprawidłowe pola', () => {
+  Arena.state = { board: ['X', '', '', '', '', '', '', '', ''], turn: 'O', winner: null };
+  events.length = 0;
+  ttt.tttMove(0, 1);
+  ttt.tttMove(9, 1);
+  ttt.tttMove(-1, 1);
+  assert.deepEqual(Arena.state.board, ['X', '', '', '', '', '', '', '', '']);
+  assert.equal(events.length, 0);
+});
+
+test('kółko i krzyżyk: blokuje ruch gracza poza kolejką', () => {
+  Arena.state = { board: Array(9).fill(''), turn: 'X', winner: null };
+  events.length = 0;
+  ttt.tttMove(4, 1);
+  assert.equal(Arena.state.board[4], '');
+  assert.ok(events.some(e => String(e).includes('Poczekaj')));
+});
+
+test('kółko i krzyżyk: rozpoznaje zwycięstwo w wierszu', () => {
+  Arena.state = { board: ['X','X','','O','O','','','',''], turn: 'X', winner: null };
+  events.length = 0;
+  ttt.tttMove(2, 0);
+  assert.equal(Arena.state.winner, 'X');
+  assert.ok(events.includes('win'));
+});
+
+test('kółko i krzyżyk: rozpoznaje remis na pełnej planszy', () => {
+  Arena.state = { board: ['X','O','X','X','O','O','O','X',''], turn: 'X', winner: null };
+  events.length = 0;
+  ttt.tttMove(8, 0);
+  assert.equal(Arena.state.winner, 'Remis');
+  assert.ok(events.includes('loss'));
+});

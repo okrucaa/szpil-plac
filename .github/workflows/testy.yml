@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 jobs:
-  test-turn-worker:
+  testy:
     runs-on: ubuntu-latest
     steps:
       - name: Pobierz repozytorium
@@ -19,5 +19,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Uruchom testy rzeczywistego kodu TURN
+      - name: Testy rzeczywistego kodu TURN
         run: node --test testy/turn-worker.test.mjs
+      - name: Testy logiki gier z kodu strony
+        run: node --test testy/game-logic.test.mjs

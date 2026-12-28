@@ -103,3 +103,10 @@ Właściciel przesłał plik HTML zapisany z przeglądarki przez „Zapisz stron
 - Brak wymiany płytek, pasowania, zakończenia gry i końcowego rozliczenia punktów.
 - Plansza i mechanika multiplayer wymagają testów integracyjnych.
 - Nie uznawać Scrabble za ukończone, dopóki powyższe elementy nie zostaną wykonane i przetestowane.
+
+
+### Dodatkowe kontrole — 28.12.2026
+- Dodano testy `testy/multiplayer-privacy.test.mjs`: potwierdzają maskowanie ręki gospodarza, płytek gospodarza, kolejności worka Scrabble, zakrytych kart Memory, floty gospodarza i hasła Wisielca w kopii wysyłanej gościowi. Test nie zastępuje testu dwóch rzeczywistych klientów ani audytu protokołu.
+- Dodano testy `testy/catalog.test.mjs`: sprawdzają 11 oczekiwanych identyfikatorów gier, unikalność, opisy, zasady i istnienie odpowiadających plików SVG.
+- W interfejsie Scrabble dodano jawny odnośnik do OSPS online. Automatyczna walidacja nadal nie istnieje; OSPS jest dostępny online, a pełna wersja jest dystrybuowana jako produkt elektroniczny. Nie ustalono publicznego API ani licencji na osadzenie bazy w projekcie.
+- Przebieg GitHub Actions `52223220975` dla commitu `d6395b2b` zakończył się powodzeniem.

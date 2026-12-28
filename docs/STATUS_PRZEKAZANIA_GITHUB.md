@@ -1,23 +1,23 @@
 # Szpilplac — status przekazania
 
-Stan na 28.12.2026, commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`.
+Stan na 28.12.2026, commit `d6395b2be53260de88eec924afb6571f2b5c42b2`.
 
 ## Repozytorium i bezpieczeństwo
 - Repozytorium: https://github.com/okrucaa/szpil-plac
 - Gałąź robocza: `szpilplac/modernizacja-robocza`
 - `main` nie była modyfikowana.
 - Nie wykonano wdrożenia do Cloudflare ani publikacji produkcyjnej.
-- Ostatni przebieg GitHub Actions: [52222899520](https://github.com/okrucaa/szpil-plac/actions/runs/52222899520) — **success**.
+- Ostatni przebieg GitHub Actions: [52223220975](https://github.com/okrucaa/szpil-plac/actions/runs/52223220975) — **success**.
 
 ## Co dodano w tej iteracji
 - `site/scrabble-tiles.js`: 100 płytek w polskim rozkładzie, 2 blanki, losowanie bez zwracania, wartości punktowe, zbieranie słów i punktowanie ruchu.
 - Scrabble: plansza 15×15, pola premiowe, blanki 0 pkt, premia 50 pkt za wyłożenie 7 płytek.
 - Gość nie otrzymuje kolejności płytek pozostałych w worku.
 - Service Worker: `szpilplac-shell-v2`, buforowanie modułu płytek.
-- Nowe testy: `testy/scrabble-tiles.test.mjs`; dodano je do przepływu GitHub Actions.
+- Nowe testy: `testy/scrabble-tiles.test.mjs`, `testy/multiplayer-privacy.test.mjs`, `testy/catalog.test.mjs`; wszystkie dodano do GitHub Actions.
 
 ## Ważne braki
-1. Scrabble nadal nie ma słownika ani automatycznej walidacji słów. Nie znaleziono potwierdzonej licencji na osadzenie OSPS; nie kopiować bazy bez zgody/licencji.
+1. Scrabble nadal nie ma automatycznej walidacji słów. W grze jest odnośnik do OSPS online; nie znaleziono potwierdzonej licencji ani API do automatycznego osadzenia słownika. Nie kopiować bazy bez zgody/licencji.
 2. Scrabble nie ma jeszcze wymiany płytek, pasowania, pełnego zakończenia partii i rozliczenia końcowego. Nie przetestowano dwóch rzeczywistych klientów.
 3. Remik 51 nadal nie obsługuje dokładania do istniejących układów ani pełnego rozliczenia końca rozdania.
 4. Makao nadal jest uproszczonym wariantem; brak deklaracji „Makao” i kary za brak deklaracji.

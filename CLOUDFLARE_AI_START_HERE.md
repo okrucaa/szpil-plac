@@ -8,7 +8,7 @@ To jest istniejący projekt produkcyjny rozwijany ostrożnie. Twoim zadaniem jes
 - Pracuj wyłącznie na gałęzi: `szpilplac/modernizacja-robocza`
 - Nie zmieniaj `main`, nie scalaj zmian i nie wdrażaj produkcji.
 - Przed pierwszym zapisem pobierz aktualny stan gałęzi i sprawdź, czy nie pojawiły się nowsze commity.
-- Aktualny punkt przekazania (może być już nieaktualny po synchronizacji): `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`
+- Aktualny punkt przekazania (może być już nieaktualny po synchronizacji): `d6395b2be53260de88eec924afb6571f2b5c42b2`
 - Publikację na Cloudflare Pages/Workers wykonuj dopiero po osobnej, jawnej zgodzie właściciela.
 
 ## 2. Najważniejszy cel
@@ -82,14 +82,16 @@ Nie raportuj samego planu jako wykonanej pracy. Nie pytaj właściciela o potwie
 
 
 ## 7. Najnowszy stan prac — 28.12.2026
-Punkt odniesienia: commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`. Ostatni przebieg GitHub Actions: `52222899520` — zakończony powodzeniem.
+Punkt odniesienia: commit `d58c6b36c05cdf65cd28a4d26654e62725b8b1d5`. Ostatni przebieg GitHub Actions: `52223220975` — zakończony powodzeniem.
 
 W gałęzi dodano:
 - `site/scrabble-tiles.js`: prawidłowy polski zestaw 100 płytek (98 liter i 2 blanki), losowanie Fishera–Yatesa, dobieranie z jednego worka, wartości liter, rozpoznawanie słów na planszy i punktowanie wielu słów w ruchu;
 - Scrabble ma teraz planszę 15×15, standardowe pola premiowe, blanki o wartości 0 i premię 50 pkt za wyłożenie całej podstawki;
 - worek płytek jest ukrywany w kopii stanu wysyłanej gościowi;
 - Service Worker używa pamięci `szpilplac-shell-v2` i buforuje nowy moduł;
-- testy rozkładu, losowania, punktacji i geometrii Scrabble są w `testy/scrabble-tiles.test.mjs`.
+- testy rozkładu, losowania, punktacji i geometrii Scrabble są w `testy/scrabble-tiles.test.mjs`;
+- testy prywatności synchronizacji są w `testy/multiplayer-privacy.test.mjs`;
+- testy kompletności 11 gier i ich grafik SVG są w `testy/catalog.test.mjs`.
 
 To nadal nie jest ukończone Scrabble: brak licencjonowanego słownika OSPS i automatycznej walidacji słów, wymiany płytek, pasowania, końcowego rozliczenia i testu dwóch rzeczywistych klientów. Nie oznaczaj gry jako ukończonej.
 

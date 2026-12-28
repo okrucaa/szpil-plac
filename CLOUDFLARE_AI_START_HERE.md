@@ -82,21 +82,24 @@ Nie raportuj samego planu jako wykonanej pracy. Nie pytaj właściciela o potwie
 
 
 ## 7. Najnowszy stan prac — 28.12.2026
-Punkt odniesienia dla zmian kodu: `c6d808bf62a491f9ff1eb529fa5e6005baf48077`. Przebieg testów dla tego kodu: `52224385382` — success. Dokumentacja była później aktualizowana osobnym commitem; przed pracą pobierz aktualny HEAD gałęzi.ne wszystkie kroki testowe; trwa końcowe zamknięcie zadania.
+
+Punkt odniesienia dla zmian kodu: `c6d808bf62a491f9ff1eb529fa5e6005baf48077`. Przebieg testów dla tego kodu: [52224385382](https://github.com/okrucaa/szpil-plac/actions/runs/52224385382) — zakończony powodzeniem. Dokumentacja była później aktualizowana osobnymi commitami. Przed rozpoczęciem pracy zawsze pobierz bieżący HEAD gałęzi.
 
 W gałęzi dodano:
-- `site/scrabble-tiles.js`: prawidłowy polski zestaw 100 płytek (98 liter i 2 blanki), losowanie Fishera–Yatesa, dobieranie z jednego worka, wartości liter, rozpoznawanie słów na planszy i punktowanie wielu słów w ruchu;
-- Scrabble ma teraz planszę 15×15, standardowe pola premiowe, blanki o wartości 0 i premię 50 pkt za wyłożenie całej podstawki;
-- worek płytek jest ukrywany w kopii stanu wysyłanej gościowi;
-- Service Worker używa pamięci `szpilplac-shell-v2` i buforuje nowy moduł;
-- testy rozkładu, losowania, punktacji i geometrii Scrabble są w `testy/scrabble-tiles.test.mjs`;
-- testy prywatności synchronizacji są w `testy/multiplayer-privacy.test.mjs`;
-- testy kompletności 11 gier i ich grafik SVG są w `testy/catalog.test.mjs`.
+- `site/scrabble-tiles.js`: polski zestaw 100 płytek (98 liter i 2 blanki), losowanie Fishera–Yatesa, dobieranie z jednego worka, wartości liter, zbieranie słów i punktowanie wielu słów w ruchu;
+- planszę 15×15, pola premiowe, blanki o wartości 0 i premię 50 pkt za wyłożenie całej podstawki;
+- pasowanie, cofanie bieżącego ruchu, wymianę całej podstawki, zakończenie po sześciu kolejnych turach bez punktów i rozliczenie końcowe;
+- ukrycie kolejności worka przed gościem przy jednoczesnym pokazaniu liczby pozostałych płytek;
+- testy rozkładu, losowania, punktacji i geometrii Scrabble, prywatności multiplayer oraz kompletności katalogu gier;
+- Remik 51: dokładanie pojedynczej karty do pierwszego pasującego układu, odtwarzanie talii z odrzuconych kart po wyczerpaniu stosu i rozliczenie punktów po wyjściu.
 
-Scrabble nadal nie jest ukończone: brak legalnego źródła słownika i automatycznej walidacji, brak wyboru dowolnego zestawu płytek do wymiany (obecnie wymiana całej podstawki), brak testu dwóch rzeczywistych klientów. Dodano pasowanie, cofanie ruchu, wymianę całej podstawki, koniec po sześciu turach bez punktów i rozliczenie końcowe. Nie oznaczaj gry jako ukończonej.
+Ograniczenia, których Cloudflare AI ma nie ukrywać:
+- Scrabble nie ma automatycznej walidacji słów. PFS zabrania automatycznego pobierania i przetwarzania bazy OSPS online. Wymaga to osobnej licencji albo innego legalnego słownika.
+- Wymiana Scrabble obejmuje całą podstawkę, a nie dowolnie wybrane płytki.
+- Remik automatycznie wybiera pierwszy pasujący układ przy dokładaniu karty; nie ma jeszcze wyboru celu.
+- Nie wykonano testów dwóch rzeczywistych klientów ani testów przeglądarkowych.
 
-Właściciel dostarczył zapis strony produkcyjnej przez przeglądarkowe „Zapisz stronę jako”. Ten plik zawiera ślady zapisu offline i lokalne odnośniki do CSS/PeerJS; nie jest czystym źródłem wdrożenia. Porównanie wykazało starszy statyczny katalog i nazwę „Słownik 4P” w kopii produkcyjnej, podczas gdy gałąź robocza ma dynamiczny katalog i nowsze poprawki. Nie nadpisuj gałęzi kopią z produkcji ani archiwami V2/Codex.
-
+Kopia strony pobrana przez właściciela z przeglądarki nie jest czystym eksportem Cloudflare. Nie nadpisuj nią gałęzi ani nie wracaj do archiwów V2/Codex.
 
 ## 8. Zmiany po poprzednim punkcie przekazania
 - Scrabble: dodano przyciski pasowania, cofania bieżącego ruchu i wymiany całej podstawki (wymiana dostępna, gdy w worku jest co najmniej 7 płytek).

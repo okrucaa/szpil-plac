@@ -4412,7 +4412,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   }
   const {error}=await supabase.from('bug_reports').insert(payload);
   submit.disabled=false;
-  if(error){message.textContent='Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.';return}
+  if(error){message.textContent=error.code==='P0001'?'Wysłano już maksymalną liczbę 5 zgłoszeń w ciągu godziny. Spróbuj później.':'Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.';return}
   reportForm.reset();
   if(analysis){
    const priority={low:'niski',normal:'zwykły',high:'wysoki',critical:'krytyczny'}[analysis.priority]||analysis.priority;

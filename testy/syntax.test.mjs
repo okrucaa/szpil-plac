@@ -238,11 +238,12 @@ test('AI zgłoszeń: darmowy model Cloudflare analizuje i zapisuje wynik razem z
 });
 
 
-test('Panel administratora: lista zgłoszeń jest ukryta bez roli admin i pobierana z chronionej tabeli',()=>{
+test('Panel zgłoszeń: pokazuje sekcję po zalogowaniu, a dostęp do danych kontroluje Supabase',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(html,/id="szp-admin-reports"[^>]*hidden/);
- assert.match(html,/user\.app_metadata\?\.role==='admin'/);
+ assert.match(html,/adminPanel\.hidden=false/);
  assert.match(html,/from\('bug_reports'\)\.select/);
  assert.match(html,/renderAdminReports/);
  assert.match(html,/textContent=r\.description/);
+ assert.match(html,/Sprawdź uprawnienia administratora/);
 });

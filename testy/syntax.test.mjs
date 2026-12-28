@@ -236,3 +236,13 @@ test('AI zgłoszeń: darmowy model Cloudflare analizuje i zapisuje wynik razem z
  assert.match(html,/payload\.ai_suggested_action/);
  assert.match(html,/from\('bug_reports'\)\.insert\(payload\)/);
 });
+
+
+test('Panel administratora: lista zgłoszeń jest ukryta bez roli admin i pobierana z chronionej tabeli',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/id="szp-admin-reports"[^>]*hidden/);
+ assert.match(html,/user\.app_metadata\?\.role==='admin'/);
+ assert.match(html,/from\('bug_reports'\)\.select/);
+ assert.match(html,/renderAdminReports/);
+ assert.match(html,/textContent=r\.description/);
+});

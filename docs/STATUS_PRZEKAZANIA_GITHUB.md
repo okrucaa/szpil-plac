@@ -83,3 +83,13 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 
 ## Instrukcja dla Cloudflare AI
 Przeczytaj `CLOUDFLARE_AI_START_HERE.md` oraz ten plik. Kontynuuj na tej gałęzi od najnowszego commitu. Nie wracaj do starszych archiwów ani kopii „Zapisz stronę jako”. Programuj i testuj, nie kończ na raporcie. Nie modyfikuj `main` i nie wdrażaj produkcji.
+
+
+## Aktualizacja integracji — 28.12.2026
+- Zintegrowano stan etapu 2 z PR #2 / gałęzi `szpilplac/etap-2-remik-scrabble` do gałęzi roboczej `szpilplac/modernizacja-robocza`.
+- Przywrócono nazwę projektu Pages `szpilplac`, zachowano katalog `./site` i dodano `[previews]` wymagany przez `npx wrangler preview`.
+- Dodano test regresji konfiguracji podglądu Cloudflare w `testy/syntax.test.mjs`.
+- Workflow GitHub Actions uruchamia się także przy zmianach na `szpilplac/modernizacja-robocza`.
+- PR #3 zamknięto jako zastąpiony przez PR #4. PR #4 pozostaje roboczy/draft; nie scalono go do `main`.
+- GitHub Actions dla commitu `c670c3a2efcb591de3aad5f98f6ae127cbd9c0c4` zakończył się `success` dla pełnego zestawu testów. Dodatkowe testy po dodaniu testu konfiguracji są w toku.
+- Kompilacja Cloudflare potwierdziła sukces dla wcześniejszego commitu `4b633224`; zintegrowany stan wymaga osobnego potwierdzenia przez Cloudflare.

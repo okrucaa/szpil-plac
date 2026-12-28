@@ -210,3 +210,14 @@ test('FAQ: centrum pomocy wyjaśnia zasady gry, konto, ranking i fair play',()=>
  assert.match(html,/Nie wolno używać błędów gry/);
  assert.match(html,/niezależna weryfikacja serwerowa/);
 });
+
+
+test('Zgłoszenia: formularz zapisuje opis i automatyczne dane urządzenia bez ujawniania ich publicznie',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/id="szp-bug-form"/);
+ assert.match(html,/from\('bug_reports'\)\.insert\(payload\)/);
+ assert.match(html,/user_agent:ua/);
+ assert.match(html,/screen_width:screen\.width/);
+ assert.match(html,/navigator\.userAgent/);
+ assert.match(html,/Nie zbieramy lokalizacji ani adresu IP/);
+});

@@ -1420,6 +1420,11 @@
         .favorite-toggle[aria-pressed="true"] { border-color:#e9a1b088; color:#ff9fba; background:#391d2abf; }
         .catalog-empty { padding:24px; text-align:center; color:var(--text-muted); border:1px dashed var(--border-subtle); border-radius:12px; font-size:13px; }
         @media(max-width:600px) { .catalog-tools { align-items:stretch; } .catalog-search { max-width:none; flex-basis:100%; } .catalog-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } .catalog-filter { padding:9px 5px; } }
+
+        .catalog-collections { display:flex; flex-wrap:wrap; gap:7px; flex-basis:100%; }
+        .collection-chip { border:1px solid #c8a96e33; border-radius:999px; padding:7px 11px; background:#c8a96e09; color:var(--text-secondary); font-size:11px; cursor:pointer; }
+        .collection-chip:hover,.collection-chip.active { border-color:#c8a96e99; background:#c8a96e20; color:var(--accent-gold); }
+        .game-share { position:absolute; z-index:3; top:52px; right:12px; display:grid; place-items:center; width:34px; height:34px; border:1px solid #ffffff24; border-radius:50%; background:#090b12bb; color:#f0d7a2; font-size:15px; cursor:pointer; }
     </style>
 </head>
 <body>
@@ -1534,6 +1539,12 @@
                 <button type="button" class="catalog-filter active" data-filter="all" aria-pressed="true">Wszystkie</button>
                 <button type="button" class="catalog-filter" data-filter="favorites" aria-pressed="false">♥ Ulubione</button>
                 <button type="button" class="catalog-filter" data-filter="recent" aria-pressed="false">Ostatnio grane</button>
+            </div>
+            <div class="catalog-collections" role="group" aria-label="Kolekcje tematyczne">
+                <button type="button" class="collection-chip active" data-collection="all">✦ Wszystkie okazje</button>
+                <button type="button" class="collection-chip" data-collection="quick">⚡ Na szybko</button>
+                <button type="button" class="collection-chip" data-collection="duel">⚔ Pojedynki</button>
+                <button type="button" class="collection-chip" data-collection="party">🎉 Na imprezę</button>
             </div>
         </section>
         <div class="games-grid" id="games-grid"></div>
@@ -2136,6 +2147,7 @@ const Arbiter = {
 
 const App = {
     catalogFilter: 'all',
+    catalogCollection: 'all',
     favorites: JSON.parse(localStorage.getItem('szpil_favorites') || '[]'),
     recentGames: JSON.parse(localStorage.getItem('szpil_recent_games') || '[]'),
     playerName: localStorage.getItem('szpil_name') || 'Gracz_' + Math.floor(100 + Math.random() * 899),
@@ -2150,6 +2162,8 @@ const App = {
         this.bindCatalogTools();
         this.renderDailyPick();
         this.updateStatsUI();
+        const requestedGame=new URLSearchParams(location.search).get('gra');
+        if(requestedGame&&GAMES_CATALOG.some(game=>game.id===requestedGame)) setTimeout(()=>Arena.openGame(requestedGame),250);
     },
 
     saveName() {
@@ -2192,6 +2206,20 @@ const App = {
             });
             this.renderCatalog();
         }));
+        document.querySelectorAll('.collection-chip').forEach(button=>button.addEventListener('click',()=>{
+            this.catalogCollection=button.dataset.collection;
+            document.querySelectorAll('.collection-chip').forEach(item=>item.classList.toggle('active',item===button));
+            this.renderCatalog();
+        }));
+    },
+
+    async shareGame(gameId) {
+        const game=GAMES_CATALOG.find(item=>item.id===gameId);
+        if(!game)return;
+        const url=new URL(location.href); url.searchParams.set('gra',gameId);
+        const data={title:game.name+' — Szpilplac',text:'Zagraj ze mną w '+game.name+' na Szpilplacu!',url:url.href};
+        try { if(navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(url.href); this.toast('Link do gry skopiowany.'); } }
+        catch(error) { if(error?.name!=='AbortError') this.toast('Nie udało się udostępnić linku.'); }
     },
 
     toggleFavorite(gameId) {
@@ -2216,7 +2244,9 @@ const App = {
         let games=GAMES_CATALOG.filter(game=>{
             const matchesQuery=[game.name,game.desc,game.players].join(' ').toLocaleLowerCase('pl-PL').includes(query);
             const matchesFilter=this.catalogFilter==='favorites'?this.favorites.includes(game.id):this.catalogFilter==='recent'?this.recentGames.includes(game.id):true;
-            return matchesQuery&&matchesFilter;
+            const groups={quick:['ttt','wisielec','memory'],duel:['scrabble','makao','remik','statki','golf','tower'],party:['makao','wisielec','memory','musicbingo','golf']};
+            const matchesCollection=this.catalogCollection==='all'||(groups[this.catalogCollection]||[]).includes(game.id);
+            return matchesQuery&&matchesFilter&&matchesCollection;
         });
         if(this.catalogFilter==='recent') games.sort((a,b)=>this.recentGames.indexOf(a.id)-this.recentGames.indexOf(b.id));
         const total=games.length;
@@ -2226,6 +2256,7 @@ const App = {
             const favorite=this.favorites.includes(g.id);
             return '<article class="game-card game-card-'+g.id+'" role="button" tabindex="0" aria-label="Uruchom grę: '+g.name+'" onclick="Arena.openGame(\''+g.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();Arena.openGame(\''+g.id+'\');}">'+
                 '<button type="button" class="favorite-toggle" aria-label="'+(favorite?'Usuń z ulubionych':'Dodaj do ulubionych')+'" aria-pressed="'+favorite+'" onclick="event.stopPropagation();App.toggleFavorite(\''+g.id+'\')">'+(favorite?'♥':'♡')+'</button>'+
+                '<button type="button" class="game-share" aria-label="Udostępnij grę" onclick="event.stopPropagation();App.shareGame(\''+g.id+'\')">↗</button>'+
                 '<div class="game-cover game-cover-'+g.id+'" aria-hidden="true">'+gameCover(g.id)+'</div>'+
                 '<div class="game-card-content"><div class="game-card-top"><span class="game-index">GRA '+g.index+'</span><span class="game-badge">'+g.players+'</span></div><h3 class="game-name">'+g.name+'</h3><p class="game-desc">'+g.desc+'</p></div>'+
                 '<div class="game-footer"><span>Przejdź do gry</span><span aria-hidden="true">↗</span></div></article>';

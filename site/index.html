@@ -2335,7 +2335,7 @@ const Net = {
             // Clients receive only their own private cards/tiles and their own fleet.
             if (Array.isArray(state.hands) && state.hands.length > 1) state.hands[0] = Array(state.hands[0].length).fill(null);
             if (Array.isArray(state.racks) && state.racks.length > 1) state.racks[0] = Array(state.racks[0].length).fill(null);
-            if (Array.isArray(state.tileBag)) state.tileBag = []; // Ukryj kolejność pozostałych płytek przed gościem.
+            if (Array.isArray(state.tileBag)) { state.tileBagCount = state.tileBag.length; state.tileBag = []; } // Ukryj kolejność worka, ale ujawnij liczbę płytek.
             if (Array.isArray(state.cards)) state.cards.forEach(card => { if (!card.flipped && !card.matched) card.symbol = null; });
             if (Array.isArray(state.p1Grid)) state.p1Grid = Array(64).fill(0);
             // Hangman answer is host-private until the round ends. Guests receive only its length.
@@ -2751,9 +2751,9 @@ const Arena = {
                     <button class="btn btn-gold btn-sm" onclick="Engines.scrabbleEndTurn(${activeIdx})" ${s.gameOver?'disabled':''}>Zatwierdź ruch</button>
                     <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleUndoTurn(${activeIdx})" ${s.gameOver || !(s.turnPlacements||[]).length ? "disabled" : ""}>Cofnij ruch</button>
                     <button class="btn btn-secondary btn-sm" onclick="Engines.scrabblePass(${activeIdx})" ${s.gameOver?'disabled':''}>Pasuj</button>
-                    <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchangeAll(${activeIdx})" ${s.gameOver || (s.tileBag||[]).length<7?'disabled':''}>Wymień 7 płytek</button>
+                    <button class="btn btn-secondary btn-sm" onclick="Engines.scrabbleExchangeAll(${activeIdx})" ${s.gameOver || (s.tileBagCount ?? (s.tileBag||[]).length)<7?'disabled':''}>Wymień 7 płytek</button>
                 </div>
-                <p class="challenge-note">${s.gameOver ? 'Koniec partii: '+s.finalReason+'. Wynik końcowy: '+s.scores[0]+' : '+s.scores[1] : 'Worek: '+(s.tileBag||[]).length+' płytek · Bez punktów przez: '+(s.scorelessTurns||0)+'/6 tur.'} Sprawdzanie słów nie jest automatyczne; sporne wyrazy sprawdź w <a href="https://www.pfs.org.pl/osps.php" target="_blank" rel="noopener noreferrer">Oficjalnym Słowniku Polskiego Scrabblisty</a>.</p>
+                <p class="challenge-note">${s.gameOver ? 'Koniec partii: '+s.finalReason+'. Wynik końcowy: '+s.scores[0]+' : '+s.scores[1] : 'Worek: '+(s.tileBagCount ?? (s.tileBag||[]).length)+' płytek · Bez punktów przez: '+(s.scorelessTurns||0)+'/6 tur.'} Sprawdzanie słów nie jest automatyczne; sporne wyrazy sprawdź w <a href="https://www.pfs.org.pl/osps.php" target="_blank" rel="noopener noreferrer">Oficjalnym Słowniku Polskiego Scrabblisty</a>.</p>
             `;
         } else if (id === 'musicbingo') {
             Music.renderBingoArena(stage);
@@ -3061,7 +3061,7 @@ const Engines = {
             }
             Net.requestGameAction('scrabblePlace',{cellIdx,tileIdx:tile,blankLetter:chosen});return;
         }
-        if(!s||s.turn!==playerIdx||s.selectedTile===null&&tileIdx===undefined||!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>=225||s.board[cellIdx]){App.toast('Nie można wykonać tego ruchu.');return;}
+        if(!s||s.gameOver||s.turn!==playerIdx||s.selectedTile===null&&tileIdx===undefined||!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>=225||s.board[cellIdx]){App.toast('Nie można wykonać tego ruchu.');return;}
         const selected=tileIdx??s.selectedTile,tile=s.racks[playerIdx]?.[selected];if(!tile)return;
         const isBlank=tile==='?';let letter=tile;
         if(isBlank){

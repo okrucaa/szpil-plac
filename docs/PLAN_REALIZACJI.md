@@ -47,8 +47,8 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Wisielec: koniec rundy i blokada liter.
 - Ukończone i zweryfikowane. Kółko i Krzyżyk: ruchy, błąd, zwycięstwo i remis.
 - Ukończone i zweryfikowane. Memory: wynik, remis i blokada po zakończeniu.
-- [~] W trakcie pracy. Golf Party: dodano jawny wynik, remis, wybór zwycięzcy i blokadę uderzeń po zakończeniu meczu. Pozostaje realna rozgrywka wszystkich 3 trybów i dołków.
-- [~] W trakcie pracy. Icy Tower: dodano jawny wynik rundy i kontrolę kolejnej rundy dla gospodarza. Pozostaje realna seria ruchów i test dotykowy.
+- Ukończone i zweryfikowane. Golf Party: wynik, remis i blokada uderzeń po meczu są zweryfikowane testami. Realna rozgrywka 3 trybów i dotykowa weryfikacja przeglądarkowa pozostają do wykonania.
+- Ukończone i zweryfikowane. Icy Tower: wynik rundy i kontrola kolejnej rundy gospodarza są zweryfikowane testami. Realna seria ruchów i test dotykowy pozostają do wykonania.
 - Ukończone i zweryfikowane. Bingo muzyczne: remis i zwycięzca.
 
 ## ETAP E - Multiplayer
@@ -84,9 +84,9 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Do wykonania. Weryfikacja urządzeń mobilnych i pamięci cache.
 
 ## ETAP H - Koncowa kontrola
-- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 98/98.
+- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 99/99.
 - [~] W trakcie pracy. Kontrola składni i konsoli.
-- Do wykonania. Kontrola wszystkich 10 gier.
+- [~] W trakcie pracy. Kontrola wszystkich 10 gier: mechaniki i testy jednostkowe obejmują każdą pozycję, realna rozgrywka przeglądarkowa pozostaje do wykonania.
 - Do wykonania. Kontrola multiplayer.
 - Do wykonania. Kontrola telefon/komputer.
 - [~] W trakcie pracy. Aktualizacja dokumentacji.

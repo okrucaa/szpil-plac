@@ -4294,6 +4294,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const user=session?.user||null; window.SzpilplacOnline.user=user;
   auth.hidden=!!user;account.hidden=!user;
   if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
+  const adminPanel=document.getElementById('szp-admin-reports');
+  // Panel jest widoczny dla zalogowanych, ale dane pozostają chronione przez RLS w Supabase.
+  // Samo pokazanie interfejsu nie daje dostępu do zgłoszeń.
+  adminPanel.hidden=false;
+  await loadAdminReports();
   say('Wczytywanie profilu…');
   let {data:profile,error}=await supabase.from('profiles').select('id,username,avatar,local_stats,local_coins,local_inventory,local_equipped,local_matches,local_data_synced_at').eq('id',user.id).single();
   if(error){say('Zalogowano, ale nie udało się pobrać profilu.');return}
@@ -4328,11 +4333,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
   say(importedNow&&local?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':importedNow?'Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
   await ranking();
-  const adminPanel=document.getElementById('szp-admin-reports');
-  // Panel jest widoczny dla zalogowanych, ale dane pozostają chronione przez RLS w Supabase.
-  // Samo pokazanie interfejsu nie daje dostępu do zgłoszeń.
-  adminPanel.hidden=false;
-  await loadAdminReports();
  }
  async function loadAdminReports(){
   const status=document.getElementById('szp-admin-status'),list=document.getElementById('szp-admin-list');

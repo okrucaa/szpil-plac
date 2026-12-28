@@ -81,3 +81,19 @@ test('Cloudflare: Wrangler preview używa domyślnego pliku wrangler.toml i kata
   assert.match(config,/^directory\s*=\s*["']\.\/site["']/m);
   assert.match(config,/^\[previews\]\s*$/m,'npx wrangler preview automatycznie odczytuje wrangler.toml');
 });
+
+
+test('Produkt: lokalne osiągnięcia są widoczne i nie wymagają wysyłania danych',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/id="achievements-grid"/);
+  assert.match(html,/renderAchievements\(\)/);
+  assert.match(html,/ZDOBYTE/);
+  assert.match(html,/zapisywane lokalnie w tej przeglądarce/);
+});
+
+test('SEO: strona ma kanoniczny adres i metadane udostępniania',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/rel="canonical" href="https:\/\/szpilplac\.pages\.dev\//);
+  assert.match(html,/property="og:title"/);
+  assert.match(html,/name="robots" content="index,follow"/);
+});

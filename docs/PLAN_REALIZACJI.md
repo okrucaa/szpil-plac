@@ -78,6 +78,8 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. UI obsługuje `beforeinstallprompt` i oferuje instalację aplikacji.
 - Ukończone i zweryfikowane. Zasoby statyczne są pobierane network-first z cache jako fallback, ograniczając serwowanie nieaktualnych plików.
 - Weryfikacja: testy PWA i Service Workera oraz worker TURN (11/11).
+- Ukończone i zweryfikowane. Live Worker `szpil-turn-api` wdrożony i odpowiada HTTP 200 z TURN/STUN dla produkcyjnego originu i lokalnego podglądu; CORS zawiera oba originy.
+- Ograniczenie: stan UI i funkcjonowanie WebRTC wymagają jeszcze realnego testu na dwóch urządzeniach oraz z TURN, którego konfiguracja jest ustawiona.
 - Do wykonania. Rzeczywista aktualizacja na domenie.
 - Do wykonania. Zachowanie po utracie internetu na urządzeniu mobilnym.
 - Do wykonania. Odzyskiwanie połączenia w realnym multiplayer.

@@ -21,8 +21,9 @@ Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncz
 - Ukończone i zweryfikowane. Podstawowa ciągłość i połączenie ruchu z planszą.
 - Ukończone i zweryfikowane. Wymiana dowolnie wybranych płytek.
 - Ukończone i zweryfikowane. Pusty wybór i zbyt mały worek.
-- [~] W trakcie pracy. Pełna kontrola wszystkich słów i słów krzyżujących się.
-- [~] W trakcie pracy. Kontrola wszystkich przypadków punktacji.
+- Ukończone i zweryfikowane. Kontrola słów głównych i krzyżujących się oraz obliczania punktów w jednym ruchu.
+- Ukończone i zweryfikowane. Kontrola blanków, premii liter i słów, premiowanie tylko nowo położonych płytek oraz premii 50 punktów za siedem płytek.
+- Weryfikacja: `node --test testy/scrabble-tiles.test.mjs testy/makao-scrabble.test.mjs` (34/34).
 - Ukończone i zweryfikowane. Koniec gry i rozliczenie pozostałych płytek w istniejących testach.
 - Do wykonania. Ocena i ewentualna legalna integracja słownika polskiego.
 - Ukończone i zweryfikowane. Mapowanie wymiany płytek w multiplayer.

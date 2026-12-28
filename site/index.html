@@ -2873,7 +2873,7 @@ const Engines = {
             shipFire: () => this.shipFire(2, p.idx, 1),
             cardPlay: () => this.cardPlay(1, p.cardIdx, 1),
             cardDraw: () => this.cardDraw(1, 1),
-            scrabblePlace: () => this.scrabblePlace(1, p.cellIdx, 1, p.tileIdx),
+            scrabblePlace: () => this.scrabblePlace(1, p.cellIdx, 1, p.tileIdx, p.blankLetter),
             scrabbleEndTurn: () => this.scrabbleEndTurn(1, 1),
             remikSelect: () => this.remikSelect(1, p.cardIdx, 1),
             remikDraw: () => this.remikDraw(1, !!p.fromDiscard, 1),
@@ -3034,15 +3034,34 @@ const Engines = {
     scrabbleSelect(tileIdx){
         const idx=Net.roomCode&&!Net.isHost?1:0;const s=Arena.state;if(s.turn!==idx&&Net.roomCode){App.toast('Poczekaj na swoją kolej.');return;}s.selectedTile=tileIdx;Arena.render();
     },
-    scrabblePlace(playerIdx,cellIdx,actorIndex,tileIdx){
-        if(actorIndex===undefined&&Net.roomCode&&!Net.isHost){const tile=tileIdx??Arena.state.selectedTile;if(tile===null||tile===undefined)return;Net.requestGameAction('scrabblePlace',{cellIdx,tileIdx:tile});return;}
-        const s=Arena.state;if(s.turn!==playerIdx||s.selectedTile===null&&tileIdx===undefined||!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>=121||s.board[cellIdx]){App.toast('Nie można wykonać tego ruchu.');return;}
-        const selected=tileIdx??s.selectedTile,letter=s.racks[playerIdx]?.[selected];if(!letter)return;
+    scrabblePlace(playerIdx,cellIdx,actorIndex,tileIdx,blankLetter){
+        const s=Arena.state;
+        if(actorIndex===undefined&&Net.roomCode&&!Net.isHost){
+            const tile=tileIdx??s.selectedTile;if(tile===null||tile===undefined)return;
+            const rackTile=s.racks?.[1]?.[tile];let chosen=blankLetter;
+            if(rackTile==='?'){
+                chosen=typeof chosen==='string'?chosen:(typeof window!=='undefined'&&window.prompt?window.prompt('Jaką literę ma zastępować blank?','A'):'');
+                chosen=String(chosen||'').trim().toUpperCase();
+                if(!/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(chosen)){App.toast('Blank musi zastępować jedną literę.');return;}
+            }
+            Net.requestGameAction('scrabblePlace',{cellIdx,tileIdx:tile,blankLetter:chosen});return;
+        }
+        if(!s||s.turn!==playerIdx||s.selectedTile===null&&tileIdx===undefined||!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>=121||s.board[cellIdx]){App.toast('Nie można wykonać tego ruchu.');return;}
+        const selected=tileIdx??s.selectedTile,tile=s.racks[playerIdx]?.[selected];if(!tile)return;
+        const isBlank=tile==='?';let letter=tile;
+        if(isBlank){
+            const chosen=typeof blankLetter==='string'?blankLetter:(typeof window!=='undefined'&&window.prompt?window.prompt('Jaką literę ma zastępować blank?','A'):'');
+            letter=String(chosen||'').trim().toUpperCase();
+            if(!/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(letter)){App.toast('Blank musi zastępować jedną literę.');return;}
+        }
         const occupied=s.board.some(Boolean),placements=s.turnPlacements||[];
         const adjacent=[cellIdx-11,cellIdx+11,cellIdx-1,cellIdx+1].some(i=>i>=0&&i<121&&Math.abs((i%11)-(cellIdx%11))+Math.abs(Math.floor(i/11)-Math.floor(cellIdx/11))===1&&s.board[i]);
         if(!occupied&&placements.length===0&&cellIdx!==60){App.toast('Pierwsza płytka musi trafić na środek planszy.');return;}
         if((occupied||placements.length>0)&&!adjacent){App.toast('Nowa płytka musi stykać się z istniejącą.');return;}
-        s.board[cellIdx]=letter;s.racks[playerIdx].splice(selected,1);s.turnPlacements.push({cellIdx,letter});s.selectedTile=null;
+        s.board[cellIdx]=letter;s.racks[playerIdx].splice(selected,1);
+        if(!Array.isArray(s.blankCells))s.blankCells=[];
+        if(isBlank)s.blankCells.push(cellIdx);
+        s.turnPlacements.push({cellIdx,letter,originalTile:tile,isBlank});s.selectedTile=null;
         Arena.sync();Arena.render();
     },
     scrabbleEndTurn(playerIdx,actorIndex){
@@ -3055,11 +3074,14 @@ const Engines = {
             if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%11)),max=Math.max(...placements.map(p=>p.cellIdx%11));for(let c=min;c<=max;c++)if(!s.board[row*11+c])continuous=false;}
             else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/11))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/11)));for(let r=min;r<=max;r++)if(!s.board[r*11+col])continuous=false;}
         }
-        if(!continuous){for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.letter);}s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Płytki muszą tworzyć jeden ciągły wiersz lub kolumnę. Ruch cofnięto.');return;}
-        const values={A:1,Ą:5,B:3,C:2,Ć:6,D:2,E:1,Ę:5,F:5,G:3,H:3,I:1,J:3,K:2,L:2,Ł:3,M:2,N:1,Ń:7,O:1,Ó:5,P:2,R:1,S:1,Ś:5,T:2,U:3,W:1,Y:2,Z:1,Ź:9,Ż:5};
-        const score=placements.reduce((sum,p)=>sum+(values[p.letter]||2),0)+(placements.some(p=>p.cellIdx===60)?scoreCenterBonus():0);
-        function scoreCenterBonus(){return 5;}
-        s.scores[playerIdx]+=score;const needed=Math.max(0,7-s.racks[playerIdx].length);if(needed&&Array.isArray(s.tileBag)&&s.tileBag.length)s.racks[playerIdx].push(...s.tileBag.splice(0,needed));
+        if(!continuous){
+            for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}
+            s.turnPlacements=[];s.selectedTile=null;Arena.sync();Arena.render();App.toast('Płytki muszą tworzyć jeden ciągły wiersz lub kolumnę. Ruch cofnięto.');return;
+        }
+        const score=ScrabbleTiles.scoreMove(s.board,placements,s.blankCells||[])+(placements.some(p=>p.cellIdx===60)?5:0);
+        s.scores[playerIdx]+=score;
+        const needed=Math.max(0,7-s.racks[playerIdx].length);
+        if(needed&&Array.isArray(s.tileBag)&&s.tileBag.length)s.racks[playerIdx].push(...s.tileBag.splice(0,needed));
         s.turnPlacements=[];s.turn=playerIdx===0?1:0;s.selectedTile=null;Arena.sync();Arena.render();
     }
 };

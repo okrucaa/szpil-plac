@@ -43,3 +43,21 @@ test('Polski Scrabble: losowanie jest powtarzalne dla tego samego generatora', (
   const rngB = () => ((b = (b * 16807) % 2147483647) - 1) / 2147483646;
   assert.deepEqual(Array.from(tiles.createBag(rngA)), Array.from(tiles.createBag(rngB)));
 });
+
+test('Polski Scrabble: punktacja uwzględnia cały nowy wyraz, także wcześniejsze litery', () => {
+  const board = Array(121).fill('');
+  board[60] = 'A'; board[61] = 'Ż'; board[62] = 'E';
+  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'Ż'},{cellIdx:62,letter:'E'}]), 7);
+});
+
+test('Polski Scrabble: punktacja uwzględnia dwa słowa krzyżujące się w jednym ruchu', () => {
+  const board = Array(121).fill('');
+  board[60] = 'A'; board[61] = 'K'; board[50] = 'O'; board[72] = 'T';
+  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'K'}]), 6);
+});
+
+test('Polski Scrabble: blank zastępujący literę nie daje punktów', () => {
+  const board = Array(121).fill('');
+  board[60] = 'A'; board[61] = 'Ż';
+  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'Ż',isBlank:true}], [61]), 0);
+});

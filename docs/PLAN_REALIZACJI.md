@@ -1,12 +1,13 @@
 # Szpilplac - plan realizacji
 
-Stan integracji: 28.12.2026. Aktualna gałąź wdrożeniowa: `main`. Pojedyncze źródło prawdy o etapach. Starsze wpisy w tym dokumencie opisują stan historyczny; przy rozbieżności pierwszeństwo ma ta notatka i bieżący kod.
+Stan integracji: 28.12.2026. Aktualizacja po PR #13. Aktualna gałąź wdrożeniowa: `main`. Pojedyncze źródło prawdy o etapach. Starsze wpisy w tym dokumencie opisują stan historyczny; przy rozbieżności pierwszeństwo ma ta notatka i bieżący kod.
 
 ### Ostatnia potwierdzona zmiana – grafiki kafelków
 - Ukończone i zweryfikowane. Wgrano 10 grafik WebP do `site/assets/games/` i podłączono je do katalogu przez `gameCover(id)`.
 - Ukończone i zweryfikowane. PR #10 scalony do `main`; testy PR i testy po scaleniu zakończone powodzeniem.
 - Ukończone i zweryfikowane. Publikacja Cloudflare Pages po scaleniu zakończona powodzeniem; kontrola publicznej strony w zadaniu wdrożeniowym zaliczona.
-- Do wykonania. Ręczna ocena wyglądu wszystkich kafelków na komputerze i telefonie; automatyczny test wdrożenia nie zastępuje oceny wizualnej.
+- Ukończone i zweryfikowane. PR #13: zmieniono ładowanie 10 grafik WebP z `lazy` na `eager` (z niskim priorytetem pobierania), dodano testy obecności plików i konfiguracji ładowania; testy CI i publikacja podglądu Cloudflare zakończone powodzeniem, zmiana scalona do `main`.
+- Do wykonania. Ręczna ocena wyglądu wszystkich kafelków po pełnym załadowaniu na komputerze i telefonie; automatyczny test wdrożenia nie zastępuje oceny wizualnej.
 
 ## ETAP A - Remik 51
 - Ukończone i zweryfikowane. Wybór konkretnego układu docelowego.

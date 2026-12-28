@@ -13,7 +13,7 @@ function extract(name){
  for(let i=start;i<html.length;i++){const c=html[i];if(q){if(esc){esc=false;continue}if(c==='\\\\'){esc=true;continue}if(c==="'"||c==='"'){if(c===q)q=null;continue}continue}if(c==="'"||c==='"'){q=c;continue}if(c==='`'){tmpl=!tmpl;continue}if(tmpl)continue;if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(m.index,i+1);}
  throw Error('Nie zamknięto '+name);
 }
-const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn'].map(extract).join(',');
+const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn','scrabblePass','scrabbleUndoTurn','scrabbleExchangeAll','scrabbleFinish'].map(extract).join(',');
 const notices=[];const Arena={currentGameId:'makao',state:{},sync(){},render(){}};
 const App={toast(x){notices.push(x)},recordMatch(){}};
 const Net={roomCode:false,isHost:true,requestGameAction(){}};
@@ -27,3 +27,35 @@ test('Makao: walet zachowuje kolejkę, dama przekazuje ją przeciwnikowi',()=>{r
 test('Scrabble: pierwsza płytka wymaga środka, kolejne sąsiadują z planszą',()=>{Arena.currentGameId='scrabble';Arena.state={turn:0,selectedTile:0,racks:[['A'],['B']],board:Array(225).fill(''),turnPlacements:[],scores:[0,0]};const e=engine();e.scrabblePlace(0,111);assert.equal(Arena.state.turnPlacements.length,0);e.scrabblePlace(0,112);assert.equal(Arena.state.board[112],'A');Arena.state.selectedTile=0;Arena.state.racks[0]=['B'];e.scrabblePlace(0,0);assert.equal(Arena.state.board[0],'');});
 test('Scrabble: płytki w jednej turze muszą tworzyć ciągłą linię',()=>{Arena.currentGameId='scrabble';Arena.state={turn:0,selectedTile:null,racks:[[],[]],board:Array(225).fill(''),turnPlacements:[{cellIdx:111,letter:'A'},{cellIdx:113,letter:'B'}],scores:[0,0]};Arena.state.board[111]='A';Arena.state.board[113]='B';engine().scrabbleEndTurn(0);assert.equal(Arena.state.turnPlacements.length,0);assert.equal(Arena.state.board[111],'');assert.equal(Arena.state.board[113],'');assert.equal(Arena.state.racks[0].length,2);});
 test('Scrabble: pierwsze słowo korzysta z premii podwójnego słowa na środku',()=>{Arena.currentGameId='scrabble';Arena.state={turn:0,selectedTile:null,racks:[[],[]],board:Array(225).fill(''),turnPlacements:[{cellIdx:112,letter:'A'},{cellIdx:113,letter:'Ż'}],scores:[0,0]};Arena.state.board[112]='A';Arena.state.board[113]='Ż';engine().scrabbleEndTurn(0);assert.equal(Arena.state.scores[0],12);assert.equal(Arena.state.turn,1);});
+
+test('Scrabble: cofnięcie ruchu przywraca litery i usuwa blanki z planszy',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,selectedTile:null,racks:[[],[]],board:Array(225).fill(''),turnPlacements:[{cellIdx:112,letter:'A',originalTile:'A',isBlank:false},{cellIdx:113,letter:'Ż',originalTile:'?',isBlank:true}],blankCells:[113],scores:[0,0]};
+ Arena.state.board[112]='A';Arena.state.board[113]='Ż';
+ engine().scrabbleUndoTurn(0);
+ assert.equal(Arena.state.board[112],'');assert.equal(Arena.state.board[113],'');
+ assert.deepEqual(Arena.state.racks[0],['A','?']);assert.deepEqual(Arena.state.blankCells,[]);
+ assert.equal(Arena.state.turnPlacements.length,0);
+});
+test('Scrabble: pasowanie kończy partię po sześciu kolejnych turach bez punktów',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,scorelessTurns:0,racks:[['A'],['Ż']],board:Array(225).fill(''),turnPlacements:[],scores:[20,18]};
+ const e=engine();for(let i=0;i<6;i++)e.scrabblePass(i%2);
+ assert.equal(Arena.state.gameOver,true);assert.match(Arena.state.finalReason,/sześć/);
+ assert.equal(Arena.state.scores[0],19);assert.equal(Arena.state.scores[1],13);
+});
+test('Scrabble: wymiana całej podstawki dobiera przed zwrotem starych płytek',()=>{
+ Arena.currentGameId='scrabble';
+ const bag=['K','O','T','A','R','S','E','Z'];
+ Arena.state={turn:0,gameOver:false,scorelessTurns:0,racks:[['A','B','C'],['D']],tileBag:bag,turnPlacements:[],selectedTile:null,board:Array(225).fill(''),scores:[0,0]};
+ engine().scrabbleExchangeAll(0);
+ assert.deepEqual(Arena.state.racks[0],['K','O','T']);
+ assert.equal(Arena.state.tileBag.length,8);
+ assert.equal(Arena.state.scorelessTurns,1);assert.equal(Arena.state.turn,1);
+});
+test('Scrabble: wyjście z pustym workiem rozlicza pozostałe płytki przeciwnika',()=>{
+ Arena.currentGameId='scrabble';
+ Arena.state={turn:0,gameOver:false,racks:[[],['A','Ż']],tileBag:[],turnPlacements:[],board:Array(225).fill(''),scores:[10,20]};
+ engine().scrabbleFinish(Arena.state,'wyczerpano płytki',0);
+ assert.equal(Arena.state.gameOver,true);assert.equal(Arena.state.scores[0],16);assert.equal(Arena.state.scores[1],14);
+});

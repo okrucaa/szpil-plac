@@ -1734,7 +1734,7 @@
             </style>
         </section>
         <section id="szp-admin-reports" class="szp-faq" hidden aria-labelledby="szp-admin-title">
-          <div class="szp-faq-head"><div><span class="szp-faq-kicker">STREFA ADMINISTRATORA</span><h2 id="szp-admin-title">Zgłoszenia graczy</h2><p class="szp-faq-intro">Prywatna lista zgłoszeń i analiz AI. Dostęp wyłącznie dla kont z uprawnieniem administratora.</p></div></div>
+          <div class="szp-faq-head"><div><span class="szp-faq-kicker">STREFA ADMINISTRATORA</span><h2 id="szp-admin-title">Zgłoszenia graczy</h2><p class="szp-faq-intro">Prywatna lista zgłoszeń i analiz AI. Lista zgłoszeń jest dostępna wyłącznie dla administratora. Uprawnienia sprawdza Supabase.</p></div></div>
           <div class="szp-admin-tools"><label for="szp-admin-filter">Pokaż:</label><select id="szp-admin-filter"><option value="all">Wszystkie</option><option value="new">Nowe</option><option value="critical">Krytyczne</option><option value="high">Wysoki priorytet</option><option value="normal">Zwykłe</option><option value="low">Niski priorytet</option><option value="unanalyzed">Bez analizy AI</option></select><button class="btn btn-sm" id="szp-admin-refresh" type="button">Odśwież</button></div>
           <p id="szp-admin-status" class="szp-muted" role="status">Ładowanie…</p><div id="szp-admin-list" class="szp-admin-list"></div>
           <style>.szp-admin-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.szp-admin-tools select{background:#090e17;color:#fff;border:1px solid #394457;border-radius:8px;padding:9px}.szp-admin-list{display:grid;gap:12px}.szp-admin-item{border:1px solid #394457;border-radius:12px;padding:14px;background:#0b111c}.szp-admin-item h3{margin:0 0 8px;font-size:15px}.szp-admin-item p{margin:6px 0;color:#c5ccda;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.szp-admin-meta{color:#8e9aab!important;font-size:11px!important}.szp-admin-priority{color:#d7b777;font-weight:700}</style>
@@ -4329,9 +4329,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   say(importedNow&&local?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':importedNow?'Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
   await ranking();
   const adminPanel=document.getElementById('szp-admin-reports');
-  const isAdmin=user.app_metadata?.role==='admin';
-  adminPanel.hidden=!isAdmin;
-  if(isAdmin)await loadAdminReports();
+  // Panel jest widoczny dla zalogowanych, ale dane pozostają chronione przez RLS w Supabase.
+  // Samo pokazanie interfejsu nie daje dostępu do zgłoszeń.
+  adminPanel.hidden=false;
+  await loadAdminReports();
  }
  async function loadAdminReports(){
   const status=document.getElementById('szp-admin-status'),list=document.getElementById('szp-admin-list');

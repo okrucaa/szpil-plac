@@ -33,7 +33,7 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
 test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/SKIP_WAITING/);
-  assert.match(sw,/szpilplac-shell-v13/);
+  assert.match(sw,/szpilplac-shell-v14/);
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });

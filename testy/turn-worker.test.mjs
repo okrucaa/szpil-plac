@@ -25,6 +25,16 @@ test('obsługuje zapytanie wstępne OPTIONS bez wywołania dostawcy', async () =
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://szpilplac.example');
 });
 
+test('zezwala na Pages origin w domyślnej allowliście CORS', async () => {
+  const origin = 'https://szpilplac-gry.pages.dev';
+  const response = await worker.fetch(request('/turn-credentials', 'OPTIONS', origin), {
+    TURN_KEY_ID: 'test-key',
+    TURN_KEY_API_TOKEN: 'test-token'
+  });
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+});
+
 test('odrzuca nieobsługiwaną ścieżkę i metodę', async () => {
   assert.equal((await worker.fetch(request('/other'), env)).status, 404);
   assert.equal((await worker.fetch(request('/turn-credentials', 'POST'), env)).status, 404);

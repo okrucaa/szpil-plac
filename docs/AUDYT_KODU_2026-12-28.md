@@ -140,6 +140,13 @@ Dodano testy nowych operacji Scrabble i Remika. Przebieg `52224385382` wykazał 
 Kod w commicie `c6d808bf62a491f9ff1eb529fa5e6005baf48077` przeszedł cały przebieg GitHub Actions `52224385382` (completed/success). Dodane testy obejmują wymianę całej podstawki, pasowanie, cofnięcie ruchu, zakończenie i rozliczenie Scrabble oraz dokładanie karty do układu i odtwarzanie talii Remika. Nie są to testy przeglądarkowe ani testy dwóch rzeczywistych klientów.
 
 
+## Aktualizacja Remik 51 — 28.12.2026
+Gałąź `okrucaa-remik-51-target-meld`, commit kodu `85d91cceef79f0fcf7b146cf3c9860d375e4e6b7`:
+- Dodano jawny wybór konkretnego układu docelowego dla dokładanej karty — własnego lub przeciwnika; usunięto automatyczne wybieranie pierwszego pasującego układu.
+- Akcje multiplayer `remikSelectTarget` i `remikLayoff` przekazują cel w payloadzie.
+- 21 testów Remika i składni zaliczonych. Nie wykonano testów w przeglądarce ani testów dwóch klientów.
+
+
 ## Kontrola składni i dalsza korekta Remika — 28.12.2026
 - Dodano `testy/syntax.test.mjs`, uruchamiany w GitHub Actions. Test kompiluje wszystkie osadzone skrypty JavaScript w HTML oraz sprawdza składnię modułu płytek i Service Workera; parsuje także manifest PWA.
 - Remik 51: poprawiono walidację, aby sekwensy mogły mieć więcej niż cztery karty, podczas gdy grupy kart tej samej wartości pozostają ograniczone do 3–4 kart.

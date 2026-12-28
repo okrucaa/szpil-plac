@@ -2,8 +2,8 @@
 
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
-Gałąź: `szpilplac/modernizacja-robocza`  
-Ostatnia zmiana kodu: `780b2532dfc6fae21a3f14dd5cfad1cbbce09fcd` (dokumentacja aktualizowana osobno; przed kontynuacją pobierz HEAD gałęzi)
+Gałąź: `okrucaa-remik-51-target-meld`
+Ostatnia zmiana kodu: `85d91cceef79f0fcf7b146cf3c9860d375e4e6b7`
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -24,10 +24,12 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Brak automatycznej walidacji słów. OSPS PFS zabrania automatycznego pobierania/przetwarzania bazy; w UI pozostaje odnośnik do ręcznego sprawdzania.
 
 ### Remik 51
-- Dokładanie pojedynczej karty do pierwszego pasującego wyłożonego układu.
+- Dokładanie pojedynczej karty do jawnie wybranego, pasującego układu.
 - Odtwarzanie talii dobierania z odrzuconych kart po wyczerpaniu talii (zachowana wierzchnia karta).
 - Rozliczenie punktów przeciwnika po wyjściu gracza.
-- Nadal nie ma wyboru docelowego układu, gdy karta pasuje do kilku grup; automatycznie wybierany jest pierwszy.
+- W commicie `85d91cce` dodano jawny wybór konkretnego układu docelowego — własnego lub przeciwnika; usunięto automatyczny wybór pierwszego pasującego układu.
+- W multiplayer akcje `remikSelectTarget` i `remikLayoff` przekazują cel w payloadzie.
+- Testy Remika i składni: 21 zaliczonych. Nie wykonano testów w przeglądarce ani testów dwóch klientów.
 - Nie potwierdzono pełnej zgodności z konkretnym regulaminem turniejowym Remika 51.
 
 ### Testy
@@ -47,7 +49,7 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 
 ## Pozostałe prace / ograniczenia
 1. Scrabble: legalny słownik i automatyczna walidacja, wybór dowolnej liczby płytek do wymiany, test dwóch rzeczywistych klientów.
-2. Remik 51: wybór docelowego układu (obecnie automatycznie pierwszy pasujący), sekwensy dłuższe niż cztery karty są obsługiwane; pozostaje wybór docelowego układu, pełniejsza obsługa wariantów zasad i test dwóch klientów.
+2. Remik 51: sekwensy dłuższe niż cztery karty są obsługiwane; pozostaje pełniejsza obsługa wariantów zasad i test dwóch klientów.
 3. Makao: brak deklaracji „Makao” i kary za brak deklaracji; wariant reguł wymaga zatwierdzenia przez właściciela.
 4. Multiplayer: testy rzeczywistych klientów, autorytatywna walidacja akcji po stronie hosta, odporność na błędne komunikaty i ponowne łączenie.
 5. TURN: domeny CORS i sekrety muszą zostać sprawdzone w Cloudflare; brak dostępu do panelu z tej sesji.

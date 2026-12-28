@@ -2087,6 +2087,7 @@ const Net = {
     connections: [],
     peersInfo: {},
     connectionTimer: null,
+    reconnectTimer: null,
 
     async peerConfig() {
         const fallbackIce = [
@@ -2109,6 +2110,21 @@ const Net = {
     clearConnectionTimer() {
         if (this.connectionTimer) clearTimeout(this.connectionTimer);
         this.connectionTimer = null;
+    },
+
+    clearReconnectTimer() {
+        if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+    },
+
+    scheduleGuestReconnect() {
+        if (this.isHost || !this.roomCode) return;
+        this.clearReconnectTimer();
+        this.setStatus('', 'Ponawianie połączenia...');
+        this.reconnectTimer=setTimeout(()=>{
+            this.reconnectTimer=null;
+            if(!this.isHost&&this.roomCode) this.joinRoom(this.roomCode);
+        },3000);
     },
 
     showNetworkError(message) {
@@ -2134,6 +2150,7 @@ const Net = {
     async createRoom() {
         if (this.peer) this.peer.destroy();
         this.clearConnectionTimer();
+        this.clearReconnectTimer();
         this.roomCode = this.generateCode();
         this.isHost = true;
         this.connections = [];
@@ -2156,6 +2173,12 @@ const Net = {
             this.setupConnection(conn);
         });
 
+        this.peer.on('disconnected', () => {
+            if(!this.isHost)return;
+            this.setStatus('', 'Ponawianie stołu...');
+            if(this.peer&&!this.peer.destroyed)this.peer.reconnect();
+        });
+
         this.peer.on('error', (err) => {
             const reason = err?.type || 'network';
             this.showNetworkError(reason === 'unavailable-id'
@@ -2164,14 +2187,15 @@ const Net = {
         });
     },
 
-    async joinRoom() {
-        const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+    async joinRoom(codeOverride = null) {
+        const code = (typeof codeOverride === 'string' ? codeOverride : document.getElementById('join-code-input').value).trim().toUpperCase();
         if (code.length !== 5) {
             App.toast('Wprowadź poprawny 5-znakowy kod stołu.');
             return;
         }
         if (this.peer) this.peer.destroy();
         this.clearConnectionTimer();
+        this.clearReconnectTimer();
         this.roomCode = code;
         this.isHost = false;
         this.connections = [];
@@ -2186,6 +2210,10 @@ const Net = {
             this.connectionTimer = setTimeout(() => {
                 if (!conn.open) this.showNetworkError('Nie udało się połączyć. Sprawdź, czy gospodarz nadal ma otwarty stół i czy kod jest poprawny. Jeśli tak, spróbujcie na innej sieci lub wyłączcie VPN.');
             }, 18000);
+        });
+
+        this.peer.on('disconnected', () => {
+            if(!this.isHost)this.scheduleGuestReconnect();
         });
 
         this.peer.on('error', (err) => {
@@ -2226,6 +2254,7 @@ const Net = {
             this.renderPeers();
             if(this.isHost) Music.refreshRoster();
             App.toast('Jeden z graczy opuścił stół.');
+            if(!this.isHost)this.scheduleGuestReconnect();
         });
 
         conn.on('error', () => {

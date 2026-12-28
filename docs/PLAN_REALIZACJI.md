@@ -13,7 +13,7 @@ Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncz
 - Ostatnia aktualizacja 28.12.2026: po ustawieniu `winner` wszystkie akcje Remika blokują dobieranie, wyłożenie, dokładanie i odrzucanie.
 - Weryfikacja: `node --test testy/remik.test.mjs testy/syntax.test.mjs` (24/24).
 - Ukończone i zweryfikowane. Synchronizacja wyboru układu przez akcje multiplayer.
-- Do wykonania. Spójność stanu po rozłączeniu i ponownym połączeniu; wymagany test dwóch rzeczywistych klientów.
+- [~] W trakcie pracy. Dodano automatyczne ponowienie połączenia gościa i PeerJS reconnect gospodarza. Brak potwierdzenia rzeczywistego stanu po rozłączeniu; wymagany test dwóch rzeczywistych klientów.
 
 ## ETAP B - Scrabble
 - Ukończone i zweryfikowane. Polski rozkład 100 płytek i wartości liter.
@@ -53,7 +53,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - [~] W trakcie pracy. Walidacja akcji po stronie hosta.
 - Ukończone i zweryfikowane. Blokada ruchów poza kolejką dla części logiki.
 - Ukończone i zweryfikowane. Maskowanie prywatnych informacji w testach.
-- Do wykonania. Rozłączenie i ponowne połączenie.
+- [~] W trakcie pracy. Rozłączenie i ponowne połączenie: gość planuje ponowienie z kodem, gospodarz używa PeerJS reconnect. Test jednostkowy 8/8 z syntax; brak testu rzeczywistych klientów.
 - [~] W trakcie pracy. Obsługa powtórzeń i błędnych komunikatów.
 - Do wykonania. Rzeczywista rozgrywka dwóch klientów.
 

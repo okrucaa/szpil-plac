@@ -19,6 +19,10 @@ function extract(name){
 }
 const sendToSource=extract('sendTo');
 const sendTo=new Function('return ({'+sendToSource+'})')().sendTo;
+const reconnectSource=[
+  extract('clearReconnectTimer'),
+  extract('scheduleGuestReconnect')
+].join(',');
 
 test('Multiplayer: gość nie otrzymuje ręki gospodarza ani kolejności worka Scrabble',()=>{
   const state={
@@ -57,4 +61,20 @@ test('Multiplayer: wysyłka poza rolą gospodarza nie modyfikuje pakietu',()=>{
 test('Multiplayer: zamknięte połączenie nie dostaje pakietu',()=>{
   const conn={open:false,send(){throw new Error('Nie wolno wysłać do zamkniętego połączenia');}};
   assert.equal(sendTo.call({isHost:true},conn,{type:'GAME_STATE',state:{}}),undefined);
+});
+
+test('Multiplayer: gość planuje ponowne połączenie z tym samym kodem',()=>{
+  let delay=null,joined=null;
+  const state={isHost:false,roomCode:'ABC23',reconnectTimer:null,setStatus(){},clearReconnectTimer(){},scheduleGuestReconnect:null,joinRoom(code){joined=code;}};
+  const methods=new Function('clearTimeout','setTimeout','return ({'+reconnectSource+'})')(
+    ()=>{},
+    (callback,ms)=>{delay=ms;return {callback,ms};}
+  );
+  Object.assign(state,methods);
+  state.scheduleGuestReconnect();
+  assert.equal(delay,3000);
+  assert.equal(state.reconnectTimer.ms,3000);
+  state.joinRoom=code=>{joined=code;};
+  state.reconnectTimer.callback();
+  assert.equal(joined,'ABC23');
 });

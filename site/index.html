@@ -4361,22 +4361,30 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const payload={category:document.getElementById('szp-report-kind').value,description:details,contact_email:contact||null,page_url:location.origin+location.pathname,user_agent:ua,device_info:{device,browser,platform,screen_width:screen.width,screen_height:screen.height,viewport_width:innerWidth,viewport_height:innerHeight,language:navigator.language||null}};
   const user=window.SzpilplacOnline?.user;
   if(user?.id)payload.user_id=user.id;
-  const {error}=await supabase.from('bug_reports').insert(payload);
-  submit.disabled=false;
-  if(error){message.textContent='Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.';return}
-  reportForm.reset();message.textContent='Zgłoszenie zapisane. Darmowa AI analizuje opis…';
+  message.textContent='Analiza zgłoszenia…';
+  let analysis=null;
   try{
    const aiResponse=await fetch('/api/ai/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:payload.category,description:details,page_url:payload.page_url,browser,platform,device})});
    const aiResult=await aiResponse.json();
-   if(aiResponse.ok&&aiResult.success&&aiResult.analysis){
-    const a=aiResult.analysis;
-    const priority={low:'niski',normal:'zwykły',high:'wysoki',critical:'krytyczny'}[a.priority]||a.priority;
-    message.textContent='Zgłoszenie zapisane. Wstępna analiza AI: '+a.summary+' Priorytet: '+priority+'. Proponowane działanie: '+a.suggested_action;
-   }else{
-    message.textContent='Zgłoszenie zapisane. Analiza AI jest chwilowo niedostępna (możliwy dzienny limit darmowy).';
-   }
-  }catch{
-   message.textContent='Zgłoszenie zapisane. Nie udało się teraz połączyć z darmową analizą AI.';
+   if(aiResponse.ok&&aiResult.success&&aiResult.analysis)analysis=aiResult.analysis;
+  }catch{}
+  if(analysis){
+   payload.ai_summary=String(analysis.summary||'').slice(0,1000);
+   payload.ai_category=analysis.category;
+   payload.ai_priority=analysis.priority;
+   payload.ai_suggested_action=String(analysis.suggested_action||'').slice(0,1500);
+   payload.ai_analyzed_at=new Date().toISOString();
+   payload.ai_model='@cf/zai-org/glm-4.7-flash';
+  }
+  const {error}=await supabase.from('bug_reports').insert(payload);
+  submit.disabled=false;
+  if(error){message.textContent='Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.';return}
+  reportForm.reset();
+  if(analysis){
+   const priority={low:'niski',normal:'zwykły',high:'wysoki',critical:'krytyczny'}[analysis.priority]||analysis.priority;
+   message.textContent='Zgłoszenie zapisane i przeanalizowane przez AI. Priorytet: '+priority+'. '+analysis.summary+' Proponowane działanie: '+analysis.suggested_action;
+  }else{
+   message.textContent='Zgłoszenie zapisane. Darmowa analiza AI jest chwilowo niedostępna lub osiągnęła limit dzienny.';
   }
  });
  ranking();

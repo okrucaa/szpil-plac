@@ -161,3 +161,16 @@ test('Profile: profile lokalne, ranking, nagrody i sklep kosmetyczny są dostęp
   assert.match(html,/Ranking obejmuje wyłącznie profile zapisane w tej przeglądarce/);
   assert.match(html,/BEZ PRAWDZIWYCH PŁATNOŚCI/);
 });
+
+test('Konto online: Supabase importuje lokalny profil tylko raz i odtwarza go po zalogowaniu',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/import_local_profile/);
+  assert.match(html,/local_data_synced_at/);
+  assert.match(html,/p_stats:local\.stats/);
+  assert.match(html,/p_coins:Number\(local\.coins\)\|\|0/);
+  assert.match(html,/local_inventory/);
+  assert.match(html,/local_matches/);
+  assert.match(html,/Profile lokalne pozostają na tym urządzeniu/);
+  assert.match(html,/global_leaderboard/);
+});
+

@@ -2451,9 +2451,23 @@ const App = {
         if(avatar)avatar.textContent=(item?.id==='royal'?'♛':(profile.name||'S').charAt(0).toUpperCase());
     },
 
-    buyCosmetic(id) {
+    async buyCosmetic(id) {
         const item=this.cosmeticCatalog.find(x=>x.id===id),profile=this.activeProfile();
         if(!item||!profile)return;
+        const online=window.SzpilplacOnline;
+        if(online?.user&&online?.client){
+            const method=profile.inventory.includes(id)?'equip_cosmetic':'purchase_cosmetic';
+            const {data,error}=await online.client.rpc(method,{p_cosmetic_id:id});
+            if(error){this.toast(error.message||'Nie udało się zapisać dodatku.');return;}
+            const saved=Array.isArray(data)?data[0]:data;
+            if(!saved){this.toast('Serwer nie zwrócił profilu.');return;}
+            profile.coins=Number(saved.local_coins)||0;
+            profile.inventory=Array.isArray(saved.local_inventory)?saved.local_inventory:[];
+            profile.equipped=saved.local_equipped||'default';
+            this.persistProfiles();this.applyCosmetic();this.renderProfileHub();
+            this.toast(method==='purchase_cosmetic'?'Kupiono i wyposażono: '+item.name+'.':'Wyposażono dodatek.');
+            return;
+        }
         if(profile.inventory.includes(id)){profile.equipped=id;this.persistProfiles();this.applyCosmetic();this.renderProfileHub();this.toast('Wyposażono dodatek.');return;}
         if(profile.coins<item.price){this.toast('Za mało żetonów. Zagraj kolejne partie.');return;}
         profile.coins-=item.price;profile.inventory.push(id);profile.equipped=id;

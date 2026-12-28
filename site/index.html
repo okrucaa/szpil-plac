@@ -3076,8 +3076,8 @@ const Engines = {
         const rows=new Set(placements.map(p=>Math.floor(p.cellIdx/15))),cols=new Set(placements.map(p=>p.cellIdx%15));
         let continuous=rows.size===1||cols.size===1;
         if(continuous&&placements.length>1){
-            if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%11)),max=Math.max(...placements.map(p=>p.cellIdx%11));for(let c=min;c<=max;c++)if(!s.board[row*15+c])continuous=false;}
-            else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/11))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/11)));for(let r=min;r<=max;r++)if(!s.board[r*15+col])continuous=false;}
+            if(rows.size===1){const row=[...rows][0],min=Math.min(...placements.map(p=>p.cellIdx%15)),max=Math.max(...placements.map(p=>p.cellIdx%15));for(let c=min;c<=max;c++)if(!s.board[row*15+c])continuous=false;}
+            else {const col=[...cols][0],min=Math.min(...placements.map(p=>Math.floor(p.cellIdx/15))),max=Math.max(...placements.map(p=>Math.floor(p.cellIdx/15)));for(let r=min;r<=max;r++)if(!s.board[r*15+col])continuous=false;}
         }
         if(!continuous){
             for(const p of placements){s.board[p.cellIdx]='';s.racks[playerIdx].push(p.originalTile||p.letter);if(p.isBlank&&Array.isArray(s.blankCells))s.blankCells=s.blankCells.filter(i=>i!==p.cellIdx);}

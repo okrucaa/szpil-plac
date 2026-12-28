@@ -2503,6 +2503,15 @@ const App = {
             profile.matches=profile.matches.slice(-50);
         }
         this.saveStats();
+        const online=window.SzpilplacOnline;
+        const gameId=Arena.currentGameId;
+        if(online?.user&&online?.client&&gameId){
+            online.client.from('game_results').insert({user_id:online.user.id,game_id:gameId,won:!!won})
+                .then(({error})=>{
+                    if(error){this.toast('Wynik zapisano lokalnie; synchronizacja online nie powiodła się.');return;}
+                    online.refreshRanking?.();
+                });
+        }
         this.toast(won?'Wygrana! +15 żetonów.':'Partia zapisana. +5 żetonów.');
     },
 

@@ -5,11 +5,11 @@ To jest istniejący projekt produkcyjny rozwijany ostrożnie. Twoim zadaniem jes
 ## 1. Repozytorium i gałąź
 
 - Repozytorium: https://github.com/okrucaa/szpil-plac
-- Pracuj wyłącznie na gałęzi: `szpilplac/modernizacja-robocza`
-- Nie zmieniaj `main`, nie scalaj zmian i nie wdrażaj produkcji.
-- Przed pierwszym zapisem pobierz aktualny stan gałęzi i sprawdź, czy nie pojawiły się nowsze commity.
-- Przed rozpoczęciem zawsze pobierz bieżący HEAD gałęzi `szpilplac/modernizacja-robocza`; nie zakładaj, że zapisany w tym pliku skrót commitu jest aktualny.
-- Publikację na Cloudflare Pages/Workers wykonuj dopiero po osobnej, jawnej zgodzie właściciela.
+- Aktualna gałąź integracyjna i wdrożeniowa: `main`.
+- PR #4 został scalony; wszystkie nowe poprawki integracyjne zapisuj na `main`, chyba że właściciel wskaże inaczej.
+- Przed każdym zapisem pobierz aktualny HEAD `main` i sprawdź, czy nie pojawiły się nowsze commity.
+- Właściciel wyraził zgodę na scalanie PR i konfigurację wdrożeń Cloudflare. Nie zmieniaj DNS, własnych domen ani sekretów bez odrębnej potrzeby i potwierdzenia.
+- Nie używaj już historycznej gałęzi `szpilplac/modernizacja-robocza` jako celu wdrożenia.
 
 ## 2. Najważniejszy cel
 

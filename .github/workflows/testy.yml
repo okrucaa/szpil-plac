@@ -1,0 +1,37 @@
+name: Testy logiki i TURN
+on:
+  push:
+    branches:
+      - szpilplac/modernizacja-robocza
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+      - name: Skonfiguruj Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kontrola składni strony i PWA
+        run: node --test testy/syntax.test.mjs
+      - name: Testy rzeczywistego kodu TURN
+        run: node --test testy/turn-worker.test.mjs
+      - name: Testy logiki gier z kodu strony
+        run: node --test testy/game-logic.test.mjs
+      - name: Testy katalogu gier i grafik
+        run: node --test testy/catalog.test.mjs
+      - name: Testy prywatności synchronizacji multiplayer
+        run: node --test testy/multiplayer-privacy.test.mjs
+      - name: Testy zasad Remika 51
+        run: node --test testy/remik.test.mjs
+      - name: Testy rozkładu płytek Scrabble
+        run: node --test testy/scrabble-tiles.test.mjs
+      - name: Testy charakterystyki Makao i Scrabble
+        run: node --test testy/makao-scrabble.test.mjs

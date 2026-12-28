@@ -1507,7 +1507,7 @@
  */
 function gameCover(id) {
     const safeId = GAMES_CATALOG.some(game => game.id === id) ? id : 'ttt';
-    return `<img class="game-art" src="./assets/games/${safeId}.png" alt="" loading="lazy" decoding="async"><span class="cover-stamp">SZPILPLAC · ${safeId.toUpperCase()}</span>`;
+    return `<img class="game-art" src="./assets/games/${safeId}.png" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=`./assets/games/${safeId}.svg`;"><span class="cover-stamp">SZPILPLAC · ${safeId.toUpperCase()}</span>`;
 }
 const GAMES_CATALOG = [
     {

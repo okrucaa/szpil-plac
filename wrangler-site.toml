@@ -4,3 +4,6 @@ pages_build_output_dir = "./site"
 
 # Public Pages project: https://szpilplac.pages.dev/
 # Custom szpilplac.pl domain is not bound; no DNS settings were changed.
+
+# Required by Cloudflare Workers Builds when the deploy command runs `wrangler preview`.
+[previews]

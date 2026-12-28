@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `okrucaa-remik-51-target-meld`
-Ostatnia zmiana kodu: `5df9eb3` — poprawne rozliczenie remisu Bingo
+Ostatnia zmiana kodu: usunięcie gry „Kamera czy absurd?”
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -14,6 +14,9 @@ Ostatnia zmiana kodu: `5df9eb3` — poprawne rozliczenie remisu Bingo
 Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/52224980484): **completed / success**. Wszystkie kroki zaliczone: składnia strony i PWA, TURN, logika gier, katalog i grafiki, prywatność multiplayer, Remik 51, rozkład i punktacja Scrabble, testy Makao/Scrabble.
 
 ## Zmiany wykonane
+### Katalog
+- Usunięto „Kamera czy absurd?” wraz z kodem kamery, układem komunikatów multiplayer i grafiką SVG. Aktualny katalog zawiera 10 gier.
+
 ### Scrabble
 - 100 płytek według polskiego rozkładu, w tym 2 blanki; losowanie Fishera–Yatesa i dobieranie z jednego worka.
 - Plansza 15×15, pola premiowe, punktacja nowych słów i słów krzyżujących się, blank 0 pkt, premia 50 pkt za 7 płytek.

@@ -487,7 +487,6 @@
         .game-cover-golf { background:linear-gradient(135deg,#405c3d,#173b35); }
         .game-cover-tower { background:linear-gradient(135deg,#29394f,#121e30); }
         .game-cover-musicbingo { background:linear-gradient(135deg,#4c3445,#251b30); }
-        .game-cover-challenge { background:linear-gradient(135deg,#51422d,#25211a); }
         .cover-stamp { position:absolute; right:14px; bottom:12px; color:#ffffffa8; font:10px var(--font-mono); letter-spacing:.17em; }
         @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; } }
 
@@ -1053,10 +1052,6 @@
         .music-admin { margin-top:9px; padding:8px; border:1px dashed #65709d; border-radius:8px; color:#c6cef0; font-size:10px; }
         .music-admin label { display:flex; justify-content:space-between; align-items:center; gap:8px; }
         .music-admin input { width:64px; padding:5px; border:1px solid #444d76; border-radius:5px; color:#fff; background:#101326; }
-        .challenge-card { width:min(100%,560px); padding:22px; border:1px solid #53609a; border-radius:14px; color:#eef0ff; background:linear-gradient(145deg,#22294a,#171b32); text-align:center; }
-        .challenge-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin:14px 0; }
-        .challenge-video-grid { width:min(100%,640px); display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
-        .challenge-video-grid video { display:block; width:100%; min-height:130px; max-height:260px; object-fit:cover; background:#070914; border:2px solid #6574ad; border-radius:11px; }
         .challenge-note { color:#b5bfdc; font-size:12px; line-height:1.55; }
         .fairplay-banner { position:fixed; z-index:90; top:max(10px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); max-width:calc(100vw - 32px); padding:10px 14px; border:1px solid #9bf05a; border-radius:99px; color:#101326; background:#c1ff8a; font-size:12px; font-weight:700; box-shadow:0 6px 24px #0008; }
         .arbiter-form { width:min(100%,560px); display:grid; gap:9px; text-align:left; }
@@ -1614,11 +1609,6 @@ const GAMES_CATALOG = [
         id:'musicbingo', index:'10', name:'Bingo muzyczne', players:'2–8 graczy',
         desc:'Mini-bingo z pięciu utworów z kolejki. Słuchaj krótkiego fragmentu, wskaż tytuł i zdobądź 3 trafienia.',
         rules:'Gospodarz rozpoczyna rundę z pięciu kolejnych utworów. Wszyscy słuchają tego samego fragmentu. Każdy ma jedną próbę na fragment; pierwsza osoba z trzema trafieniami wygrywa.'
-    },
-    {
-        id:'challenge', index:'11', name:'Kamera czy absurd?', players:'2–8 graczy',
-        desc:'Losowy uczestnik dostaje krótkie zadanie ruchowe. Kamera jest opcjonalna; można wybrać zabawną alternatywę.',
-        rules:'Gospodarz losuje osobę. Gracz sam wybiera krótkie, lekkie ćwiczenie z wariantem siedzącym albo dobrowolne absurdalne zadanie. Kamera uruchamia się wyłącznie po kliknięciu i zgodzie; nie nagrywamy obrazu.'
     }
 ];
 
@@ -1928,87 +1918,6 @@ const Music = {
     }
 };
 
-const Challenge = {
-    state:null, localStream:null, calls:[], remoteStreams:new Map(), pendingCalls:new Map(),
-    exercises:[
-        {name:'6 pompek przy ścianie',easy:'wariant siedzący: 6 mocnych docisków dłoni o siebie',time:'około 15 sekund'},
-        {name:'6 powolnych wstań z krzesła',easy:'wariant siedzący: 8 naprzemiennych uniesień kolan',time:'około 15 sekund'},
-        {name:'20 sekund marszu w miejscu',easy:'wariant siedzący: 20 sekund marszu rękami i stopami',time:'20 sekund'},
-        {name:'10 krążeń ramionami w tył i w przód',easy:'wariant siedzący: mniejsze, spokojne krążenia',time:'około 15 sekund'}
-    ],
-    silly:[
-        'Zareklamuj swoją skarpetkę jak luksusowy produkt przez 10 sekund.',
-        'Skomentuj wejście do pokoju jak finał mistrzostw świata.',
-        'Wymyśl okrzyk zwycięstwa dla swojej ulubionej przekąski.',
-        'Zrób minę zwycięzcy i wygłoś krótkie przemówienie do krzesła.',
-        'Przez 10 sekund udawaj prezentera prognozy pogody dla swojej dłoni.'
-    ],
-    isAdmin(){return !Net.roomCode||Net.isHost},
-    myId(){return Net.peer?.id||'local'},
-    render(stage=document.getElementById('board-stage')){
-        if(!stage||Arena.currentGameId!=='challenge')return;
-        const s=this.state, admin=this.isAdmin(), my=this.myId();
-        if(!s){stage.innerHTML=`<div class="arcade-setup"><div class="arcade-chip">KAMERA CZY ABSURD? • WYZWANIA NA ZGODĘ</div><h2 style="font-family:var(--font-serif);font-size:30px;color:#fff">Wylosuj śmiałka</h2><p>Krótkie, lekkie zadanie ruchowe z wariantem łatwiejszym albo zabawna alternatywa. Ćwiczenia są takie same dla kobiet i mężczyzn — wybierz wariant odpowiedni dla siebie.</p><p class="challenge-note">Kamera jest całkowicie opcjonalna. Włącza się tylko po Twoim kliknięciu i zgodzie przeglądarki. Obraz nie jest nagrywany. Możesz pominąć ruch i wybrać absurdalne zadanie.</p><button class="btn btn-gold" ${!admin?'disabled':''} onclick="Challenge.startRound()">${admin?'Losuj gracza':'Czekaj na gospodarza'}</button></div>`;return}
-        const target=my===s.targetId, title=s.status==='assigned'?(target?'Twoja kolej!':'Czekamy na gracza: '+this.escape(s.targetName)):s.status==='exercise'?'Wyzwanie ruchowe':s.status==='silly'?'Absurdalne wyzwanie':s.status==='done'?'Runda zaliczona!':'Runda';
-        let task='';
-        if(s.status==='exercise'&&s.exercise) task=`<div class="challenge-card"><div class="arcade-chip">${s.exercise.time}</div><h2>${this.escape(s.exercise.name)}</h2><p>Łagodniejsza wersja: ${this.escape(s.exercise.easy)}.</p><div class="challenge-actions">${target?'<button class="btn btn-gold" onclick="Challenge.startCamera()">Włącz przednią kamerę (opcjonalnie)</button>':''}${target?'<button class="btn" onclick="Challenge.finish()">Zrobione</button>':''}<button class="btn btn-sm" onclick="Challenge.stopCamera()">Wyłącz kamerę</button></div><p class="challenge-note">Zatrzymaj się, jeśli pojawi się ból, zawroty głowy lub złe samopoczucie. Nie ma kar za przerwanie.</p></div>`;
-        if(s.status==='silly') task=`<div class="challenge-card"><div class="arcade-chip">BEZ KAMERY • 10 SEKUND</div><h2>${this.escape(s.prompt)}</h2>${target?'<button class="btn btn-gold" onclick="Challenge.finish()">Wykonane / pomiń</button>':''}</div>`;
-        let options='';
-        if(s.status==='assigned'&&target) options='<div class="challenge-actions"><button class="btn btn-gold" onclick="Challenge.action(\'accept\')">Biorę ćwiczenie</button><button class="btn" onclick="Challenge.action(\'skip\')">Pomiń • daj absurd</button></div>';
-        if(s.status==='done'&&admin) options='<button class="btn btn-gold" onclick="Challenge.startRound()">Następna osoba</button>';
-        stage.innerHTML=`<div class="arcade-setup"><div class="arcade-chip">RUNDA ${s.round} • ${this.escape(s.targetName)}</div><h2 style="font-family:var(--font-serif);font-size:28px;color:#fff">${this.escape(title)}</h2>${options}${task}<div class="challenge-video-grid"><video id="challenge-local" autoplay muted playsinline></video><video id="challenge-remote" autoplay playsinline></video></div><div id="challenge-pending"></div><p class="challenge-note" id="challenge-camera-status">${this.localStream?'Twoja kamera jest włączona — tylko użytkownicy, którzy zaakceptują podgląd, zobaczą obraz.':'Podgląd kamery pozostaje wyłączony, dopóki gracz sam go nie uruchomi.'}</p>${s.status==='done'&&admin?'<p>Można rozpocząć następną rundę.</p>':''}</div>`;
-        this.attachVideo(); this.renderPending();
-    },
-    escape(value){const d=document.createElement('div');d.textContent=String(value||'');return d.innerHTML},
-    startRound(){
-        if(!this.isAdmin())return;
-        const roster=Music.roster();if(!roster.length)return;
-        const target=roster[Math.floor(Math.random()*roster.length)];
-        this.state={round:(this.state?.round||0)+1,targetId:target.id,targetName:target.name,status:'assigned',exercise:null,prompt:null};
-        this.sync();
-    },
-    sync(){if(Net.roomCode&&Net.isHost)Net.broadcast({type:'CHALLENGE_STATE',state:this.state});this.render()},
-    receive(state){this.state=state;if(state?.status==='done')this.stopCamera();this.render()},
-    action(action){
-        if(Net.roomCode&&!Net.isHost){Net.broadcast({type:'CHALLENGE_ACTION',action});return}
-        this.applyAction(this.myId(),action);
-    },
-    applyAction(playerId,action){
-        if(!this.isAdmin()||!this.state||playerId!==this.state.targetId)return false;
-        if(action==='accept'&&this.state.status==='assigned'){this.state.status='exercise';this.state.exercise=this.exercises[Math.floor(Math.random()*this.exercises.length)]}
-        else if(action==='skip'&&this.state.status==='assigned'){this.state.status='silly';this.state.prompt=this.silly[Math.floor(Math.random()*this.silly.length)]}
-        else if(action==='done'&&['exercise','silly'].includes(this.state.status)){this.state.status='done';if(this.myId()===playerId)this.stopCamera()}
-        else return false;
-        this.sync();return true;
-    },
-    finish(){if(this.myId()!==this.state?.targetId)return;this.action('done')},
-    async startCamera(){
-        if(this.myId()!==this.state?.targetId||this.state?.status!=='exercise')return;
-        try{
-            if(!navigator.mediaDevices?.getUserMedia)throw new Error('unsupported');
-            this.localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'}},audio:false});
-            this.attachVideo();
-            if(Net.peer) Net.connections.filter(c=>c.open).forEach(c=>{const call=Net.peer.call(c.peer,this.localStream);this.calls.push(call)});
-            const info=document.getElementById('challenge-camera-status');if(info)info.textContent='Kamera działa. Nie nagrywamy obrazu; wyłącz ją w dowolnej chwili.';
-        }catch(error){const info=document.getElementById('challenge-camera-status');if(info)info.textContent='Nie udało się uruchomić kamery albo odmówiono zgody. Wybierz łatwiejszą wersję lub absurdalne wyzwanie.';}
-    },
-    attachVideo(){const local=document.getElementById('challenge-local'),remote=document.getElementById('challenge-remote');if(local&&this.localStream){local.srcObject=this.localStream;local.hidden=false}else if(local)local.hidden=true;const stream=this.remoteStreams.values().next().value;if(remote&&stream){remote.srcObject=stream;remote.hidden=false}else if(remote)remote.hidden=true},
-    stopCamera(closeCalls=true){
-        if(this.localStream){this.localStream.getTracks().forEach(track=>track.stop());this.localStream=null}
-        if(closeCalls)this.calls.forEach(call=>call.close());if(closeCalls)this.calls=[];
-        this.attachVideo();const info=document.getElementById('challenge-camera-status');if(info)info.textContent='Kamera wyłączona.';
-    },
-    receiveCall(call){
-        this.pendingCalls.set(call.peer,call);call.on('close',()=>{this.pendingCalls.delete(call.peer);this.remoteStreams.delete(call.peer);this.render()});
-        const name=Net.peersInfo[call.peer]?.name||'Gracz';App.toast(`${name} udostępnia kamerę. Otwórz grę Kamera czy absurd?, aby zaakceptować podgląd.`);this.renderPending();
-    },
-    renderPending(){
-        const holder=document.getElementById('challenge-pending');if(!holder)return;holder.replaceChildren();
-        this.pendingCalls.forEach((call,id)=>{const button=document.createElement('button');button.className='btn btn-sm';button.textContent=`Akceptuj podgląd od ${Net.peersInfo[id]?.name||'gracza'}`;button.onclick=()=>this.acceptCall(id);holder.appendChild(button)});
-    },
-    acceptCall(id){const call=this.pendingCalls.get(id);if(!call)return;call.answer();call.on('stream',stream=>{this.remoteStreams.set(id,stream);this.attachVideo()});this.pendingCalls.delete(id);this.renderPending()}
-};
-
 const FairPlay = {
     init(){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Arena.currentGameId&&Net.roomCode){if(Net.isHost)this.hidden(App.playerName);else Net.broadcast({type:'FAIRPLAY_HIDDEN'})}})},
     hidden(name){const text=`${name} opuścił kartę gry. To ostrzeżenie fair play — samo w sobie nie dowodzi oszustwa.`;App.toast(text);if(Net.isHost)Net.broadcast({type:'FAIRPLAY_NOTICE',name})},
@@ -2121,7 +2030,6 @@ const App = {
 
     goHome() {
         if (typeof Arcade !== 'undefined') Arcade.stop();
-        if (typeof Challenge !== 'undefined') Challenge.stopCamera();
         document.getElementById('view-arena').classList.remove('active');
         document.getElementById('view-lobby').classList.add('active');
         if (Net.isHost && Net.connections.length > 0) {
@@ -2233,7 +2141,6 @@ const Net = {
 
         const peerOptions = await this.peerConfig();
         this.peer = new Peer('SZPIL-' + this.roomCode, peerOptions);
-        this.peer.on('call', call => Challenge.receiveCall(call));
 
         this.peer.on('open', (id) => {
             this.setStatus('online', 'Stół Aktywny (' + this.roomCode + ')');
@@ -2272,7 +2179,6 @@ const Net = {
 
         const peerOptions = await this.peerConfig();
         this.peer = new Peer(peerOptions);
-        this.peer.on('call', call => Challenge.receiveCall(call));
 
         this.peer.on('open', () => {
             const conn = this.peer.connect('SZPIL-' + code, { reliable: true });
@@ -2369,10 +2275,6 @@ const Net = {
             if(!Music.passTurn(conn.peer)&&conn.open) conn.send({type:'MUSIC_SYNC',state:Music.snapshot()});
         } else if (data.type === 'BINGO_GUESS' && this.isHost) {
             Music.applyBingoGuess(conn.peer,data.identifier);
-        } else if (data.type === 'CHALLENGE_STATE' && !this.isHost) {
-            Challenge.receive(data.state);
-        } else if (data.type === 'CHALLENGE_ACTION' && this.isHost) {
-            Challenge.applyAction(conn.peer,data.action);
         } else if (data.type === 'FAIRPLAY_HIDDEN' && this.isHost) {
             FairPlay.hidden(this.peersInfo[conn.peer]?.name||'Gracz');
         } else if (data.type === 'FAIRPLAY_NOTICE' && !this.isHost) {
@@ -2591,7 +2493,6 @@ const Arena = {
 
     openGame(gameId, fromNetwork = false) {
         if (!fromNetwork && Net.roomCode && !Net.isHost) { App.toast('Grę wybiera gospodarz pokoju.'); return; }
-        if(gameId==='challenge'&&!fromNetwork) { Challenge.state=null; Challenge.stopCamera(); }
         this.currentGameId = gameId;
         const meta = GAMES_CATALOG.find(g => g.id === gameId);
         document.getElementById('arena-title').textContent = meta.name;
@@ -2631,7 +2532,7 @@ const Arena = {
             this.state = { mode:'classic', holes:3, hole:1, started:false, finished:false, players:[{x:0.14,y:0.78,vx:0,vy:0,shots:0,done:false,score:0},{x:0.14,y:0.78,vx:0,vy:0,shots:0,done:false,score:0}], seed:Math.floor(Math.random()*999999), time:0 };
         } else if (id === 'tower') {
             this.state = { mode:'classic', round:1, rounds:1, started:false, finished:false, seed:Math.floor(Math.random()*999999), time:0, players:[{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false},{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}] };
-        } else if (id === 'musicbingo' || id === 'challenge') {
+        } else if (id === 'musicbingo') {
             this.state = {};
         } else if (id === 'ttt') {
             this.state = { board: Array(9).fill(''), turn: 'X', winner: null };
@@ -2839,8 +2740,6 @@ const Arena = {
             `;
         } else if (id === 'musicbingo') {
             Music.renderBingoArena(stage);
-        } else if (id === 'challenge') {
-            Challenge.render(stage);
         } else if (id === 'golf' || id === 'tower') {
             const activeCanvas = id === 'golf'
                 ? document.getElementById('golf-canvas')

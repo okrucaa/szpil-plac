@@ -7,6 +7,7 @@ Stan integracji: 28.12.2026. Aktualizacja po PR #13. Aktualna gałąź wdrożeni
 - Ukończone i zweryfikowane. PR #10 scalony do `main`; testy PR i testy po scaleniu zakończone powodzeniem.
 - Ukończone i zweryfikowane. Publikacja Cloudflare Pages po scaleniu zakończona powodzeniem; kontrola publicznej strony w zadaniu wdrożeniowym zaliczona.
 - Ukończone i zweryfikowane. PR #13: zmieniono ładowanie 10 grafik WebP z `lazy` na `eager` (z niskim priorytetem pobierania), dodano testy obecności plików i konfiguracji ładowania; testy CI i publikacja podglądu Cloudflare zakończone powodzeniem, zmiana scalona do `main`.
+- Ukończone i zweryfikowane. PR #15: usunięto nieużywane reguły CSS po ilustracjach SVG i nieaktywny selektor opakowania kafelka; dodano test regresyjny. Testy CI oraz publikacja podglądu Cloudflare zakończone powodzeniem, zmiana scalona do `main`.
 - Do wykonania. Ręczna ocena wyglądu wszystkich kafelków po pełnym załadowaniu na komputerze i telefonie; automatyczny test wdrożenia nie zastępuje oceny wizualnej.
 
 ## ETAP A - Remik 51

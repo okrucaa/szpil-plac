@@ -1,6 +1,6 @@
 # Szpilplac - plan realizacji
 
-Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncze źródło prawdy o etapach.
+Stan na 28.12.2026. Aktualna gałąź: `szpilplac/modernizacja-robocza`. Pojedyncze źródło prawdy o etapach.
 
 ## ETAP A - Remik 51
 - Ukończone i zweryfikowane. Wybór konkretnego układu docelowego.

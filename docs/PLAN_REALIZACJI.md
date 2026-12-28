@@ -78,7 +78,7 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Do wykonania. Weryfikacja urządzeń mobilnych i pamięci cache.
 
 ## ETAP H - Koncowa kontrola
-- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 87/87.
+- Ukończone i zweryfikowane. Pełny zestaw testów po ważnych zmianach: 88/88.
 - [~] W trakcie pracy. Kontrola składni i konsoli.
 - Do wykonania. Kontrola wszystkich 10 gier.
 - Do wykonania. Kontrola multiplayer.

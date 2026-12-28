@@ -59,3 +59,15 @@ test('Scrabble: wyjście z pustym workiem rozlicza pozostałe płytki przeciwnik
  engine().scrabbleFinish(Arena.state,'wyczerpano płytki',0);
  assert.equal(Arena.state.gameOver,true);assert.equal(Arena.state.scores[0],16);assert.equal(Arena.state.scores[1],14);
 });
+
+test('Makao: po wyczerpaniu talii odtwarza ją ze stosu odrzuconych poza wierzchnią kartą',()=>{
+ reset();Arena.state.deck=[];Arena.state.discard=[{r:'2',s:'♠'},{r:'3',s:'♦'},{r:'5',s:'♥'}];
+ engine().cardDraw(0);
+ assert.equal(Arena.state.hands[0].at(-1).r,'3');
+ assert.equal(Arena.state.discard.length,1);assert.equal(Arena.state.discard[0].r,'5');
+});
+test('Makao: zagranie ostatniej karty kończy partię',()=>{
+ reset();Arena.state.hands[0]=[{r:'8',s:'♠'}];Arena.state.discard=[{r:'5',s:'♠'}];
+ engine().cardPlay(0,0);
+ assert.equal(Arena.state.winner,0);assert.equal(Arena.state.hands[0].length,0);
+});

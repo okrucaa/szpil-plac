@@ -87,3 +87,11 @@ test('Remik 51: sekwens można rozszerzyć powyżej czterech kart, ale grupa ma 
  assert.equal(Engines.validMeld([c('4','♠'),c('5','♠'),c('6','♠'),c('7','♠'),c('8','♠')]),true);
  assert.equal(Engines.validMeld([c('7','♠'),c('7','♥'),c('7','♦'),c('7','♣'),c('7','♠')]),false);
 });
+
+test('Remik 51: rozlicza punkty kart przeciwnika po wyjściu',()=>{
+ Arena.state={winner:undefined,hands:[[],[c('K','♠'),c('2','♥')]],roundScores:[0,0]};
+ Engines.remikFinish(Arena.state,0);
+ assert.equal(Arena.state.roundScores[0],12);
+ assert.equal(Arena.state.roundScores[1],-12);
+ assert.equal(Arena.state.finalPenalty,12);
+});

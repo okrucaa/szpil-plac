@@ -8,7 +8,7 @@ function extract(name){
  for(let i=start;i<html.length;i++){const c=html[i];if(q){if(esc){esc=false;continue}if(c==='\\\\'){esc=true;continue}if(c==="'"||c==='"'){if(c===q)q=null;continue}continue}if(c==="'"||c==='"'){q=c;continue}if(c==='`'){tmpl=!tmpl;continue}if(tmpl)continue;if(c==='{')depth++;else if(c==='}'&&--depth===0)return html.slice(m.index,i+1);}
  throw Error('Nie zamknięto '+name);
 }
-const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn'].map(extract).join(',\\n');
+const source=['cardPlay','cardDraw','scrabblePlace','scrabbleEndTurn'].map(extract).join(',');
 const notices=[];const Arena={currentGameId:'makao',state:{},sync(){},render(){}};
 const App={toast(x){notices.push(x)},recordMatch(){}};
 const Net={roomCode:false,isHost:true,requestGameAction(){}};

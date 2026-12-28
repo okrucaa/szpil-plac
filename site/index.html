@@ -1383,6 +1383,26 @@
         .achievement-desc { font-size:11px; color:var(--text-muted); }
         .achievement-state { margin-left:auto; font:10px var(--font-mono); color:var(--text-muted); white-space:nowrap; }
         .achievement-card.unlocked .achievement-state { color:var(--accent-gold); }
+
+        /* Wyróżniony wybór dnia */
+        .daily-pick { position:relative; isolation:isolate; display:grid; grid-template-columns:104px minmax(0,1fr) auto; align-items:center; gap:22px; margin:30px 0 6px; padding:22px 26px; overflow:hidden; border:1px solid #c8a96e55; border-radius:16px; background:radial-gradient(ellipse at 12% 50%,#c8a96e20,transparent 42%),linear-gradient(115deg,#191a1d,#111318 70%); box-shadow:0 14px 36px #0003,inset 0 1px #ffffff0a; }
+        .daily-pick::after { content:""; position:absolute; z-index:-1; width:280px; height:280px; right:8%; top:-210px; border:1px solid #c8a96e20; border-radius:50%; box-shadow:0 0 0 28px #c8a96e08,0 0 0 56px #c8a96e06; }
+        .daily-pick-art { position:relative; display:grid; place-items:center; width:88px; height:88px; border:1px solid #c8a96e66; border-radius:24px; background:linear-gradient(145deg,#c8a96e28,#c8a96e08); color:#e4c78d; }
+        .daily-pick-symbol { font-size:42px; line-height:1; text-shadow:0 0 24px #d6b36a88; }
+        .daily-pick-orbit { position:absolute; inset:9px; border:1px dashed #d6b36a55; border-radius:18px; transform:rotate(22deg); }
+        .daily-pick-spark { position:absolute; color:#f2d9a5; }
+        .spark-one { top:9px; right:12px; font-size:15px; }
+        .spark-two { bottom:9px; left:12px; font-size:11px; }
+        .daily-pick-kicker { display:flex; align-items:center; gap:8px; margin-bottom:7px; color:#d6b36a; font:10px var(--font-mono); letter-spacing:.16em; }
+        .daily-pick-live { width:6px; height:6px; border-radius:50%; background:#a9ef72; box-shadow:0 0 10px #a9ef72aa; }
+        .daily-pick-kicker span:last-child { margin-left:4px; color:#7e8490; letter-spacing:.06em; }
+        .daily-pick-copy h2 { margin:0 0 5px; font:600 clamp(21px,2.4vw,27px) var(--font-serif); color:#f4f4f6; }
+        .daily-pick-copy p { margin:0; max-width:620px; color:#a1a1aa; font-size:13px; }
+        .daily-pick-button { white-space:nowrap; min-width:150px; }
+        .daily-pick-button span { font-size:17px; }
+        .daily-pick-button:focus-visible,.game-card:focus-visible { outline:2px solid #c8a96e; outline-offset:4px; }
+        @media(max-width:680px) { .daily-pick { grid-template-columns:64px minmax(0,1fr); gap:14px; padding:17px; } .daily-pick-art { width:62px; height:62px; border-radius:17px; } .daily-pick-symbol { font-size:31px; } .daily-pick-orbit { inset:6px; border-radius:13px; } .daily-pick-button { grid-column:1/-1; width:100%; } .daily-pick-copy p { font-size:12px; } }
+        @media(hover:hover) { .daily-pick-button { transition:transform .2s ease,box-shadow .2s ease; } .daily-pick-button:hover { transform:translateY(-2px); box-shadow:0 8px 24px #c8a96e33; } }
     </style>
 </head>
 <body>
@@ -1474,6 +1494,16 @@
                     <div class="peers-list" id="peers-list"></div>
                 </div>
             </div>
+        </section>
+
+        <section class="daily-pick" aria-labelledby="daily-pick-title">
+            <div class="daily-pick-art" aria-hidden="true"><span class="daily-pick-orbit"></span><span class="daily-pick-symbol">✦</span><span class="daily-pick-spark spark-one">✧</span><span class="daily-pick-spark spark-two">✦</span></div>
+            <div class="daily-pick-copy">
+                <div class="daily-pick-kicker"><span class="daily-pick-live"></span> WYBÓR DNIA <span id="daily-pick-date"></span></div>
+                <h2 id="daily-pick-title">Odkryj dzisiejszą grę</h2>
+                <p id="daily-pick-desc">Codziennie polecamy jedną grę z salonu. Zbierz ekipę albo zagraj solo.</p>
+            </div>
+            <button class="btn btn-gold daily-pick-button" id="daily-pick-button" type="button">Zagraj teraz <span aria-hidden="true">↗</span></button>
         </section>
 
         <!-- GAMES CATALOG -->
@@ -2089,6 +2119,7 @@ const App = {
         PwaStatus.init();
         document.getElementById('player-name').value = this.playerName;
         this.renderCatalog();
+        this.renderDailyPick();
         this.updateStatsUI();
     },
 
@@ -2100,6 +2131,24 @@ const App = {
         this.toast('Nick zapisany.');
         Net.broadcast({ type: 'PEER_UPDATE', name: this.playerName });
         Net.renderPeers();
+    },
+
+    renderDailyPick() {
+        const ids=['scrabble','makao','remik','statki','wisielec','ttt','memory','golf','tower','musicbingo'];
+        const today=new Date();
+        const stamp=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+        const day=Math.floor(stamp/86400000);
+        const game=GAMES_CATALOG[((day%ids.length)+ids.length)%ids.length];
+        const title=document.getElementById('daily-pick-title');
+        const desc=document.getElementById('daily-pick-desc');
+        const date=document.getElementById('daily-pick-date');
+        const button=document.getElementById('daily-pick-button');
+        if(!game||!title||!desc||!date||!button)return;
+        title.textContent=game.name;
+        desc.textContent=game.desc;
+        date.textContent=today.toLocaleDateString('pl-PL',{day:'2-digit',month:'long'});
+        button.setAttribute('aria-label','Uruchom dzisiejszy wybór: '+game.name);
+        button.onclick=()=>Arena.openGame(game.id);
     },
 
     renderCatalog() {

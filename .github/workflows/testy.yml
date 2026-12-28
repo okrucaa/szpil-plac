@@ -23,3 +23,5 @@ jobs:
         run: node --test testy/turn-worker.test.mjs
       - name: Testy logiki gier z kodu strony
         run: node --test testy/game-logic.test.mjs
+      - name: Testy zasad Remika 51
+        run: node --test testy/remik.test.mjs

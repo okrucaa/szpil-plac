@@ -55,7 +55,7 @@ test('Nazwy gier w katalogu są po polsku i nie pokazują nazw roboczych',()=>{
   assert.ok(!names.includes('Golf Party'));
 });
 test('Kafelki mają własną grafikę, opisy i wyraźny przycisk rozpoczęcia',()=>{
-  assert.match(html,/class="game-cover game-cover-\+g\.id/);
+  assert.match(html,/class="game-cover game-cover-\'\+g\.id/);
   assert.match(html,/class="game-art"/);
   assert.match(html,/Zagraj teraz/);
   assert.match(html,/Kafelki gier — odświeżona, wyrazista oprawa/);

@@ -108,3 +108,9 @@ Kopia strony pobrana przez właściciela z przeglądarki nie jest czystym ekspor
 - Remik 51: zapis grup wyłożonych kart, automatyczne dokładanie pojedynczej karty do pierwszego pasującego układu oraz rozliczenie wartości kart przeciwnika po wyjściu.
 - Remik 51: gdy talia dobierania się skończy, stos odrzuconych kart (poza wierzchnią kartą) jest tasowany i staje się nową talią.
 - Testy rozszerzone o wymianę, pasowanie, cofanie i rozliczenie Scrabble oraz dokładanie kart i odtwarzanie talii Remika.
+
+
+## 9. Dodatkowe kontrole — 28.12.2026
+- Dodano `testy/syntax.test.mjs`: kontrola składni wszystkich osadzonych skryptów JavaScript, modułu Scrabble, Service Workera i poprawności manifestu PWA.
+- Remik 51: sekwensy mogą być rozszerzane powyżej czterech kart; grupy tej samej wartości nadal mają limit czterech kart.
+- Przebieg [52224844023](https://github.com/okrucaa/szpil-plac/actions/runs/52224844023) dla kodu `e4eb71e4` zakończony powodzeniem.

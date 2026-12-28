@@ -138,3 +138,10 @@ Dodano testy nowych operacji Scrabble i Remika. Przebieg `52224385382` wykazał 
 
 ## Potwierdzenie po iteracji Scrabble/Remik — 28.12.2026
 Kod w commicie `c6d808bf62a491f9ff1eb529fa5e6005baf48077` przeszedł cały przebieg GitHub Actions `52224385382` (completed/success). Dodane testy obejmują wymianę całej podstawki, pasowanie, cofnięcie ruchu, zakończenie i rozliczenie Scrabble oraz dokładanie karty do układu i odtwarzanie talii Remika. Nie są to testy przeglądarkowe ani testy dwóch rzeczywistych klientów.
+
+
+## Kontrola składni i dalsza korekta Remika — 28.12.2026
+- Dodano `testy/syntax.test.mjs`, uruchamiany w GitHub Actions. Test kompiluje wszystkie osadzone skrypty JavaScript w HTML oraz sprawdza składnię modułu płytek i Service Workera; parsuje także manifest PWA.
+- Remik 51: poprawiono walidację, aby sekwensy mogły mieć więcej niż cztery karty, podczas gdy grupy kart tej samej wartości pozostają ograniczone do 3–4 kart.
+- Test rozszerzono o długi sekwens.
+- Przebieg GitHub Actions `52224844023` dla commitu `e4eb71e4` zakończył się powodzeniem.

@@ -1,0 +1,3 @@
+# Cloudflare Workers Builds invokes `npx wrangler preview` from the repository root.
+# Wrangler auto-discovers this file; wrangler-site.toml is a separate Pages project config.
+[previews]

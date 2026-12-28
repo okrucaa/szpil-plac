@@ -1508,7 +1508,42 @@
             .session-panel { padding: 13px; }
             .hero-title { font-size: 32px; }
         }
-    </style>
+    
+        /* Kafelki gier — odświeżona, wyrazista oprawa */
+        .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+        .game-card {
+            border-radius:22px;
+            background:linear-gradient(150deg,#1b2940 0%,#111827 56%,#0d1421 100%);
+            border:1px solid rgba(148,177,218,.22);
+            box-shadow:0 18px 42px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.045);
+            isolation:isolate;
+        }
+        .game-card::after {
+            content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+            opacity:0; background:radial-gradient(circle at 82% 8%,rgba(183,255,90,.16),transparent 42%);
+            transition:opacity .28s ease;
+        }
+        .game-card:hover { transform:translateY(-6px); border-color:rgba(183,255,90,.58); box-shadow:0 26px 56px rgba(0,0,0,.46),0 0 30px rgba(183,255,90,.08); }
+        .game-card:hover::after { opacity:1; }
+        .game-cover { aspect-ratio:16/8.7; min-height:190px; border-bottom:1px solid rgba(255,255,255,.12); }
+        .game-cover::before { z-index:2; background:linear-gradient(90deg,rgba(5,8,15,.05),transparent 50%,rgba(5,8,15,.2)),linear-gradient(0deg,rgba(8,12,20,.42),transparent 48%); }
+        .game-art { filter:saturate(1.08) contrast(1.04); }
+        .game-card:hover .game-art { transform:scale(1.055); filter:saturate(1.2) contrast(1.06); }
+        .game-card-content { position:relative; padding:0 24px 20px; }
+        .game-card-top { margin:18px 0 11px; }
+        .game-badge { color:#d5e0f2; background:rgba(111,137,180,.13); border-color:rgba(164,190,228,.2); }
+        .game-name { color:#f7f9ff; font-family:'Space Grotesk',sans-serif; font-size:clamp(21px,2.1vw,26px); letter-spacing:-.04em; }
+        .game-desc { color:#aebbd0; font-size:13px; line-height:1.68; min-height:44px; }
+        .game-footer { margin:0 24px; padding:14px 0 18px; border-color:rgba(164,190,228,.16); color:#d8e2f2; }
+        .game-footer span:last-child { color:#101827; background:linear-gradient(135deg,#d0ff8d,#9ce94e); box-shadow:0 5px 16px rgba(183,255,90,.18); }
+        .favorite-toggle,.game-share { z-index:4; width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,.2); color:#f6f8ff; background:rgba(8,13,22,.58); backdrop-filter:blur(12px); box-shadow:0 6px 18px rgba(0,0,0,.22); }
+        .favorite-toggle:hover,.game-share:hover { color:#caff86; border-color:rgba(183,255,90,.55); background:rgba(8,13,22,.82); }
+        .favorite-toggle[aria-pressed="true"] { color:#ff8ca8; border-color:rgba(255,140,168,.48); }
+        .game-card:focus-visible { outline:3px solid #c5ff7c; outline-offset:4px; }
+        @media(max-width:900px) { .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .game-cover { min-height:165px; } }
+        @media(max-width:620px) { .games-grid { grid-template-columns:minmax(0,1fr); gap:14px; } .game-cover { min-height:190px; } .game-card-content { padding:0 18px 16px; } .game-footer { margin:0 18px; } }
+        @media(prefers-reduced-motion:reduce) { .game-card::after { transition:none; } }
+</style>
 </head>
 <body>
 
@@ -1875,9 +1910,9 @@ function gameCover(id) {
 const GAMES_CATALOG = [
     {
         id: 'scrabble',
-        name: 'Scrabble',
+        name: 'Słowne Starcie',
         players: '2 Graczy',
-        desc: 'Gra słowna na planszy 15×15. Układaj wyrazy w jednej linii, zdobywaj punkty i weryfikuj słowa z Sędzią Sporów.',
+        desc: 'Układaj polskie słowa na planszy 15×15, wykorzystuj pola premiowe i zdobywaj punkty za najlepsze zagrania.',
         rules: 'Ułóż co najmniej dwie płytki w jednej linii, a pierwszy wyraz musi przechodzić przez środkowe pole. Pola premiowe mnożą wartość liter lub całego słowa. W razie wątpliwości zgłoś spór.'
     },
     {
@@ -1896,9 +1931,9 @@ const GAMES_CATALOG = [
     },
     {
         id: 'statki',
-        name: 'Bitwa Morska',
+        name: 'Statki',
         players: '2 Graczy',
-        desc: 'Taktyczna potyczka na akwenie 8x8. Precyzyjny ostrzał sektorów przeciwnika do momentu zatopienia całej floty.',
+        desc: 'Namierzaj pola przeciwnika, trafiaj jego okręty i zatop całą flotę, zanim on odnajdzie Twoją.',
         rules: 'Kliknij wybrany sektor na planszy przeciwnika, aby oddać strzał. Trafienie pozwala na kontynuację ostrzału.'
     },
     {
@@ -1917,19 +1952,19 @@ const GAMES_CATALOG = [
     },
     {
         id: 'memory',
-        name: 'Memory',
+        name: 'Pamięć',
         players: '2 Graczy',
-        desc: 'Trening pamięci wzrokowej z wykorzystaniem symboli karcianych i geometrycznych.',
+        desc: 'Odkrywaj karty, zapamiętuj ich położenie i zbieraj pary szybciej niż przeciwnik.',
         rules: 'Odkrywaj po dwie karty w turze. Odnalezienie pary przyznaje punkt i zachowuje kolejkę.'
     },
     {
-        id: 'golf', name:'Golf Party: Turbo Tor', players:'2 graczy',
-        desc:'Kolorowe minigolfy z ruchomymi przeszkodami. Wybierz klasyczny mecz, próbę na czas albo zbijanie piłek rywali.',
+        id: 'golf', name:'Minigolf', players:'2 graczy',
+        desc:'Wbijaj piłkę do dołka jak najmniejszą liczbą uderzeń. Wybierz klasyczny mecz, próbę na czas albo zbijanie piłek rywali.',
         rules:'Przeciągnij od piłki w przeciwnym kierunku, aby ustawić moc i kąt. Klasycznie wygrywa najmniejsza liczba uderzeń; na czas liczy się ukończenie; w trybie zbijania możesz trafić piłkę rywala.'
     },
     {
-        id: 'tower', name:'Icy Tower: Wyścig', players:'2 graczy',
-        desc:'Klasyczna wspinaczka po tej samej wieży. Własny widok po lewej, rywal po prawej. Kto zdobędzie więcej punktów?',
+        id: 'tower', name:'Wieża lodowa', players:'2 graczy',
+        desc:'Wskakuj na kolejne platformy, utrzymuj tempo i wspinaj się wyżej od rywala.',
         rules:'Sterowanie: ← → lub A/D, skok spacją. Rozbiegaj się, odbijaj od platform i wspinaj jak najwyżej. Obaj gracze mają ten sam układ wieży i startują razem.'
     },
     {
@@ -2456,7 +2491,7 @@ const App = {
                 '<button type="button" class="game-share" aria-label="Udostępnij grę" onclick="event.stopPropagation();App.shareGame(\''+g.id+'\')">↗</button>'+
                 '<div class="game-cover game-cover-'+g.id+'" aria-hidden="true">'+gameCover(g.id)+'</div>'+
                 '<div class="game-card-content"><div class="game-card-top"><span class="game-badge">'+g.players+'</span></div><h3 class="game-name">'+g.name+'</h3><p class="game-desc">'+g.desc+'</p></div>'+
-                '<div class="game-footer"><span>Przejdź do gry</span><span aria-hidden="true">↗</span></div></article>';
+                '<div class="game-footer"><span>Zagraj teraz</span><span aria-hidden="true">↗</span></div></article>';
         }).join('');
     },
 
@@ -3995,14 +4030,27 @@ const Engines = {
         return sameRank||run;
     },
     partitionMelds(cards){
+        if(!Array.isArray(cards)||cards.length<3)return null;
         const search=(remaining,groups)=>{
             if(!remaining.length)return groups;
-            for(let size=3;size<=Math.min(4,remaining.length);size++){
+            // Sekwens może mieć dowolną długość (3+); tylko grupy tej samej wartości mają limit 4 kart.
+            for(let size=3;size<=remaining.length;size++){
                 const choose=(start,indices)=>{
-                    if(indices.length===size){const group=indices.map(i=>remaining[i]);if(!this.validMeld(group))return null;const rest=remaining.filter((_,i)=>!indices.includes(i));return search(rest,[...groups,group]);}
-                    for(let i=start;i<remaining.length;i++){const result=choose(i+1,[...indices,i]);if(result)return result;}return null;
+                    if(indices.length===size){
+                        const group=indices.map(i=>remaining[i]);
+                        if(!this.validMeld(group))return null;
+                        const used=new Set(indices);
+                        const rest=remaining.filter((_,i)=>!used.has(i));
+                        return search(rest,[...groups,group]);
+                    }
+                    for(let i=start;i<remaining.length;i++){
+                        const result=choose(i+1,[...indices,i]);
+                        if(result)return result;
+                    }
+                    return null;
                 };
-                const result=choose(0,[]);if(result)return result;
+                const result=choose(0,[]);
+                if(result)return result;
             }
             return null;
         };
@@ -4059,7 +4107,10 @@ const Engines = {
     remikMeld(handIdx,actorIndex){
         if(this.request('remikMeld',{},actorIndex))return;
         const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
-        const indices=[...s.selected[handIdx]].sort((a,b)=>a-b),cards=indices.map(i=>s.hands[handIdx][i]).filter(Boolean);
+        const selectedIndices=Array.isArray(s.selected?.[handIdx])?s.selected[handIdx]:[];
+        if(!selectedIndices.length){App.toast('Zaznacz karty, które chcesz wyłożyć.');return;}
+        const indices=[...selectedIndices].sort((a,b)=>a-b),cards=indices.map(i=>s.hands[handIdx][i]).filter(Boolean);
+        if(cards.length!==indices.length){App.toast('Zaznaczenie zawiera nieprawidłową kartę.');return;}
         const groups=this.partitionMelds(cards);
         if(!groups){App.toast('Zaznaczone karty muszą tworzyć poprawne grupy lub sekwensy po 3–4 karty.');return;}
         const points=cards.reduce((sum,c)=>sum+this.cardPoints(c),0);

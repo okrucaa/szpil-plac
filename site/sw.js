@@ -1,4 +1,4 @@
-const CACHE_NAME = "szpilplac-shell-v3";
+const CACHE_NAME = "szpilplac-shell-v4";
 const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icon.svg", "/scrabble-tiles.js"];
 
 self.addEventListener("message", (event) => {

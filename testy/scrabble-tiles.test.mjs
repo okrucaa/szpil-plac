@@ -53,11 +53,11 @@ test('Polski Scrabble: punktacja uwzględnia cały nowy wyraz, także wcześniej
 test('Polski Scrabble: punktacja uwzględnia dwa słowa krzyżujące się w jednym ruchu', () => {
   const board = Array(121).fill('');
   board[60] = 'A'; board[61] = 'K'; board[50] = 'O'; board[72] = 'T';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'K'}]), 6);
+  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'K'}]), 8);
 });
 
 test('Polski Scrabble: blank zastępujący literę nie daje punktów', () => {
   const board = Array(121).fill('');
   board[60] = 'A'; board[61] = 'Ż';
-  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'Ż',isBlank:true}], [61]), 0);
+  assert.equal(tiles.scoreMove(board, [{cellIdx:61,letter:'Ż',isBlank:true}], [61]), 1);
 });

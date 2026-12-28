@@ -2526,21 +2526,11 @@ const App = {
         }
         this.saveStats();
         const online=window.SzpilplacOnline;
-        if(online?.user&&online?.client){
-            online.client.from('game_results').insert({user_id:online.user.id,game_id:gameId,won:!!won})
-                .then(async({error})=>{
-                    const {data:saved}=await online.client.from('profiles').select('local_stats,local_coins,local_matches').eq('id',online.user.id).single();
-                    if(saved&&profile){
-                        profile.stats=saved.local_stats||profile.stats;
-                        profile.coins=Number(saved.local_coins)||0;
-                        profile.matches=Array.isArray(saved.local_matches)?saved.local_matches.slice(-50):profile.matches;
-                        this.stats={...profile.stats};this.persistProfiles();this.updateStatsUI?.();this.renderProfileHub?.();
-                    }
-                    if(error){this.toast('Serwer odrzucił wynik: '+error.message);return;}
-                    online.refreshRanking?.();
-                });
+        if(online?.user){
+            this.toast('Wynik zapisano lokalnie. Ranking online wstrzymany do czasu uruchomienia weryfikacji serwerowej.');
+        }else{
+            this.toast(won?'Wygrana! +15 żetonów.':'Partia ukończona. +5 żetonów.');
         }
-        this.toast(won?'Wygrana! +15 żetonów.':'Partia ukończona. +5 żetonów.');
         return true;
     },
 

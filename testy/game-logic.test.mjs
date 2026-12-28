@@ -54,6 +54,9 @@ const arcade = new Function('Arena', 'App', 'Net', 'return ({' + nextRoundSource
 
 const bingoWinnerSource = extractFunction(html, '    winningBingoPlayer()');
 const bingo = new Function('return ({' + bingoWinnerSource + '})')();
+const finishGolfSource = extractFunction(html, '    finishGolfMatch(){');
+const finishTowerSource = extractFunction(html, '    finishTowerMatch(){');
+const arcadeResults = new Function('Arena', 'App', 'return ({' + finishGolfSource + ',' + finishTowerSource + '})')(Arena, App);
 
 test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
   for (let round = 0; round < 40; round++) {
@@ -233,4 +236,24 @@ test('Bitwa Morska: dziesiąte trafienie kończy partię', () => {
   ship.shipFire(1,9,0);
   assert.equal(Arena.state.winner,1);
   assert.ok(events.includes('win'));
+});
+
+test('Golf Party: remis wskazuje remis po równej liczbie uderzeń', () => {
+  Arena.state={finished:false,winner:null,players:[{done:true,score:4,shots:4},{done:true,score:4,shots:4}]};
+  arcadeResults.finishGolfMatch();
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,'Remis');
+});
+
+test('Golf Party: mniej uderzeń wyznacza zwycięzcę', () => {
+  Arena.state={finished:false,winner:null,players:[{done:true,score:3,shots:3},{done:true,score:5,shots:5}]};
+  arcadeResults.finishGolfMatch();
+  assert.equal(Arena.state.winner,0);
+});
+
+test('Icy Tower: większy wynik wieży wyznacza zwycięzcę', () => {
+  Arena.state={finished:false,winner:null,players:[{score:250},{score:180}]};
+  arcadeResults.finishTowerMatch();
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,0);
 });

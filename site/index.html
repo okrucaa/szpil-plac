@@ -2558,9 +2558,9 @@ const Arena = {
 
     initGameState(id) {
         if (id === 'golf') {
-            this.state = { mode:'classic', holes:3, hole:1, started:false, finished:false, players:[{x:0.14,y:0.78,vx:0,vy:0,shots:0,done:false,score:0},{x:0.14,y:0.78,vx:0,vy:0,shots:0,done:false,score:0}], seed:Math.floor(Math.random()*999999), time:0 };
+            this.state = { mode:'classic', holes:3, hole:1, started:false, finished:false, winner:null, players:[{x:0.14,y:0.78,vx:0,vy:0,shots:0,done:false,score:0},{x:0.14,y:0.78,vx:0,vy:0,shots:0,done:false,score:0}], seed:Math.floor(Math.random()*999999), time:0 };
         } else if (id === 'tower') {
-            this.state = { mode:'classic', round:1, rounds:1, started:false, finished:false, seed:Math.floor(Math.random()*999999), time:0, players:[{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false},{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}] };
+            this.state = { mode:'classic', round:1, rounds:1, started:false, finished:false, winner:null, seed:Math.floor(Math.random()*999999), time:0, players:[{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false},{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}] };
         } else if (id === 'musicbingo') {
             this.state = {};
         } else if (id === 'ttt') {
@@ -2788,6 +2788,7 @@ const Arcade = {
         if(id==='golf') Arena.state.mode=mode, Arena.state.holes=holes;
         else Arena.state.mode=mode, Arena.state.rounds=holes, Arena.state.round=1;
         Arena.state.started=true; Arena.state.finished=false; Arena.state.time=0;
+        Arena.state.winner=null;
         Arena.state.players.forEach(p=>{ if(id==='golf') Object.assign(p,{x:.14,y:.78,vx:0,vy:0,shots:0,done:false,score:0}); else Object.assign(p,{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}); });
         Arena.state.startedAt=Date.now(); Arena.state.seed=Math.floor(Math.random()*999999); Arena.sync(); Arena.render(); this.start();
     },
@@ -2818,8 +2819,8 @@ const Arcade = {
         if(Arena.currentGameId==='golf'){
             s.players.forEach(p=>{if(p.done)return;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60); if(p.x<.04||p.x>.96){p.vx*=-.75;p.x=Math.max(.04,Math.min(.96,p.x))}if(p.y<.10||p.y>.84){p.vy*=-.7;p.y=Math.max(.10,Math.min(.84,p.y))} if(p.x>.87&&p.y>.65){p.done=true;p.score+=p.shots} });
             if(s.mode==='knock'){const a=s.players[0],b=s.players[1];if(Math.hypot(a.x-b.x,a.y-b.y)<.045&&Math.hypot(a.vx,a.vy)>.2){b.x=Math.min(.94,b.x+.09);b.y=Math.min(.84,b.y+.035)}}
-            if(s.mode==='time'&&s.time>=90)s.finished=true;
-            if(s.players.every(p=>p.done))s.finished=true;
+            if(s.mode==='time'&&s.time>=90)this.finishGolfMatch();
+            if(s.players.every(p=>p.done))this.finishGolfMatch();
         }else{
             const platforms=this.platforms(s.seed);
             s.players.forEach((p,i)=>{if(!p.alive)return;p.vx=p.dir*.24;p.x+=p.vx*dt;p.x=Math.max(.08,Math.min(.92,p.x));p.vy+=.72*dt;p.y+=p.vy*dt;
@@ -2827,7 +2828,7 @@ const Arcade = {
                 const oldY=p.y-p.vy*dt; platforms.forEach(pl=>{if(p.vy>0&&oldY<=pl.y&&p.y>=pl.y&&p.x>pl.x-.09&&p.x<pl.x+.09){p.y=pl.y;p.vy=-.50;if(Math.abs(p.vx)>.12)p.score+=10}});
                 if(p.y<.55){const lift=.55-p.y;p.height+=lift*1000;p.score+=Math.floor(lift*100);p.y=.55}
                 if(p.y>1.08){p.alive=false;p.score=Math.floor(p.height)}
-            });if(s.players.every(p=>!p.alive))s.finished=true;
+            });if(s.players.every(p=>!p.alive))this.finishTowerMatch();
         }
         if(Net.isHost&&Net.connections.length&&performance.now()-this.lastSync>140){this.lastSync=performance.now();Arena.sync()}
     },
@@ -2852,7 +2853,7 @@ const Arcade = {
             ctx.fillStyle='#101a1b';ctx.beginPath();ctx.ellipse(goalX,goalY+5,13,6,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e8e4d8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(goalX,goalY);ctx.lineTo(goalX,goalY-47);ctx.stroke();ctx.fillStyle='#d67d68';ctx.beginPath();ctx.moveTo(goalX+2,goalY-46);ctx.lineTo(goalX+32,goalY-39);ctx.lineTo(goalX+2,goalY-30);ctx.fill();
             ctx.fillStyle='#d7decf';ctx.font='600 11px sans-serif';ctx.fillText(`COURSE 0${s.hole||1}`,16,23);ctx.fillStyle='#a5b7a6';ctx.font='10px sans-serif';ctx.fillText('SZPIL LINKS  •  PAR 3',16,39);
             s.players.forEach((p,i)=>{const x=p.x*w,y=p.y*h;if(i===this.playerIndex()&&this.pointer){ctx.strokeStyle='#d6ffb5aa';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(this.pointer.x*w,this.pointer.y*h);ctx.stroke();ctx.setLineDash([])}ctx.fillStyle='#08111166';ctx.beginPath();ctx.ellipse(x+2,y+5,12,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=i?'#e98486':'#eaf1dc';ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle=i?'#542f3a':'#677b67';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=i?'#fff':'#304234';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i?'2':'1',x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'});
-            const score=document.getElementById('arc-score'),lead=document.getElementById('arc-lead');if(score)score.textContent=`DOŁEK ${s.hole}/${s.holes}${s.finished?' • KONIEC':''}`;if(lead)lead.textContent=`TY ${s.players[this.playerIndex()].shots} | RYWAL ${s.players[1-this.playerIndex()].shots}${s.finished?' • '+(s.players[0].shots<=s.players[1].shots?'GOSPODARZ WYGRYWA':'GOŚĆ WYGRYWA'):''}`;
+            const score=document.getElementById('arc-score'),lead=document.getElementById('arc-lead');if(score)score.textContent=`DOŁEK ${s.hole}/${s.holes}${s.finished?' • KONIEC':''}`;if(lead)lead.textContent=`TY ${s.players[this.playerIndex()].shots} | RYWAL ${s.players[1-this.playerIndex()].shots}${s.finished?' • '+(s.winner==='Remis'?'REMIS':(s.winner===this.playerIndex()?`TY WYGRYWASZ`:'RYWAL WYGRYWA')):''}`;
         }else{
             const canvases=[document.getElementById('tower-me-canvas'),document.getElementById('tower-them-canvas')];
             canvases.forEach((c,j)=>{if(!c)return;const out=fit(c);if(!out)return;const{ctx,w,h}=out;const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#18273a');grad.addColorStop(.55,'#26364a');grad.addColorStop(1,'#111a28');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
@@ -2866,8 +2867,23 @@ const Arcade = {
             });const a=document.getElementById('tower-me'),b=document.getElementById('tower-them'),m=document.getElementById('tower-mode');if(a)a.textContent=`TY: ${s.players[this.playerIndex()].score} pkt`;if(b)b.textContent=`RYWAL: ${s.players[1-this.playerIndex()].score} pkt`;if(m)m.textContent=s.finished?(s.players[0].score>=s.players[1].score?'GOSPODARZ WYGRYWA':'GOŚĆ WYGRYWA'):`WYSOKOŚĆ ${Math.floor(s.players[this.playerIndex()].height)} • ${Math.floor(s.time)}s`;
         }
     },
-    nextHole(){const s=Arena.state;if(Net.roomCode&&!Net.isHost){App.toast('Następny dołek uruchamia gospodarz.');return}if(!s.finished)return;if(s.hole>=s.holes){App.toast('Mecz zakończony — uruchom rewanż!');return}s.hole++;s.finished=false;s.players.forEach(p=>Object.assign(p,{x:.14,y:.78,vx:0,vy:0,shots:0,done:false}));Arena.sync();Arena.render()},
-    nextRound(){const s=Arena.state;if(Net.roomCode&&!Net.isHost){App.toast('Następną rundę uruchamia gospodarz.');return}if(!s.finished)return;if(s.round>=s.rounds){Arena.restartGame();return}s.round++;s.seed=Math.floor(Math.random()*999999);s.finished=false;s.time=0;s.players.forEach(p=>Object.assign(p,{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}));Arena.sync();Arena.render()}
+    finishGolfMatch(){
+        const s=Arena.state;if(!s||s.finished&&s.winner)return;
+        s.finished=true;
+        const totals=s.players.map(p=>p.done?(p.score||p.shots||0):(p.shots||0));
+        s.winner=totals[0]===totals[1]?'Remis':(totals[0]<totals[1]?0:1);
+        App.recordMatch(s.winner===0);
+        Arena.sync();Arena.render();
+    },
+    finishTowerMatch(){
+        const s=Arena.state;if(!s||s.finished&&s.winner)return;
+        s.finished=true;
+        s.winner=s.players[0].score===s.players[1].score?'Remis':(s.players[0].score>s.players[1].score?0:1);
+        App.recordMatch(s.winner===0);
+        Arena.sync();Arena.render();
+    },
+    nextHole(){const s=Arena.state;if(Net.roomCode&&!Net.isHost){App.toast('Następny dołek uruchamia gospodarz.');return}if(!s.finished)return;if(s.hole>=s.holes){App.toast('Mecz zakończony — uruchom rewanż!');return}s.hole++;s.finished=false;s.winner=null;s.players.forEach(p=>Object.assign(p,{x:.14,y:.78,vx:0,vy:0,shots:0,done:false}));Arena.sync();Arena.render()},
+    nextRound(){const s=Arena.state;if(Net.roomCode&&!Net.isHost){App.toast('Następną rundę uruchamia gospodarz.');return}if(!s.finished)return;if(s.round>=s.rounds){Arena.restartGame();return}s.round++;s.seed=Math.floor(Math.random()*999999);s.finished=false;s.winner=null;s.time=0;s.players.forEach(p=>Object.assign(p,{x:.5,y:.88,vx:0,vy:0,score:0,height:0,alive:true,dir:0,jump:false}));Arena.sync();Arena.render()}
 };
 
 window.addEventListener('keydown',e=>{if(Arena.currentGameId==='tower'&&e.code==='Space')e.preventDefault()});

@@ -453,7 +453,6 @@
         .games-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:20px; }
         .game-card { padding:0; border-radius:16px; background:#111624; border-color:#30394a; box-shadow:0 12px 30px #03050a55; }
         .game-card:hover { border-color:#a9ef72; background:#151c2a; box-shadow:0 18px 38px #03050a88; }
-        .game-card > div:first-child { padding:0 20px 18px; }
         .game-cover { height:168px; position:relative; overflow:hidden; display:grid; place-items:center; isolation:isolate; border-bottom:1px solid #ffffff1a; background:#171d29; }
         .game-cover::before,.game-cover::after { content:""; position:absolute; pointer-events:none; }
         .game-cover::before { inset:0; z-index:-1; background:linear-gradient(135deg,#ffffff0b,transparent 58%),radial-gradient(ellipse at 70% 20%,#ffffff18,transparent 46%); }
@@ -1262,12 +1261,6 @@
             content:""; position:absolute; z-index:0; inset:auto 0 0; height:48%;
             background:linear-gradient(0deg,rgba(7,10,17,.36),transparent); pointer-events:none;
         }
-        .game-cover svg {
-            position:relative; z-index:1; width:min(88%,510px); height:88%; max-height:205px;
-            filter:drop-shadow(0 16px 22px rgba(0,0,0,.38));
-            transform:scale(1.02); transition:transform .35s cubic-bezier(.2,.8,.2,1);
-        }
-        .game-card:hover .game-cover svg { transform:scale(1.07) translateY(-2px); }
         .cover-stamp {
             z-index:2; right:16px; bottom:13px; padding:5px 8px;
             border:1px solid rgba(255,255,255,.18); border-radius:7px;
@@ -1512,7 +1505,6 @@
             .section-header { align-items: flex-start; flex-direction: column; gap: 6px; margin: 30px 0 16px; }
             .section-title { font-size: 23px; }
             .games-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
-            .game-card { min-width: 0; padding: 18px; }
         }
         @media (max-width: 380px) {
             .app-shell { padding-left: 12px; padding-right: 12px; }

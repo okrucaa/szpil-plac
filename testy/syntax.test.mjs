@@ -33,7 +33,7 @@ test('PWA: manifest jest poprawnym JSON-em i ma podstawowe pola',()=>{
 test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/SKIP_WAITING/);
-  assert.match(sw,/szpilplac-shell-v7/);
+  assert.match(sw,/szpilplac-shell-v8/);
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });
@@ -174,3 +174,12 @@ test('Konto online: Supabase importuje lokalny profil tylko raz i odtwarza go po
   assert.match(html,/global_leaderboard/);
 });
 
+
+
+test('Sklep online: zakup i wyposażenie dodatków korzysta z bezpiecznych operacji serwera',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/rpc\(method,\{p_cosmetic_id:id\}\)/);
+  assert.match(html,/purchase_cosmetic/);
+  assert.match(html,/equip_cosmetic/);
+  assert.match(html,/async buyCosmetic\(id\)/);
+});

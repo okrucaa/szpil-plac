@@ -1465,6 +1465,49 @@
         body.cosmetic-ruby .profile-avatar { border-color:#fb7185; color:#fda4af; box-shadow:0 0 22px #e11d4844; }
         body.cosmetic-royal .profile-avatar { border-color:#facc15; color:#fde68a; box-shadow:0 0 24px #eab30855; }
         .cosmetic-item button:disabled { opacity:.55; cursor:default; }
+
+        /* Uporządkowany układ na telefonach */
+        @media (max-width: 600px) {
+            .app-shell {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+                padding-bottom: max(88px, env(safe-area-inset-bottom));
+            }
+            header {
+                align-items: center;
+                padding: 18px 0 16px;
+                gap: 10px;
+            }
+            .brand { min-width: 0; flex-wrap: wrap; gap: 4px 10px; }
+            .brand-title { font-size: 24px; letter-spacing: .04em; }
+            .brand-subtitle { font-size: 9px; letter-spacing: .13em; }
+            .header-controls { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+            .hero-section { padding: 28px 0 24px; gap: 22px; }
+            .hero-title { font-size: clamp(32px, 9vw, 42px); line-height: 1.08; overflow-wrap: anywhere; }
+            .hero-desc { font-size: 14px; line-height: 1.6; }
+            .session-panel { min-width: 0; padding: 16px; }
+            .panel-label { gap: 8px; font-size: 10px; letter-spacing: .12em; }
+            .profile-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+            .profile-row input { width: 100%; min-width: 0; }
+            .profile-row button { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+            .room-actions { grid-template-columns: minmax(0,1fr); gap: 10px; }
+            .room-actions > * { min-width: 0; }
+            .room-actions .btn { width: 100%; min-height: 44px; }
+            .join-box { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+            .join-box input { width: 100%; min-width: 0; }
+            .join-box button { white-space: nowrap; }
+            .section-header { align-items: flex-start; flex-direction: column; gap: 6px; margin: 30px 0 16px; }
+            .section-title { font-size: 23px; }
+            .games-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+            .game-card { min-width: 0; padding: 18px; }
+        }
+        @media (max-width: 380px) {
+            .app-shell { padding-left: 12px; padding-right: 12px; }
+            .profile-row { grid-template-columns: minmax(0,1fr); }
+            .profile-row button { width: 100%; }
+            .session-panel { padding: 13px; }
+            .hero-title { font-size: 32px; }
+        }
     </style>
 </head>
 <body>

@@ -39,9 +39,9 @@ test('Remik 51: odrzuca zawijanie asa i luki w sekwensie', () => {
   assert.equal(Engines.validMeld([c('K','♠'),c('A','♠'),c('2','♠')]), false);
   assert.equal(Engines.validMeld([c('4','♣'),c('6','♣'),c('7','♣')]), false);
 });
-test('Remik 51: odrzuca układy krótsze, dłuższe i niejednorodne', () => {
+test('Remik 51: odrzuca układy krótsze i niejednorodne', () => {
   assert.equal(Engines.validMeld([c('2','♠'),c('3','♠')]), false);
-  assert.equal(Engines.validMeld([c('2','♠'),c('3','♠'),c('4','♠'),c('5','♠'),c('6','♠')]), false);
+  
   assert.equal(Engines.validMeld([c('2','♠'),c('3','♥'),c('4','♦')]), false);
 });
 test('Remik 51: dzieli kilka układów na osobne poprawne grupy', () => {

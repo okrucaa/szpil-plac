@@ -1,0 +1,23 @@
+name: Testy logiki i TURN
+on:
+  push:
+    branches:
+      - szpilplac/modernizacja-robocza
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-turn-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+      - name: Skonfiguruj Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Uruchom testy rzeczywistego kodu TURN
+        run: node --test testy/turn-worker.test.mjs

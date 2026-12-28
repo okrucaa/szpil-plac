@@ -97,3 +97,15 @@ test('SEO: strona ma kanoniczny adres i metadane udostępniania',()=>{
   assert.match(html,/property="og:title"/);
   assert.match(html,/name="robots" content="index,follow"/);
 });
+
+
+test('SEO i bezpieczeństwo: opublikowane są mapa strony, robots i nagłówki',()=>{
+  const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+  const robots=fs.readFileSync(path.join(root,'robots.txt'),'utf8');
+  const headers=fs.readFileSync(path.join(root,'_headers'),'utf8');
+  assert.match(sitemap,/<loc>https:\/\/szpilplac\.pages\.dev\//);
+  assert.match(robots,/Sitemap: https:\/\/szpilplac\.pages\.dev\/sitemap\.xml/);
+  assert.match(headers,/X-Content-Type-Options: nosniff/);
+  assert.match(headers,/Referrer-Policy: strict-origin-when-cross-origin/);
+  assert.doesNotMatch(headers,/microphone=\(\)/,'Dyktowanie głosowe nie może być blokowane');
+});

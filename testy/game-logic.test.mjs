@@ -34,6 +34,7 @@ const generateShipFleet = new Function(fleetSource + '\nreturn generateShipFleet
 const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');
 const memSource = extractBetween('memFlip(idx, actorIndex) {', '\n    hangmanGuess(letter, actorIndex) {');
 const hangSource = extractBetween('hangmanGuess(letter, actorIndex) {', '\n    shipFire(attacker, idx, actorIndex) {');
+const shipSource = extractBetween('shipFire(attacker, idx, actorIndex) {', '\n    cardPlay(handIdx, cardIdx, actorIndex) {');
 const events = [];
 const Arena = { state: null, sync() { events.push('sync'); }, render() { events.push('render'); } };
 const App = { recordMatch(win) { events.push(win ? 'win' : 'loss'); }, toast(message) { events.push(message); } };
@@ -45,6 +46,7 @@ mem.request = () => false;
 mem.actorForTurn = turn => turn;
 const hang = new Function('Arena', 'App', 'return ({' + hangSource + '})')(Arena, App);
 hang.request = () => false;
+const ship = new Function('Arena', 'App', 'Net', 'return ({request(){return false},' + shipSource + '})')(Arena, App, {roomCode:false,isHost:true});
 
 const nextRoundSource = extractFunction(html, '    nextRound(){');
 const arcadeNet = {roomCode:true,isHost:false};
@@ -205,4 +207,30 @@ test('Bingo: remis punktowy nie wybiera arbitralnego zwycięzcy', () => {
 test('Bingo: pojedynczy najwyższy wynik wyznacza zwycięzcę', () => {
   bingo.bingo={scores:{host:3,guest:1}};
   assert.equal(bingo.winningBingoPlayer(),'host');
+});
+
+test('Bitwa Morska: trafienie zmienia pole i nie kończy ruchu przeciwnika', () => {
+  Arena.state={winner:null,turn:1,p1Grid:Array(64).fill(0),p2Grid:Array(64).fill(0),p1Shots:Array(64).fill(null),p2Shots:Array(64).fill(null)};
+  Arena.state.p2Grid[10]=1;
+  events.length=0;
+  ship.shipFire(1,10,0);
+  assert.equal(Arena.state.p2Shots[10],'hit');
+  assert.equal(Arena.state.winner,null);
+  assert.ok(events.includes('sync'));
+});
+
+test('Bitwa Morska: pudło przekazuje kolejkę przeciwnikowi', () => {
+  Arena.state={winner:null,turn:1,p1Grid:Array(64).fill(0),p2Grid:Array(64).fill(0),p1Shots:Array(64).fill(null),p2Shots:Array(64).fill(null)};
+  ship.shipFire(1,20,0);
+  assert.equal(Arena.state.p2Shots[20],'miss');
+  assert.equal(Arena.state.turn,2);
+});
+
+test('Bitwa Morska: dziesiąte trafienie kończy partię', () => {
+  Arena.state={winner:null,turn:1,p1Grid:Array(64).fill(0),p2Grid:Array(64).fill(0),p1Shots:Array(64).fill(null),p2Shots:Array(64).fill(null)};
+  Arena.state.p2Grid.fill(1,0,10);
+  Arena.state.p2Shots.fill('hit',0,9);
+  ship.shipFire(1,9,0);
+  assert.equal(Arena.state.winner,1);
+  assert.ok(events.includes('win'));
 });

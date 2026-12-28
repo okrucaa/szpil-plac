@@ -40,7 +40,8 @@ Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncz
 
 ## ETAP D - Pozostałe gry
 Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi etapami.
-- [~] W trakcie pracy. Bitwa Morska: pełna mechanika, zwycięstwo i nowe rozdanie.
+- Ukończone i zweryfikowane. Bitwa Morska: 10 pól floty, trafienie/pudło, kolejka i dziesiąte trafienie kończące partię.
+- Weryfikacja: `node --test testy/game-logic.test.mjs testy/catalog.test.mjs` - testy logiki i katalogu zaliczone; testy realnego multiplayer z odległymi klientami pozostają do wykonania.
 - Ukończone i zweryfikowane. Wisielec: koniec rundy i blokada liter.
 - Ukończone i zweryfikowane. Kółko i Krzyżyk: ruchy, błąd, zwycięstwo i remis.
 - Ukończone i zweryfikowane. Memory: wynik, remis i blokada po zakończeniu.

@@ -82,3 +82,8 @@ test('Remik 51: po wyczerpaniu talii odtwarza stos zrzutu poza wierzchnią kart�
  assert.equal(Arena.state.hands[0].length,1);assert.equal(Arena.state.hands[0][0].r,'3');
  assert.equal(Arena.state.discard.length,1);assert.equal(Arena.state.discard[0].r,'4');
 });
+
+test('Remik 51: sekwens można rozszerzyć powyżej czterech kart, ale grupa ma maksymalnie cztery',()=>{
+ assert.equal(Engines.validMeld([c('4','♠'),c('5','♠'),c('6','♠'),c('7','♠'),c('8','♠')]),true);
+ assert.equal(Engines.validMeld([c('7','♠'),c('7','♥'),c('7','♦'),c('7','♣'),c('7','♠')]),false);
+});

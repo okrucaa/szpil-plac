@@ -3,7 +3,7 @@
 Stan: 28.12.2026  
 Repozytorium: https://github.com/okrucaa/szpil-plac  
 Gałąź: `okrucaa-remik-51-target-meld`
-Ostatnia zmiana kodu: `9b8ac2a` — dowolna wymiana płytek Scrabble
+Ostatnia zmiana kodu: `46ef24f` — PWA offline i aktualizacja Service Workera
 
 ## Bezpieczeństwo
 - `main` nietknięta.
@@ -33,6 +33,13 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Testy Remika i składni: 21 zaliczonych. Nie wykonano testów w przeglądarce ani testów dwóch klientów.
 - Nie potwierdzono pełnej zgodności z konkretnym regulaminem turniejowym Remika 51.
 
+### PWA i aktualizacje
+- Dodano wykrywanie utraty i przywrócenia połączenia z komunikatem w interfejsie.
+- Dodano informację o dostępnej nowej wersji oraz przycisk aktywującej aktualizacji Service Workera.
+- Service Worker został podniesiony do `szpilplac-shell-v3`.
+- Zasoby lokalne używają aktualizacji w tle z zapasem buforowanego wariantu offline.
+- Dodano test sprawdzający mechanizm `SKIP_WAITING`, wersję pamięci podręcznej i aktualizację zasobów w tle.
+
 ### Testy
 - `testy/scrabble-tiles.test.mjs`
 - `testy/makao-scrabble.test.mjs`
@@ -44,6 +51,8 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 - Wszystkie są włączone do GitHub Actions.
 
 ### Dodatkowe testy i ograniczenia po ostatniej zmianie
+- 28.12.2026: pełny zestaw `node --test testy/*.test.mjs` — 69/69 testów zaliczonych.
+- Naprawiono parser testu generatora floty; test potwierdził 10 pól i cztery jednostki o długościach 4, 3, 2, 1 bez stykania się.
 - Scrabble: testy cofania, pasowania, wymiany całej podstawki i dowolnie wybranych płytek, zbyt małego worka, pustego wyboru, odznaczania oraz mapowania akcji multiplayer przechodzą.
 - 28.12.2026: `node --test testy/makao-scrabble.test.mjs testy/scrabble-tiles.test.mjs testy/syntax.test.mjs` — 31/31 testów zaliczonych.
 - Remik 51: testy dokładania do układu, odrzucania niepasującej karty i odtwarzania talii przechodzą.
@@ -55,7 +64,7 @@ Przebieg [52224980484](https://github.com/okrucaa/szpil-plac/actions/runs/522249
 3. Makao: brak deklaracji „Makao” i kary za brak deklaracji; wariant reguł wymaga zatwierdzenia przez właściciela.
 4. Multiplayer: testy rzeczywistych klientów, autorytatywna walidacja akcji po stronie hosta, odporność na błędne komunikaty i ponowne łączenie.
 5. TURN: domeny CORS i sekrety muszą zostać sprawdzone w Cloudflare; brak dostępu do panelu z tej sesji.
-6. PWA, offline, urządzenia mobilne i test wizualny nie zostały potwierdzone.
+6. PWA i Service Worker mają kontrolę składni oraz testy, ale instalacja, aktualizacja i tryb offline na prawdziwej domenie oraz urządzeniach mobilnych nie zostały potwierdzone wizualnie.
 7. PNG nie ma w repo; 11 grafik SVG istnieje i jest sprawdzanych testem plików.
 8. Nie wdrażać produkcji bez jawnej zgody właściciela.
 

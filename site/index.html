@@ -1733,6 +1733,12 @@
                 @media(max-width:620px){.szp-report-form button{width:100%}}
             </style>
         </section>
+        <section id="szp-admin-reports" class="szp-faq" hidden aria-labelledby="szp-admin-title">
+          <div class="szp-faq-head"><div><span class="szp-faq-kicker">STREFA ADMINISTRATORA</span><h2 id="szp-admin-title">Zgłoszenia graczy</h2><p class="szp-faq-intro">Prywatna lista zgłoszeń i analiz AI. Dostęp wyłącznie dla kont z uprawnieniem administratora.</p></div></div>
+          <div class="szp-admin-tools"><label for="szp-admin-filter">Pokaż:</label><select id="szp-admin-filter"><option value="all">Wszystkie</option><option value="new">Nowe</option><option value="critical">Krytyczne</option><option value="high">Wysoki priorytet</option><option value="normal">Zwykłe</option><option value="low">Niski priorytet</option><option value="unanalyzed">Bez analizy AI</option></select><button class="btn btn-sm" id="szp-admin-refresh" type="button">Odśwież</button></div>
+          <p id="szp-admin-status" class="szp-muted" role="status">Ładowanie…</p><div id="szp-admin-list" class="szp-admin-list"></div>
+          <style>.szp-admin-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.szp-admin-tools select{background:#090e17;color:#fff;border:1px solid #394457;border-radius:8px;padding:9px}.szp-admin-list{display:grid;gap:12px}.szp-admin-item{border:1px solid #394457;border-radius:12px;padding:14px;background:#0b111c}.szp-admin-item h3{margin:0 0 8px;font-size:15px}.szp-admin-item p{margin:6px 0;color:#c5ccda;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.szp-admin-meta{color:#8e9aab!important;font-size:11px!important}.szp-admin-priority{color:#d7b777;font-weight:700}</style>
+        </section>
         </section>
     </main>
 
@@ -4323,7 +4329,35 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
   say(importedNow?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
   await ranking();
+  const adminPanel=document.getElementById('szp-admin-reports');
+  const isAdmin=user.app_metadata?.role==='admin';
+  adminPanel.hidden=!isAdmin;
+  if(isAdmin)await loadAdminReports();
  }
+ async function loadAdminReports(){
+  const status=document.getElementById('szp-admin-status'),list=document.getElementById('szp-admin-list');
+  status.textContent='Pobieranie zgłoszeń…';list.replaceChildren();
+  const {data,error}=await supabase.from('bug_reports').select('id,category,description,contact_email,page_url,user_agent,device_info,status,created_at,ai_summary,ai_category,ai_priority,ai_suggested_action,ai_analyzed_at').order('created_at',{ascending:false}).limit(100);
+  if(error){status.textContent='Nie udało się pobrać zgłoszeń. Sprawdź uprawnienia administratora.';return}
+  window.__szpAdminReports=data||[];
+  renderAdminReports();
+ }
+ function renderAdminReports(){
+  const list=document.getElementById('szp-admin-list'),status=document.getElementById('szp-admin-status'),filter=document.getElementById('szp-admin-filter').value;
+  const reports=(window.__szpAdminReports||[]).filter(r=>filter==='all'||filter==='unanalyzed'&&!r.ai_analyzed_at||filter==='critical'&&r.ai_priority==='critical'||filter==='high'&&r.ai_priority==='high'||filter==='normal'&&r.ai_priority==='normal'||filter==='low'&&r.ai_priority==='low'||filter==='new'&&r.status==='new');
+  list.replaceChildren();status.textContent='Zgłoszenia: '+reports.length+' (wyświetlam maksymalnie 100 najnowszych).';
+  for(const r of reports){
+   const card=document.createElement('article');card.className='szp-admin-item';
+   const title=document.createElement('h3');title.textContent=(r.ai_priority?('['+r.ai_priority.toUpperCase()+'] '):'[BEZ ANALIZY] ')+r.category+' — '+new Date(r.created_at).toLocaleString('pl-PL');card.append(title);
+   const desc=document.createElement('p');desc.textContent=r.description;card.append(desc);
+   const summary=document.createElement('p');summary.textContent=r.ai_summary?'Analiza AI: '+r.ai_summary:'Analiza AI: brak';card.append(summary);
+   const action=document.createElement('p');action.textContent=r.ai_suggested_action?'Proponowane działanie: '+r.ai_suggested_action:'';card.append(action);
+   const meta=document.createElement('p');meta.className='szp-admin-meta';meta.textContent='Kategoria AI: '+(r.ai_category||'—')+' · Priorytet: '+(r.ai_priority||'—')+' · Urządzenie: '+(r.device_info?.device||'—')+' · Przeglądarka: '+(r.device_info?.browser||'—')+' · System: '+(r.device_info?.platform||'—')+' · Strona: '+(r.page_url||'—')+' · Kontakt: '+(r.contact_email||'brak');card.append(meta);
+   list.append(card);
+  }
+ }
+ document.getElementById('szp-admin-refresh').addEventListener('click',loadAdminReports);
+ document.getElementById('szp-admin-filter').addEventListener('change',renderAdminReports);
  document.getElementById('szp-auth-form').addEventListener('submit',async e=>{
   e.preventDefault();const email=document.getElementById('szp-email').value.trim(),password=document.getElementById('szp-password').value;
   say('Logowanie…');const {data,error}=await supabase.auth.signInWithPassword({email,password});

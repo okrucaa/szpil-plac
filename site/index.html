@@ -1926,6 +1926,7 @@ const FairPlay = {
 
 const PwaStatus = {
     waitingWorker:null,
+    deferredPrompt:null,
     init(){
         const banner=document.getElementById('pwa-status');
         const text=document.getElementById('pwa-status-text');
@@ -1939,7 +1940,31 @@ const PwaStatus = {
         window.addEventListener('offline',update);
         window.addEventListener('online',update);
         update();
-        action.addEventListener('click',()=>{if(this.waitingWorker)this.waitingWorker.postMessage({type:'SKIP_WAITING'});});
+        action.addEventListener('click',async()=>{
+            if(this.waitingWorker){this.waitingWorker.postMessage({type:'SKIP_WAITING'});return;}
+            if(this.deferredPrompt){
+                this.deferredPrompt.prompt();
+                await this.deferredPrompt.userChoice;
+                this.deferredPrompt=null;
+                banner.classList.remove('visible');
+                action.hidden=true;
+            }
+        });
+        window.addEventListener('beforeinstallprompt',(event)=>{
+            event.preventDefault();
+            this.deferredPrompt=event;
+            banner.classList.add('visible');
+            banner.classList.remove('offline');
+            text.textContent='Zainstaluj Szpilplac na urządzeniu';
+            action.hidden=false;
+            action.textContent='Zainstaluj';
+        });
+        window.addEventListener('appinstalled',()=>{
+            this.deferredPrompt=null;
+            banner.classList.remove('visible');
+            action.hidden=true;
+            action.textContent='Odśwież';
+        });
         navigator.serviceWorker?.addEventListener('controllerchange',()=>location.reload());
     },
     updateAvailable(worker){
@@ -1951,6 +1976,7 @@ const PwaStatus = {
         banner.classList.remove('offline');
         text.textContent='Dostępna jest nowa wersja Szpilplac';
         action.hidden=false;
+        action.textContent='Odśwież';
     }
 };
 

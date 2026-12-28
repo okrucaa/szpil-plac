@@ -37,3 +37,10 @@ test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()
   assert.match(sw,/network = fetch/);
   assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });
+
+test('PWA: interfejs obsługuje zdarzenie instalacji i zakończenie instalacji',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/beforeinstallprompt/);
+  assert.match(html,/appinstalled/);
+  assert.match(html,/Zainstaluj Szpilplac na urządzeniu/);
+});

@@ -1548,9 +1548,9 @@
                     <div class="music-foot">Strumień z <a href="https://archive.org/details/audio" target="_blank" rel="noopener">Internet Archive</a>. <a id="music-youtube" href="https://www.youtube.com/results?search_query=music" target="_blank" rel="noopener">Szukaj w YouTube ↗</a></div>
                 </section>
             </div>
-            <div class="status-pill">
+            <div class="status-pill" id="net-status" hidden aria-live="polite">
                 <span class="status-dot" id="net-dot"></span>
-                <span id="net-label">Online · graj ze znajomymi</span>
+                <span id="net-label">Połączenie z pokojem</span>
             </div>
         </div>
     </header>
@@ -2772,8 +2772,10 @@ const Net = {
     },
 
     setStatus(state, text) {
+        const pill = document.getElementById('net-status');
         const dot = document.getElementById('net-dot');
         const label = document.getElementById('net-label');
+        if (pill) pill.hidden = false;
         dot.className = 'status-dot ' + state;
         label.textContent = text;
     },

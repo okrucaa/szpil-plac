@@ -1713,6 +1713,26 @@
                 </div>
             </div>
             <p class="szp-faq-note"><strong>Ważne:</strong> Szpilplac rozwija się etapami. Funkcje opisane jako docelowe nie oznaczają, że każda z nich jest już aktywna. Na dziś nowe wyniki nie są dopisywane do rankingu globalnego, dopóki nie zostanie wdrożona niezależna weryfikacja serwerowa.</p>
+        <section id="szp-bug-report" class="szp-faq" aria-labelledby="szp-report-title">
+            <div class="szp-faq-head">
+                <div><span class="szp-faq-kicker">POMÓŻ NAM ROZWIJAĆ SZPILPLAC</span><h2 id="szp-report-title">Zgłoś błąd lub pomysł</h2><p class="szp-faq-intro">Opisz, co nie działa albo co warto poprawić. Do zgłoszenia automatycznie dołączymy informacje o urządzeniu i przeglądarce, żeby łatwiej odtworzyć problem.</p></div>
+            </div>
+            <form id="szp-bug-form" class="szp-report-form">
+                <label for="szp-report-kind">Rodzaj zgłoszenia</label>
+                <select id="szp-report-kind" required><option value="bug">Znalazłem błąd</option><option value="idea">Mam pomysł na ulepszenie</option><option value="game">Problem z konkretną grą</option><option value="account">Problem z kontem lub profilem</option><option value="other">Inna sprawa</option></select>
+                <label for="szp-report-details">Co się stało? Napisz, jak odtworzyć problem.</label>
+                <textarea id="szp-report-details" minlength="10" maxlength="3000" rows="5" required placeholder="Np. otworzyłem Statki, wykonałem ruch i plansza przestała reagować…"></textarea>
+                <label for="szp-report-contact">Adres e-mail do odpowiedzi (opcjonalnie)</label>
+                <input id="szp-report-contact" type="email" maxlength="254" autocomplete="email" placeholder="twoj@email.pl">
+                <div class="szp-report-meta">Dołączymy nazwę przeglądarki, system, rozmiar ekranu i techniczny opis przeglądarki. Nie zbieramy lokalizacji ani adresu IP w formularzu.</div>
+                <button class="btn btn-gold" id="szp-report-submit" type="submit">Wyślij zgłoszenie</button>
+                <p id="szp-report-status" class="szp-muted" role="status" aria-live="polite"></p>
+            </form>
+            <style>
+                .szp-report-form{display:grid;gap:10px;max-width:720px}.szp-report-form label{color:#d8dce5;font-size:13px;font-weight:700;margin-top:8px}.szp-report-form input,.szp-report-form select,.szp-report-form textarea{width:100%;background:#090e17;border:1px solid #394457;border-radius:9px;color:#f4f6fa;padding:12px;font:inherit}.szp-report-form textarea{resize:vertical;min-height:120px}.szp-report-form input:focus,.szp-report-form select:focus,.szp-report-form textarea:focus{outline:2px solid #c8a96e66;border-color:#c8a96e}.szp-report-meta{font-size:12px;color:#929cac;line-height:1.55;margin:5px 0}.szp-report-form button{justify-self:start}.szp-report-form button:disabled{opacity:.55;cursor:wait}
+                @media(max-width:620px){.szp-report-form button{width:100%}}
+            </style>
+        </section>
         </section>
     </main>
 
@@ -4325,6 +4345,27 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  });
  supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0)});
  supabase.auth.getSession().then(({data})=>applySession(data.session));
+
+ const reportForm=document.getElementById('szp-bug-form');
+ if(reportForm)reportForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=document.getElementById('szp-report-submit'),message=document.getElementById('szp-report-status');
+  const details=document.getElementById('szp-report-details').value.trim();
+  const contact=document.getElementById('szp-report-contact').value.trim();
+  if(details.length<10){message.textContent='Opisz problem nieco dokładniej (minimum 10 znaków).';return}
+  submit.disabled=true;message.textContent='Wysyłanie zgłoszenia…';
+  const ua=navigator.userAgent||'Nieznana';
+  const browser=/Edg\//.test(ua)?'Microsoft Edge':/Firefox\//.test(ua)?'Mozilla Firefox':/Chrome\//.test(ua)?'Google Chrome':/Safari\//.test(ua)?'Safari':'Inna lub nierozpoznana';
+  const platform=navigator.userAgentData?.platform||navigator.platform||'Nieznany system';
+  const device=/Mobi|Android|iPhone|iPad/i.test(ua)?'Urządzenie mobilne lub tablet':'Komputer';
+  const payload={category:document.getElementById('szp-report-kind').value,description:details,contact_email:contact||null,page_url:location.origin+location.pathname,user_agent:ua,device_info:{device,browser,platform,screen_width:screen.width,screen_height:screen.height,viewport_width:innerWidth,viewport_height:innerHeight,language:navigator.language||null}};
+  const user=window.SzpilplacOnline?.user;
+  if(user?.id)payload.user_id=user.id;
+  const {error}=await supabase.from('bug_reports').insert(payload);
+  submit.disabled=false;
+  if(error){message.textContent='Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.';return}
+  reportForm.reset();message.textContent='Dziękujemy! Zgłoszenie zostało zapisane. Przejrzymy je i wykorzystamy do poprawy Szpilplaca.';
+ });
  ranking();
 })();
 </script>

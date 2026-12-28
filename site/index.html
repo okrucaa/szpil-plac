@@ -4198,7 +4198,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   let {data:profile,error}=await supabase.from('profiles').select('id,username,avatar,local_stats,local_coins,local_inventory,local_equipped,local_matches,local_data_synced_at').eq('id',user.id).single();
   if(error){say('Zalogowano, ale nie udało się pobrać profilu.');return}
   const local=window.App?.activeProfile?.();
-  if(!profile.local_data_synced_at){
+  const importedNow=!profile.local_data_synced_at;
+  if(importedNow){
    if(!local){say('Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.');return}
    say('Bezpieczne przenoszenie lokalnego profilu…');
    const {data:imported,error:importError}=await supabase.rpc('import_local_profile',{
@@ -4211,7 +4212,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
    });
    if(importError){say('Konto działa, ale przeniesienie profilu nie powiodło się: '+importError.message);return}
    profile=Array.isArray(imported)?imported[0]:imported;
-  }else if(local){
+  }
+  if(local&&profile){
    local.name=profile.username;
    local.stats=profile.local_stats||local.stats;
    local.coins=Number(profile.local_coins)||0;
@@ -4225,7 +4227,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
    window.App.renderProfileHub?.();
   }
   document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
-  say(profile.local_data_synced_at?'Konto połączone. Profil z poprzedniego urządzenia wczytany.':'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.');
+  say(importedNow?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
   await ranking();
  }
  document.getElementById('szp-auth-form').addEventListener('submit',async e=>{

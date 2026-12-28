@@ -26,7 +26,7 @@ test('obsługuje zapytanie wstępne OPTIONS bez wywołania dostawcy', async () =
 });
 
 test('zezwala na Pages origin w domyślnej allowliście CORS', async () => {
-  const origin = 'https://szpilplac-gry.pages.dev';
+  const origin = 'https://szpilplac.pages.dev';
   const response = await worker.fetch(request('/turn-credentials', 'OPTIONS', origin), {
     TURN_KEY_ID: 'test-key',
     TURN_KEY_API_TOKEN: 'test-token'

@@ -80,10 +80,10 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Weryfikacja: testy PWA i Service Workera oraz worker TURN (11/11).
 - Ukończone i zweryfikowane. Live Worker `szpil-turn-api` wdrożony i odpowiada HTTP 200 z TURN/STUN dla produkcyjnego originu i lokalnego podglądu; CORS zawiera oba originy.
 - Ukończone i zweryfikowane. Dodano `https://szpilplac.pl` i `https://www.szpilplac.pl` do CORS live Workera TURN; oba originy zwracają HTTP 200.
-- Ukończone i zweryfikowane. Opublikowano portal Cloudflare Pages pod adresem https://szpilplac-gry.pages.dev/ z gałęzi `okrucaa-remik-51-target-meld`.
+- Ukończone i zweryfikowane. Opublikowano portal Cloudflare Pages pod jedynym aktualnym adresem https://szpilplac.pages.dev/ z gałęzi `okrucaa-remik-51-target-meld`; tymczasowy projekt `szpilplac-gry` usunięto.
 - Weryfikacja publikacji: strona główna, manifest PWA, Service Worker, moduł Scrabble i grafika SVG odpowiadają HTTP 200; podgląd przeglądarkowy załadował wszystkie 10 gier.
-- Do wykonania. Własna domena `szpilplac.pl` / `www.szpilplac.pl`: oba adresy pokazują parking Aftermarket.pl, a dostęp do panelu rejestratora/strefy DNS nie jest potwierdzony. Nie można ich skierować na portal bez uprawnień do domeny; działającym adresem jest obecnie `szpilplac-gry.pages.dev`.
-- Ukończone i zweryfikowane. Dodano `https://szpilplac-gry.pages.dev` do CORS Workera TURN; endpoint zwrócił HTTP 200 i serwery ICE dla tego originu.
+- Do wykonania. Własna domena `szpilplac.pl` / `www.szpilplac.pl`: oba adresy pokazują parking Aftermarket.pl, a dostęp do panelu rejestratora/strefy DNS nie jest potwierdzony. Nie można ich skierować na portal bez uprawnień do domeny; działającym adresem jest obecnie `szpilplac.pages.dev`.
+- Ukończone i zweryfikowane. Dodano `https://szpilplac.pages.dev` do CORS Workera TURN; endpoint zwrócił HTTP 200 i serwery ICE dla tego originu.
 - Ograniczenie: potwierdzono CORS i wydanie ICE, ale nie wykonano rzeczywistej rozgrywki między dwoma klientami ani testu połączenia TURN między różnymi sieciami.
 - Ograniczenie: stan UI i funkcjonowanie WebRTC wymagają jeszcze realnego testu na dwóch urządzeniach oraz z TURN, którego konfiguracja jest ustawiona.
 - Do wykonania. Rzeczywista aktualizacja na domenie.

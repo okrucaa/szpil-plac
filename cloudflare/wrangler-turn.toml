@@ -3,7 +3,7 @@ main = "turn-worker.js"
 compatibility_date = "2026-12-28"
 
 [vars]
-ALLOWED_ORIGINS = "https://szpilplac.pl,https://www.szpilplac.pl,https://szpilplac-gry.pages.dev,https://szpil-plac-myszka-miki.ciasto44-917.workers.dev,http://127.0.0.1:4173"
+ALLOWED_ORIGINS = "https://szpilplac.pl,https://www.szpilplac.pl,https://szpilplac.pages.dev,https://szpil-plac-myszka-miki.ciasto44-917.workers.dev,http://127.0.0.1:4173"
 # TURN_KEY_ID is kept as a remote Worker variable and passed by deployment CLI.
 # Do not add the API token or TURN credentials to this repository.
 

@@ -15,9 +15,13 @@ function getMethod(name, nextName) {
 const source = [
   getMethod('cardPoints', 'validMeld'),
   getMethod('validMeld', 'partitionMelds'),
-  getMethod('partitionMelds', 'remikSelect')
+  getMethod('partitionMelds', 'remikFinish'),
+  getMethod('remikFinish', 'remikLayoff'),
+  getMethod('remikLayoff', 'remikSelect'),
+  getMethod('remikDraw', 'remikMeld')
 ].join(',\n');
-const Engines = new Function('return ({' + source + '})')();
+const Arena={state:null,sync(){},render(){}};const notices=[];const App={toast(x){notices.push(x)},recordMatch(){}};const Net={roomCode:false,isHost:true};const shuffleInPlace=a=>a;
+const Engines = new Function('Arena','App','Net','shuffleInPlace','return ({request(){return false},' + source + '})')(Arena,App,Net,shuffleInPlace);
 
 const c = (r, s) => ({ r, s });
 test('Remik 51: prawidłowe grupy tej samej wartości', () => {
@@ -56,4 +60,25 @@ test('Remik 51: punktacja kart używana przy progu 51', () => {
   assert.equal(Engines.cardPoints(c('K','♠')),10);
   assert.equal(Engines.cardPoints(c('10','♠')),10);
   assert.equal(Engines.cardPoints(c('2','♠')),2);
+});
+
+test('Remik 51: można dołożyć kartę do istniejącego sekwensu',()=>{
+ const group=[c('5','♠'),c('6','♠'),c('7','♠')];
+ Arena.state={turn:0,hasDrawn:[true,false],opened:[true,true],selected:[[0],[]],hands:[[c('8','♠')],[]],meldGroups:[[group],[]],melded:[[...group],[]]};
+ Engines.remikLayoff(0,0);
+ assert.equal(group.length,4);assert.equal(group.at(-1).r,'8');
+ assert.equal(Arena.state.hands[0].length,0);assert.equal(Arena.state.winner,0);
+});
+test('Remik 51: nie pozwala dołożyć karty do niepasującego układu',()=>{
+ const group=[c('5','♠'),c('6','♠'),c('7','♠')];
+ Arena.state={turn:0,hasDrawn:[true,false],opened:[true,true],selected:[[0],[]],hands:[[c('K','♥')],[]],meldGroups:[[group],[]],melded:[[...group],[]]};
+ Engines.remikLayoff(0,0);
+ assert.equal(group.length,3);assert.equal(Arena.state.hands[0].length,1);
+ assert.match(notices.at(-1),/nie pasuje/);
+});
+test('Remik 51: po wyczerpaniu talii odtwarza stos zrzutu poza wierzchnią kartą',()=>{
+ Arena.state={turn:0,hasDrawn:[false,false],hands:[[],[]],deck:[],discard:[c('2','♣'),c('3','♦'),c('4','♥')]};
+ Engines.remikDraw(0,false);
+ assert.equal(Arena.state.hands[0].length,1);assert.equal(Arena.state.hands[0][0].r,'3');
+ assert.equal(Arena.state.discard.length,1);assert.equal(Arena.state.discard[0].r,'4');
 });

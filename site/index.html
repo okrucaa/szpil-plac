@@ -1403,6 +1403,23 @@
         .daily-pick-button:focus-visible,.game-card:focus-visible { outline:2px solid #c8a96e; outline-offset:4px; }
         @media(max-width:680px) { .daily-pick { grid-template-columns:64px minmax(0,1fr); gap:14px; padding:17px; } .daily-pick-art { width:62px; height:62px; border-radius:17px; } .daily-pick-symbol { font-size:31px; } .daily-pick-orbit { inset:6px; border-radius:13px; } .daily-pick-button { grid-column:1/-1; width:100%; } .daily-pick-copy p { font-size:12px; } }
         @media(hover:hover) { .daily-pick-button { transition:transform .2s ease,box-shadow .2s ease; } .daily-pick-button:hover { transform:translateY(-2px); box-shadow:0 8px 24px #c8a96e33; } }
+
+        /* Wyszukiwanie, ulubione i ostatnio grane */
+        .catalog-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 18px; }
+        .catalog-search { display:flex; align-items:center; gap:9px; flex:1 1 220px; max-width:360px; min-height:42px; padding:0 13px; border:1px solid var(--border-subtle); border-radius:11px; background:var(--bg-secondary); color:var(--text-muted); }
+        .catalog-search:focus-within { border-color:#c8a96e99; box-shadow:0 0 0 3px #c8a96e15; }
+        .catalog-search>span { font-size:23px; line-height:1; }
+        .catalog-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--text-primary); font:inherit; font-size:13px; }
+        .catalog-search input::placeholder { color:var(--text-muted); }
+        .catalog-filters { display:flex; flex-wrap:wrap; gap:7px; }
+        .catalog-filter { border:1px solid var(--border-subtle); border-radius:999px; padding:8px 13px; background:var(--bg-secondary); color:var(--text-secondary); font-size:11px; cursor:pointer; transition:all .18s ease; }
+        .catalog-filter:hover,.catalog-filter.active { border-color:#c8a96e88; background:#c8a96e18; color:var(--accent-gold); }
+        .catalog-filter:focus-visible,.favorite-toggle:focus-visible { outline:2px solid var(--accent-gold); outline-offset:3px; }
+        .game-card { position:relative; }
+        .favorite-toggle { position:absolute; z-index:3; top:12px; right:12px; display:grid; place-items:center; width:34px; height:34px; border:1px solid #ffffff24; border-radius:50%; background:#090b12bb; color:#e7e7e7; font-size:17px; cursor:pointer; backdrop-filter:blur(8px); }
+        .favorite-toggle[aria-pressed="true"] { border-color:#e9a1b088; color:#ff9fba; background:#391d2abf; }
+        .catalog-empty { padding:24px; text-align:center; color:var(--text-muted); border:1px dashed var(--border-subtle); border-radius:12px; font-size:13px; }
+        @media(max-width:600px) { .catalog-tools { align-items:stretch; } .catalog-search { max-width:none; flex-basis:100%; } .catalog-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } .catalog-filter { padding:9px 5px; } }
     </style>
 </head>
 <body>
@@ -1511,8 +1528,16 @@
             <h2 class="section-title">Wybierz grę</h2>
             <span class="section-meta" id="catalog-count">0 gier do wyboru</span>
         </div>
-
+        <section class="catalog-tools" aria-label="Wyszukiwanie i filtrowanie gier">
+            <label class="catalog-search"><span aria-hidden="true">⌕</span><input id="game-search" type="search" placeholder="Szukaj gry..." autocomplete="off" aria-label="Szukaj gry"></label>
+            <div class="catalog-filters" role="group" aria-label="Filtr gier">
+                <button type="button" class="catalog-filter active" data-filter="all" aria-pressed="true">Wszystkie</button>
+                <button type="button" class="catalog-filter" data-filter="favorites" aria-pressed="false">♥ Ulubione</button>
+                <button type="button" class="catalog-filter" data-filter="recent" aria-pressed="false">Ostatnio grane</button>
+            </div>
+        </section>
         <div class="games-grid" id="games-grid"></div>
+        <p id="catalog-empty" class="catalog-empty" hidden>Nie znaleziono gier. Zmień wyszukiwanie lub filtr.</p>
 
         <!-- LEDGER / STATS -->
         <section class="ledger-section">
@@ -2110,6 +2135,9 @@ const Arbiter = {
 };
 
 const App = {
+    catalogFilter: 'all',
+    favorites: JSON.parse(localStorage.getItem('szpil_favorites') || '[]'),
+    recentGames: JSON.parse(localStorage.getItem('szpil_recent_games') || '[]'),
     playerName: localStorage.getItem('szpil_name') || 'Gracz_' + Math.floor(100 + Math.random() * 899),
     stats: JSON.parse(localStorage.getItem('szpil_stats') || '{"played":0,"won":0,"disputes":0}'),
 
@@ -2119,6 +2147,7 @@ const App = {
         PwaStatus.init();
         document.getElementById('player-name').value = this.playerName;
         this.renderCatalog();
+        this.bindCatalogTools();
         this.renderDailyPick();
         this.updateStatsUI();
     },
@@ -2151,31 +2180,56 @@ const App = {
         button.onclick=()=>Arena.openGame(game.id);
     },
 
+    bindCatalogTools() {
+        const search=document.getElementById('game-search');
+        if(search) search.addEventListener('input',()=>this.renderCatalog());
+        document.querySelectorAll('.catalog-filter').forEach(button=>button.addEventListener('click',()=>{
+            this.catalogFilter=button.dataset.filter;
+            document.querySelectorAll('.catalog-filter').forEach(item=>{
+                const active=item===button;
+                item.classList.toggle('active',active);
+                item.setAttribute('aria-pressed',String(active));
+            });
+            this.renderCatalog();
+        }));
+    },
+
+    toggleFavorite(gameId) {
+        const favorites=new Set(this.favorites);
+        if(favorites.has(gameId)) favorites.delete(gameId); else favorites.add(gameId);
+        this.favorites=[...favorites];
+        localStorage.setItem('szpil_favorites',JSON.stringify(this.favorites));
+        this.renderCatalog();
+    },
+
+    rememberGame(gameId) {
+        this.recentGames=[gameId,...this.recentGames.filter(id=>id!==gameId)].slice(0,10);
+        localStorage.setItem('szpil_recent_games',JSON.stringify(this.recentGames));
+        this.renderCatalog();
+    },
+
     renderCatalog() {
-        const grid = document.getElementById('games-grid');
+        const grid=document.getElementById('games-grid');
         const count=document.getElementById('catalog-count');
-        if(count) {
-            const total = GAMES_CATALOG.length;
-            const form = total === 1 ? 'gra' : total % 10 >= 2 && total % 10 <= 4 && (total % 100 < 12 || total % 100 > 14) ? 'gry' : 'gier';
-            count.textContent = `${total} ${form} do wyboru`;
-        }
-        grid.innerHTML = GAMES_CATALOG.map(g => `
-            <article class="game-card game-card-${g.id}" role="button" tabindex="0" aria-label="Uruchom grę: ${g.name}" onclick="Arena.openGame('${g.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Arena.openGame('${g.id}');}">
-                <div class="game-cover game-cover-${g.id}" aria-hidden="true">${gameCover(g.id)}</div>
-                <div class="game-card-content">
-                    <div class="game-card-top">
-                        <span class="game-index">GRA ${g.index}</span>
-                        <span class="game-badge">${g.players}</span>
-                    </div>
-                    <h3 class="game-name">${g.name}</h3>
-                    <p class="game-desc">${g.desc}</p>
-                </div>
-                <div class="game-footer">
-                    <span>Przejdź do gry</span>
-                    <span aria-hidden="true">↗</span>
-                </div>
-            </article>
-        `).join('');
+        const empty=document.getElementById('catalog-empty');
+        const query=(document.getElementById('game-search')?.value||'').trim().toLocaleLowerCase('pl-PL');
+        let games=GAMES_CATALOG.filter(game=>{
+            const matchesQuery=[game.name,game.desc,game.players].join(' ').toLocaleLowerCase('pl-PL').includes(query);
+            const matchesFilter=this.catalogFilter==='favorites'?this.favorites.includes(game.id):this.catalogFilter==='recent'?this.recentGames.includes(game.id):true;
+            return matchesQuery&&matchesFilter;
+        });
+        if(this.catalogFilter==='recent') games.sort((a,b)=>this.recentGames.indexOf(a.id)-this.recentGames.indexOf(b.id));
+        const total=games.length;
+        if(count) count.textContent=total+' '+(total===1?'gra':total%10>=2&&total%10<=4&&(total%100<12||total%100>14)?'gry':'gier')+' do wyboru';
+        if(empty) empty.hidden=total!==0;
+        grid.innerHTML=games.map(g=>{
+            const favorite=this.favorites.includes(g.id);
+            return '<article class="game-card game-card-'+g.id+'" role="button" tabindex="0" aria-label="Uruchom grę: '+g.name+'" onclick="Arena.openGame(\''+g.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();Arena.openGame(\''+g.id+'\');}">'+
+                '<button type="button" class="favorite-toggle" aria-label="'+(favorite?'Usuń z ulubionych':'Dodaj do ulubionych')+'" aria-pressed="'+favorite+'" onclick="event.stopPropagation();App.toggleFavorite(\''+g.id+'\')">'+(favorite?'♥':'♡')+'</button>'+
+                '<div class="game-cover game-cover-'+g.id+'" aria-hidden="true">'+gameCover(g.id)+'</div>'+
+                '<div class="game-card-content"><div class="game-card-top"><span class="game-index">GRA '+g.index+'</span><span class="game-badge">'+g.players+'</span></div><h3 class="game-name">'+g.name+'</h3><p class="game-desc">'+g.desc+'</p></div>'+
+                '<div class="game-footer"><span>Przejdź do gry</span><span aria-hidden="true">↗</span></div></article>';
+        }).join('');
     },
 
     goHome() {
@@ -2739,6 +2793,7 @@ const Arena = {
     openGame(gameId, fromNetwork = false) {
         if (!fromNetwork && Net.roomCode && !Net.isHost) { App.toast('Grę wybiera gospodarz pokoju.'); return; }
         this.currentGameId = gameId;
+        if(!fromNetwork) App.rememberGame(gameId);
         const meta = GAMES_CATALOG.find(g => g.id === gameId);
         document.getElementById('arena-title').textContent = meta.name;
         document.getElementById('arena-rules').textContent = meta.rules;

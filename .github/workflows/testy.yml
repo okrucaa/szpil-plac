@@ -23,6 +23,8 @@ jobs:
         run: node --test testy/turn-worker.test.mjs
       - name: Testy logiki gier z kodu strony
         run: node --test testy/game-logic.test.mjs
+      - name: Testy katalogu gier i grafik
+        run: node --test testy/catalog.test.mjs
       - name: Testy prywatności synchronizacji multiplayer
         run: node --test testy/multiplayer-privacy.test.mjs
       - name: Testy zasad Remika 51

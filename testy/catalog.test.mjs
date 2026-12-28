@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const html=fs.readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+const expected=['scrabble','makao','remik','statki','wisielec','ttt','memory','golf','tower','musicbingo','challenge'];
+
+function extractCatalog(){
+  const marker='const GAMES_CATALOG = ';
+  const start=html.indexOf(marker);
+  assert.notEqual(start,-1,'Brak katalogu gier');
+  const open=html.indexOf('[',start);
+  let depth=0,q=null,esc=false;
+  for(let i=open;i<html.length;i++){
+    const c=html[i];
+    if(q){if(esc){esc=false;continue;}if(c==='\\\\'){esc=true;continue;}if(c===q){q=null;continue;}continue;}
+    if(c==="'"||c==='"'){q=c;continue;}
+    if(c==='[')depth++;
+    else if(c===']'&&--depth===0)return html.slice(open,i+1);
+  }
+  throw new Error('Nie zamknięto katalogu gier');
+}
+const catalog=new Function('return ('+extractCatalog()+')')();
+
+test('Katalog zawiera dokładnie 11 wymaganych gier bez powtórzonych identyfikatorów',()=>{
+  assert.equal(catalog.length,11);
+  assert.deepEqual(catalog.map(game=>game.id),expected);
+  assert.equal(new Set(catalog.map(game=>game.id)).size,11);
+});
+
+test('Każda gra ma nazwę, opis i zasady',()=>{
+  for(const game of catalog){
+    assert.ok(game.name && game.name.trim(),game.id+' bez nazwy');
+    assert.ok(game.desc && game.desc.trim(),game.id+' bez opisu');
+    assert.ok(game.rules && game.rules.trim(),game.id+' bez zasad');
+  }
+});
+
+test('Każda gra ma własną grafikę SVG jako ścieżkę zapasową',()=>{
+  for(const id of expected){
+    const path=new URL('../site/assets/games/'+id+'.svg',import.meta.url);
+    assert.equal(fs.existsSync(path),true,'Brak grafiki dla '+id);
+  }
+});

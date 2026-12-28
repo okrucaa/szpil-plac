@@ -1870,12 +1870,11 @@
  */
 function gameCover(id) {
     const safeId = GAMES_CATALOG.some(game => game.id === id) ? id : 'ttt';
-    return `<img class="game-art" src="./assets/games/${safeId}.png" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/games/'+this.src.split('/').pop().replace('.png','.svg');"><span class="cover-stamp">SZPILPLAC · ${safeId.toUpperCase()}</span>`;
+    return `<img class="game-art" src="./assets/games/${safeId}.png" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/games/'+this.src.split('/').pop().replace('.png','.svg');">`;
 }
 const GAMES_CATALOG = [
     {
         id: 'scrabble',
-        index: '01',
         name: 'Scrabble',
         players: '2 Graczy',
         desc: 'Gra słowna na planszy 15×15. Układaj wyrazy w jednej linii, zdobywaj punkty i weryfikuj słowa z Sędzią Sporów.',
@@ -1883,7 +1882,6 @@ const GAMES_CATALOG = [
     },
     {
         id: 'makao',
-        index: '02',
         name: 'Makao',
         players: '2 Graczy',
         desc: 'Dynamiczna gra karciana oparta na dopasowaniu koloru lub figury. Dwójki i trójki nakładają dobieranie, Walet pomija ruch przeciwnika, a Dama jest kartą specjalną.',
@@ -1891,7 +1889,6 @@ const GAMES_CATALOG = [
     },
     {
         id: 'remik',
-        index: '03',
         name: 'Remik 51',
         players: '2 Graczy',
         desc: 'Kompletowanie sekwensów w jednym kolorze oraz grup jednakowych wartości. Wymagane minimum 51 punktów przy pierwszym wyłożeniu.',
@@ -1899,7 +1896,6 @@ const GAMES_CATALOG = [
     },
     {
         id: 'statki',
-        index: '04',
         name: 'Bitwa Morska',
         players: '2 Graczy',
         desc: 'Taktyczna potyczka na akwenie 8x8. Precyzyjny ostrzał sektorów przeciwnika do momentu zatopienia całej floty.',
@@ -1907,7 +1903,6 @@ const GAMES_CATALOG = [
     },
     {
         id: 'wisielec',
-        index: '05',
         name: 'Wisielec',
         players: '1–2 graczy',
         desc: 'Trening solo, sprint pięciu haseł albo pojedynek z własnym lub losowanym hasłem.',
@@ -1915,7 +1910,6 @@ const GAMES_CATALOG = [
     },
     {
         id: 'ttt',
-        index: '06',
         name: 'Kółko i Krzyżyk',
         players: '2 Graczy',
         desc: 'Klasyczny pojedynek na siatce 3x3. Czysta logika i natychmiastowe rozstrzygnięcie.',
@@ -1923,7 +1917,6 @@ const GAMES_CATALOG = [
     },
     {
         id: 'memory',
-        index: '07',
         name: 'Memory',
         players: '2 Graczy',
         desc: 'Trening pamięci wzrokowej z wykorzystaniem symboli karcianych i geometrycznych.',
@@ -1940,7 +1933,7 @@ const GAMES_CATALOG = [
         rules:'Sterowanie: ← → lub A/D, skok spacją. Rozbiegaj się, odbijaj od platform i wspinaj jak najwyżej. Obaj gracze mają ten sam układ wieży i startują razem.'
     },
     {
-        id:'musicbingo', index:'10', name:'Bingo muzyczne', players:'2–8 graczy',
+        id:'musicbingo', name:'Bingo muzyczne', players:'2–8 graczy',
         desc:'Mini-bingo z pięciu utworów z kolejki. Słuchaj krótkiego fragmentu, wskaż tytuł i zdobądź 3 trafienia.',
         rules:'Gospodarz rozpoczyna rundę z pięciu kolejnych utworów. Wszyscy słuchają tego samego fragmentu. Każdy ma jedną próbę na fragment; pierwsza osoba z trzema trafieniami wygrywa.'
     }
@@ -2462,7 +2455,7 @@ const App = {
                 '<button type="button" class="favorite-toggle" aria-label="'+(favorite?'Usuń z ulubionych':'Dodaj do ulubionych')+'" aria-pressed="'+favorite+'" onclick="event.stopPropagation();App.toggleFavorite(\''+g.id+'\')">'+(favorite?'♥':'♡')+'</button>'+
                 '<button type="button" class="game-share" aria-label="Udostępnij grę" onclick="event.stopPropagation();App.shareGame(\''+g.id+'\')">↗</button>'+
                 '<div class="game-cover game-cover-'+g.id+'" aria-hidden="true">'+gameCover(g.id)+'</div>'+
-                '<div class="game-card-content"><div class="game-card-top"><span class="game-index">GRA '+g.index+'</span><span class="game-badge">'+g.players+'</span></div><h3 class="game-name">'+g.name+'</h3><p class="game-desc">'+g.desc+'</p></div>'+
+                '<div class="game-card-content"><div class="game-card-top"><span class="game-badge">'+g.players+'</span></div><h3 class="game-name">'+g.name+'</h3><p class="game-desc">'+g.desc+'</p></div>'+
                 '<div class="game-footer"><span>Przejdź do gry</span><span aria-hidden="true">↗</span></div></article>';
         }).join('');
     },

@@ -69,6 +69,8 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 ## ETAP G - PWA i niezawodność
 - Ukończone i zweryfikowane. Komunikaty offline/online i pamięć lokalna.
 - Ukończone i zweryfikowane. Informowanie o nowej wersji i SKIP_WAITING.
+- Ukończone i zweryfikowane. Zasoby statyczne są pobierane network-first z cache jako fallback, ograniczając serwowanie nieaktualnych plików.
+- Weryfikacja: testy PWA i Service Workera oraz worker TURN (11/11).
 - Do wykonania. Rzeczywista aktualizacja na domenie.
 - Do wykonania. Zachowanie po utracie internetu na urządzeniu mobilnym.
 - Do wykonania. Odzyskiwanie połączenia w realnym multiplayer.

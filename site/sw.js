@@ -51,7 +51,11 @@ self.addEventListener("fetch", (event) => {
       }
       return response;
     }).catch(() => cached);
-    if (cached) return cached;
-    return (await network) || Response.error();
+    try {
+      const response = await network;
+      return response || cached || Response.error();
+    } catch {
+      return cached || Response.error();
+    }
   })());
 });

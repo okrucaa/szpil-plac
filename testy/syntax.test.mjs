@@ -35,4 +35,5 @@ test('PWA: Service Worker obsługuje aktualizację i przechowuje nowe zasoby',()
   assert.match(sw,/SKIP_WAITING/);
   assert.match(sw,/szpilplac-shell-v3/);
   assert.match(sw,/network = fetch/);
+  assert.doesNotMatch(sw,/if \(cached\) return cached/);
 });

@@ -79,6 +79,8 @@ Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi e
 - Ukończone i zweryfikowane. Zasoby statyczne są pobierane network-first z cache jako fallback, ograniczając serwowanie nieaktualnych plików.
 - Weryfikacja: testy PWA i Service Workera oraz worker TURN (11/11).
 - Ukończone i zweryfikowane. Live Worker `szpil-turn-api` wdrożony i odpowiada HTTP 200 z TURN/STUN dla produkcyjnego originu i lokalnego podglądu; CORS zawiera oba originy.
+- Ukończone i zweryfikowane. Dodano `https://szpilplac.pl` i `https://www.szpilplac.pl` do CORS live Workera TURN; oba originy zwracają HTTP 200.
+- Do wykonania. DNS i hosting `szpilplac.pl`: domena wskazuje obecnie na 185.253.212.22 i GET zwraca 403. Nie można potwierdzić przypisania domeny do Cloudflare bez dostępu do strefy/DNS.
 - Ograniczenie: stan UI i funkcjonowanie WebRTC wymagają jeszcze realnego testu na dwóch urządzeniach oraz z TURN, którego konfiguracja jest ustawiona.
 - Do wykonania. Rzeczywista aktualizacja na domenie.
 - Do wykonania. Zachowanie po utracie internetu na urządzeniu mobilnym.

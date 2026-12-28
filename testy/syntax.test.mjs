@@ -73,7 +73,11 @@ test('Cloudflare: konfiguracja podglądu zawiera wymagany blok previews',()=>{
 });
 
 
-test('Cloudflare: Wrangler preview używa domyślnego pliku wrangler.toml',()=>{
+test('Cloudflare: Wrangler preview używa domyślnego pliku wrangler.toml i katalogu strony',()=>{
   const config=fs.readFileSync(path.resolve('wrangler.toml'),'utf8');
+  assert.match(config,/^name\s*=\s*["']szpil-plac-myszka-miki["']/m);
+  assert.match(config,/^compatibility_date\s*=/m);
+  assert.match(config,/^\[assets\]\s*$/m);
+  assert.match(config,/^directory\s*=\s*["']\.\/site["']/m);
   assert.match(config,/^\[previews\]\s*$/m,'npx wrangler preview automatycznie odczytuje wrangler.toml');
 });

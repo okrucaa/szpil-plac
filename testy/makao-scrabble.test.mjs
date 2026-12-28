@@ -134,3 +134,12 @@ test('Makao: brak deklaracji przed ruchem przeciwnika daje karę dwóch kart',()
  assert.equal(Arena.state.hands[0].length,3);assert.equal(Arena.state.makaoPending[0],false);
  assert.match(notices.at(-1),/kara 2 karty/);
 });
+
+test('Makao: akcja multiplayer mapuje deklarację gościa do gracza 1',()=>{
+ Arena.currentGameId='makao';Net.isHost=true;Net.connections=[{peer:'guest',open:true}];
+ const e=engine();let received;
+ e.makaoDeclare=(playerIdx,actorIdx)=>{received={playerIdx,actorIdx}};
+ e.applyRemoteAction('guest','makaoDeclare',{});
+ assert.deepEqual(received,{playerIdx:1,actorIdx:1});
+ Net.connections=[];
+});

@@ -36,7 +36,8 @@ Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncz
 - Ukończone i zweryfikowane. Kara dwóch kart.
 - [~] W trakcie pracy. Przegląd pełnego wariantu i sytuacji wyjątkowych.
 - Ukończone i zweryfikowane. Kolejność ruchów i walet.
-- [~] W trakcie pracy. Synchronizacja deklaracji i kar w rzeczywistym multiplayer.
+- Ukończone i zweryfikowane. Synchronizacja deklaracji i kar mapowana w multiplayer; prawdziwy test dwóch klientów pozostaje do wykonania.
+- Weryfikacja: `node --test testy/makao-scrabble.test.mjs testy/multiplayer-privacy.test.mjs` (26/26).
 - Ukończone i zweryfikowane. Zakończenie po ostatniej karcie w istniejącym teście.
 
 ## ETAP D - Pozostałe gry

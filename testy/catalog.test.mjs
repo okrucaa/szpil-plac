@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const html=fs.readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
-const expected=['scrabble','makao','remik','statki','wisielec','ttt','memory','golf','tower','musicbingo','challenge'];
+const expected=['scrabble','makao','remik','statki','wisielec','ttt','memory','golf','tower','musicbingo'];
 
 function extractCatalog(){
   const marker='const GAMES_CATALOG = ';
@@ -22,10 +22,10 @@ function extractCatalog(){
 }
 const catalog=new Function('return ('+extractCatalog()+')')();
 
-test('Katalog zawiera dokładnie 11 wymaganych gier bez powtórzonych identyfikatorów',()=>{
-  assert.equal(catalog.length,11);
+test('Katalog zawiera dokładnie 10 wymaganych gier bez powtórzonych identyfikatorów',()=>{
+  assert.equal(catalog.length,10);
   assert.deepEqual(catalog.map(game=>game.id),expected);
-  assert.equal(new Set(catalog.map(game=>game.id)).size,11);
+  assert.equal(new Set(catalog.map(game=>game.id)).size,10);
 });
 
 test('Każda gra ma nazwę, opis i zasady',()=>{

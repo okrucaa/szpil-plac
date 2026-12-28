@@ -1,4 +1,9 @@
-const DEFAULT_ORIGINS = ['https://szpil-plac-myszka-miki.ciasto44-917.workers.dev'];
+const DEFAULT_ORIGINS = [
+  'https://szpilplac.pl',
+  'https://www.szpilplac.pl',
+  'https://szpilplac.pages.dev',
+  'https://szpil-plac-myszka-miki.ciasto44-917.workers.dev'
+];
 const counts = new Map();
 
 export default {

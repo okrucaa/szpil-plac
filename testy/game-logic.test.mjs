@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+const hangAlphabet = html.match(/const HANGMAN_ALPHABET = '([^']+)';/)[1];
 
 function extractBetween(startMarker, endMarker) {
   const start = html.indexOf(startMarker);
@@ -13,17 +14,55 @@ function extractBetween(startMarker, endMarker) {
 }
 
 // Testowana jest funkcja wyjęta bezpośrednio z kodu aplikacji, nie jej kopia.
-const fleetSource = extractBetween('function generateShipFleet() {', '\n}\n\n/**\n * ARENA & GAME ENGINES');
-const generateShipFleet = new Function(fleetSource + '\n}; return generateShipFleet;')();
+function extractFunction(source, signature) {
+  const start = source.indexOf(signature);
+  assert.notEqual(start, -1, 'Nie znaleziono sygnatury funkcji: ' + signature);
+  const open = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    if (source[i] === '}') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error('Nie znaleziono końca funkcji: ' + signature);
+}
+const fleetSource = extractFunction(html, 'function generateShipFleet()');
+const generateShipFleet = new Function(fleetSource + '\nreturn generateShipFleet;')();
 
 // Metoda TTT jest również pobierana bezpośrednio z obiektu Engines.
 const tttSource = extractBetween('tttMove(idx, actorIndex) {', '\n    memFlip(idx, actorIndex) {');
+const memSource = extractBetween('memFlip(idx, actorIndex) {', '\n    hangmanGuess(letter, actorIndex) {');
+const hangGuessSource = extractFunction(html, '    hangmanGuess(letter, actorIndex) {');
+const hangFinishSource = extractFunction(html, '    finishHangmanRound() {');
+const hangSolvedSource = extractFunction(html, 'function isHangmanSolved(word, guessed = [])');
+const hangSolved = new Function('HANGMAN_ALPHABET', 'return (' + hangSolvedSource + ')')(hangAlphabet);
+const shipSource = extractBetween('shipFire(attacker, idx, actorIndex) {', '\n    cardPlay(handIdx, cardIdx, actorIndex) {');
 const events = [];
 const Arena = { state: null, sync() { events.push('sync'); }, render() { events.push('render'); } };
 const App = { recordMatch(win) { events.push(win ? 'win' : 'loss'); }, toast(message) { events.push(message); } };
 const ttt = new Function('Arena', 'App', 'return ({' + tttSource + '})')(Arena, App);
 ttt.request = () => false;
 ttt.actorForTurn = turn => turn;
+const mem = new Function('Arena', 'App', 'setTimeout', 'return ({' + memSource + '})')(Arena, App, () => {});
+mem.request = () => false;
+mem.actorForTurn = turn => turn;
+const hang = new Function('Arena', 'App', 'isHangmanSolved', 'HANGMAN_ALPHABET', 'return ({' + hangFinishSource + ',' + hangGuessSource + '})')(
+  Arena, App, hangSolved, hangAlphabet
+);
+hang.request = () => false;
+const ship = new Function('Arena', 'App', 'Net', 'return ({request(){return false},' + shipSource + '})')(Arena, App, {roomCode:false,isHost:true});
+
+const nextRoundSource = extractFunction(html, '    nextRound(){');
+const arcadeNet = {roomCode:true,isHost:false};
+const arcade = new Function('Arena', 'App', 'Net', 'return ({' + nextRoundSource + '})')(Arena, App, arcadeNet);
+
+const bingoWinnerSource = extractFunction(html, '    winningBingoPlayer()');
+const bingo = new Function('return ({' + bingoWinnerSource + '})')();
+const finishGolfSource = extractFunction(html, '    finishGolfMatch(){');
+const finishTowerSource = extractFunction(html, '    finishTowerMatch(){');
+const arcadeResults = new Function('Arena', 'App', 'return ({' + finishGolfSource + ',' + finishTowerSource + '})')(Arena, App);
 
 test('flota statków ma 10 pól i cztery rozłączne jednostki bez stykania', () => {
   for (let round = 0; round < 40; round++) {
@@ -111,4 +150,116 @@ test('kółko i krzyżyk: rozpoznaje remis na pełnej planszy', () => {
   ttt.tttMove(8, 0);
   assert.equal(Arena.state.winner, 'Remis');
   assert.ok(events.includes('loss'));
+});
+
+test('Memory: kończy partię i wskazuje zwycięzcę po ostatniej parze', () => {
+  Arena.currentGameId = 'memory';
+  Arena.state = {
+    cards: [{symbol:'A',flipped:false,matched:true},{symbol:'A',flipped:false,matched:true},{symbol:'B',flipped:false,matched:false},{symbol:'B',flipped:false,matched:false}],
+    flippedIndices: [],
+    scores: [3,2],
+    turn: 0,
+    winner: null
+  };
+  mem.memFlip(2,0);
+  mem.memFlip(3,0);
+  assert.equal(Arena.state.winner,'Gracz 1');
+  assert.equal(Arena.state.scores[0],4);
+});
+
+test('Memory: rozpoznaje remis po ostatniej parze i blokuje dalsze ruchy', () => {
+  Arena.currentGameId = 'memory';
+  Arena.state = {
+    cards: [{symbol:'A',flipped:false,matched:true},{symbol:'A',flipped:false,matched:true},{symbol:'B',flipped:false,matched:false},{symbol:'B',flipped:false,matched:false}],
+    flippedIndices: [],
+    scores: [3,2],
+    turn: 1,
+    winner: null
+  };
+  mem.memFlip(2,1);
+  mem.memFlip(3,1);
+  assert.equal(Arena.state.winner,'Remis');
+  mem.memFlip(0,1);
+  assert.equal(Arena.state.cards[0].flipped,false);
+});
+
+test('Wisielec: poprawne odgadnięcie kończy rundę i pokazuje zwycięzcę', () => {
+  Arena.state = {phase:'playing',mode:'solo',word:'A',guessed:[],wrongGuesses:[],mistakes:0,maxMistakes:7,turn:0,winner:null};
+  hang.hangmanGuess('A',0);
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,'Gracz 1');
+});
+
+test('Wisielec: siódmy błąd wywołuje przegraną i blokuje dalsze litery', () => {
+  Arena.state = {phase:'playing',mode:'solo',word:'XYZ',guessed:[],wrongGuesses:[],mistakes:6,maxMistakes:7,turn:1,winner:null};
+  hang.hangmanGuess('A',1);
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,'Wisielec');
+  hang.hangmanGuess('B',1);
+  assert.equal(Arena.state.guessed.length,1);
+});
+
+test('Icy Tower: gość nie może uruchomić następnej rundy zamiast gospodarza', () => {
+  Arena.state = {finished:true,round:1,rounds:3,players:[{score:10},{score:20}]};
+  arcadeNet.roomCode=true;
+  arcadeNet.isHost=false;
+  events.length=0;
+  arcade.nextRound();
+  assert.equal(Arena.state.round,1);
+  assert.equal(events.at(-1),'Następną rundę uruchamia gospodarz.');
+});
+
+test('Bingo: remis punktowy nie wybiera arbitralnego zwycięzcy', () => {
+  bingo.bingo={scores:{host:2,guest:2}};
+  assert.equal(bingo.winningBingoPlayer(),null);
+});
+test('Bingo: pojedynczy najwyższy wynik wyznacza zwycięzcę', () => {
+  bingo.bingo={scores:{host:3,guest:1}};
+  assert.equal(bingo.winningBingoPlayer(),'host');
+});
+
+test('Bitwa Morska: trafienie zmienia pole i nie kończy ruchu przeciwnika', () => {
+  Arena.state={winner:null,turn:1,p1Grid:Array(64).fill(0),p2Grid:Array(64).fill(0),p1Shots:Array(64).fill(null),p2Shots:Array(64).fill(null)};
+  Arena.state.p2Grid[10]=1;
+  events.length=0;
+  ship.shipFire(1,10,0);
+  assert.equal(Arena.state.p2Shots[10],'hit');
+  assert.equal(Arena.state.winner,null);
+  assert.ok(events.includes('sync'));
+});
+
+test('Bitwa Morska: pudło przekazuje kolejkę przeciwnikowi', () => {
+  Arena.state={winner:null,turn:1,p1Grid:Array(64).fill(0),p2Grid:Array(64).fill(0),p1Shots:Array(64).fill(null),p2Shots:Array(64).fill(null)};
+  ship.shipFire(1,20,0);
+  assert.equal(Arena.state.p2Shots[20],'miss');
+  assert.equal(Arena.state.turn,2);
+});
+
+test('Bitwa Morska: dziesiąte trafienie kończy partię', () => {
+  Arena.state={winner:null,turn:1,p1Grid:Array(64).fill(0),p2Grid:Array(64).fill(0),p1Shots:Array(64).fill(null),p2Shots:Array(64).fill(null)};
+  Arena.state.p2Grid.fill(1,0,10);
+  Arena.state.p2Shots.fill('hit',0,9);
+  ship.shipFire(1,9,0);
+  assert.equal(Arena.state.winner,1);
+  assert.ok(events.includes('win'));
+});
+
+test('Golf Party: remis wskazuje remis po równej liczbie uderzeń', () => {
+  Arena.state={finished:false,winner:null,players:[{done:true,score:4,shots:4},{done:true,score:4,shots:4}]};
+  arcadeResults.finishGolfMatch();
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,'Remis');
+});
+
+test('Golf Party: mniej uderzeń wyznacza zwycięzcę', () => {
+  Arena.state={finished:false,winner:null,players:[{done:true,score:3,shots:3},{done:true,score:5,shots:5}]};
+  arcadeResults.finishGolfMatch();
+  assert.equal(Arena.state.winner,0);
+});
+
+test('Icy Tower: większy wynik wieży wyznacza zwycięzcę', () => {
+  Arena.state={finished:false,winner:null,players:[{score:250},{score:180}]};
+  arcadeResults.finishTowerMatch();
+  assert.equal(Arena.state.finished,true);
+  assert.equal(Arena.state.winner,0);
 });

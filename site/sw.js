@@ -1,5 +1,9 @@
-const CACHE_NAME = "szpilplac-shell-v2";
+const CACHE_NAME = "szpilplac-shell-v3";
 const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icon.svg", "/scrabble-tiles.js"];
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -41,16 +45,13 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith((async () => {
     const cached = await caches.match(request);
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
+    const network = fetch(request).then((response) => {
       if (response.ok && response.type === "basic") {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
       }
       return response;
-    } catch {
-      return cached || Response.error();
-    }
+    }).catch(() => cached);
+    if (cached) return cached;
+    return (await network) || Response.error();
   })());
 });

@@ -1323,10 +1323,19 @@
         .remik-target-label { width:100%; color:var(--text-muted); font-size:11px; }
         .remik-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
         @media(max-width:600px){.remik-melds{grid-template-columns:1fr}.remik-actions .btn{flex:1 1 100%}}
+        .pwa-status { position:fixed; z-index:80; left:50%; bottom:18px; transform:translateX(-50%); display:none; align-items:center; gap:10px; max-width:calc(100% - 24px); padding:10px 12px; border:1px solid #a9ef7255; border-radius:12px; background:#101723f2; color:#eef5e8; box-shadow:0 12px 34px #0008; backdrop-filter:blur(12px); }
+        .pwa-status.visible { display:flex; }
+        .pwa-status.offline { border-color:#f0be6a66; }
+        .pwa-status button { flex:none; }
 
     </style>
 </head>
 <body>
+
+<div id="pwa-status" class="pwa-status" role="status" aria-live="polite">
+    <span id="pwa-status-text">Tryb offline</span>
+    <button id="pwa-status-action" type="button" class="btn btn-sm" hidden>Odśwież</button>
+</div>
 
 <div class="app-shell">
     <!-- HEADER -->
@@ -2004,6 +2013,36 @@ const FairPlay = {
     notice(name){const banner=document.createElement('div');banner.className='fairplay-banner';banner.textContent=`⚠ ${name} opuścił kartę gry — ostrzeżenie fair play`;document.body.appendChild(banner);setTimeout(()=>banner.remove(),5000)}
 };
 
+const PwaStatus = {
+    waitingWorker:null,
+    init(){
+        const banner=document.getElementById('pwa-status');
+        const text=document.getElementById('pwa-status-text');
+        const action=document.getElementById('pwa-status-action');
+        const update=()=>{
+            banner.classList.toggle('visible',!navigator.onLine);
+            banner.classList.toggle('offline',!navigator.onLine);
+            text.textContent=navigator.onLine?'Połączono ponownie':'Brak internetu — dostępne dane są nadal buforowane';
+            if(navigator.onLine) setTimeout(()=>{if(navigator.onLine)banner.classList.remove('visible')},1800);
+        };
+        window.addEventListener('offline',update);
+        window.addEventListener('online',update);
+        update();
+        action.addEventListener('click',()=>{if(this.waitingWorker)this.waitingWorker.postMessage({type:'SKIP_WAITING'});});
+        navigator.serviceWorker?.addEventListener('controllerchange',()=>location.reload());
+    },
+    updateAvailable(worker){
+        this.waitingWorker=worker;
+        const banner=document.getElementById('pwa-status');
+        const text=document.getElementById('pwa-status-text');
+        const action=document.getElementById('pwa-status-action');
+        banner.classList.add('visible');
+        banner.classList.remove('offline');
+        text.textContent='Dostępna jest nowa wersja Szpilplac';
+        action.hidden=false;
+    }
+};
+
 const Arbiter = {
     open(){const dialog=document.getElementById('arbiter-dialog');if(!dialog.open)dialog.showModal()},
     isRude(text){return /\b(kurwa|kurwy|chuj|chuje|pierdoli\w*|jeb\w*|debil\w*|idiot\w*|kretyn\w*|spierdal\w*|zamknij mord\w*)\b/i.test(text)},
@@ -2041,6 +2080,7 @@ const App = {
     init() {
         Music.init();
         FairPlay.init();
+        PwaStatus.init();
         document.getElementById('player-name').value = this.playerName;
         this.renderCatalog();
         this.updateStatsUI();
@@ -3270,7 +3310,18 @@ const Engines = {
 
 window.addEventListener('DOMContentLoaded', () => App.init());
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(registration=>{
+            if(registration.waiting)PwaStatus.updateAvailable(registration.waiting);
+            registration.addEventListener('updatefound',()=>{
+                const worker=registration.installing;
+                if(!worker)return;
+                worker.addEventListener('statechange',()=>{
+                    if(worker.state==='installed'&&navigator.serviceWorker.controller)PwaStatus.updateAvailable(worker);
+                });
+            });
+        }).catch(()=>{});
+    });
 }
 </script>
 </body>

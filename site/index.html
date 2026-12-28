@@ -19,6 +19,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <!-- Analityka produktu: tylko odsłony strony, bez automatycznego przechwytywania kliknięć i formularzy. -->
+    <script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister unregister_for_session identify alias set_config reset get_distinct_id getGroups setPersonProperties setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags initFromUrlInfo on onFeatureFlags once getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identifyIfIdentified queue flush startSessionRecording stopSessionRecording sessionRecordingStarted captureException get_session_id get_session_recording_properties clearSessionRecording associate_recording capturePerformance activateSessionRecording screen captureEvent toJSON".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_zPsGWG7GBzeUAafuYQSNicaFnRQSUVF9F7tH9f9bkUiN",{
+        api_host:"https://eu.i.posthog.com",
+        defaults:"2026-08-30",
+        autocapture:false,
+        capture_pageview:true,
+        capture_pageleave:false,
+        persistence:"memory",
+        person_profiles:"identified_only"
+    });
+    </script>
     <style>
         :root {
             --bg-primary: #0a0a0b;
@@ -4385,8 +4398,22 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   list.innerHTML=data?.length?data.map((p,i)=>'<li><strong>'+escapeHtml(p.username)+'</strong> — '+p.points+' pkt <span class="szp-muted">('+p.wins+'/'+p.played+')</span></li>').join(''):'<li class="szp-muted">Jeszcze nie ma wyników. Zagraj pierwszą partię!</li>';
  }
  window.SzpilplacOnline.refreshRanking=ranking;
+ let posthogIdentifiedUserId=null;
+ function syncPosthogIdentity(user){
+  if(!window.posthog)return;
+  if(user?.id){
+   if(posthogIdentifiedUserId!==user.id){
+    window.posthog.identify(user.id);
+    posthogIdentifiedUserId=user.id;
+   }
+  }else if(posthogIdentifiedUserId){
+   window.posthog.reset();
+   posthogIdentifiedUserId=null;
+  }
+ }
  async function applySession(session){
   const user=session?.user||null; window.SzpilplacOnline.user=user;
+  syncPosthogIdentity(user);
   auth.hidden=!!user;account.hidden=!user;
   if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
   const adminPanel=document.getElementById('szp-admin-reports');

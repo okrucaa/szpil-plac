@@ -7,3 +7,7 @@ pages_build_output_dir = "./site"
 
 # Required by Cloudflare Workers Builds when the deploy command runs `wrangler preview`.
 [previews]
+
+# Darmowy dostęp do Cloudflare Workers AI (limit bezpłatny zależny od planu).
+[ai]
+binding = "AI"

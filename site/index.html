@@ -3034,7 +3034,7 @@ const Engines = {
     remikLayoff(handIdx,cardIdx,owner,meldIdx,actorIndex){
         const chosen=Number.isInteger(cardIdx)?cardIdx:(Arena.state.selected?.[handIdx]||[])[0];
         if(this.request('remikLayoff',{cardIdx:chosen,owner,meldIdx},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
         const indices=s.selected[handIdx]||[];if(indices.length!==1||indices[0]!==chosen){App.toast('Zaznacz dokładnie jedną kartę.');return;}
         const card=s.hands[handIdx][chosen];if(!card)return;
         if(!Array.isArray(s.meldGroups))s.meldGroups=[[],[]];
@@ -3050,7 +3050,7 @@ const Engines = {
     },
     remikSelectTarget(handIdx,owner,meldIdx,actorIndex){
         if(this.request('remikSelectTarget',{owner,meldIdx},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.opened[handIdx])return;
         if(![0,1].includes(owner)||!Number.isInteger(meldIdx)||!Array.isArray(s.meldGroups?.[owner]?.[meldIdx]))return;
         if(!Array.isArray(s.selectedMeld))s.selectedMeld=[null,null];
         s.selectedMeld[handIdx]={owner,meldIdx};
@@ -3058,13 +3058,13 @@ const Engines = {
     },
     remikSelect(handIdx,cardIdx,actorIndex){
         if(this.request('remikSelect',{cardIdx},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.hands[handIdx][cardIdx])return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hasDrawn[handIdx]||!s.hands[handIdx][cardIdx])return;
         const list=s.selected[handIdx],pos=list.indexOf(cardIdx);if(pos>=0)list.splice(pos,1);else list.push(cardIdx);
         Arena.sync();Arena.render();
     },
     remikDraw(handIdx,fromDiscard,actorIndex){
         if(this.request('remikDraw',{fromDiscard},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||s.hasDrawn[handIdx]){App.toast('Dobierasz tylko raz na swoją turę.');return;}
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||s.hasDrawn[handIdx]){App.toast('Dobierasz tylko raz na swoją turę.');return;}
         if(fromDiscard){if(s.discard.length<=0)return;s.hands[handIdx].push(s.discard.pop());}
         else {
             if(!s.deck.length&&s.discard.length>1){const top=s.discard.pop();s.deck=shuffleInPlace(s.discard.splice(0));s.discard=[top];}
@@ -3075,7 +3075,7 @@ const Engines = {
     },
     remikMeld(handIdx,actorIndex){
         if(this.request('remikMeld',{},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
         const indices=[...s.selected[handIdx]].sort((a,b)=>a-b),cards=indices.map(i=>s.hands[handIdx][i]).filter(Boolean);
         const groups=this.partitionMelds(cards);
         if(!groups){App.toast('Zaznaczone karty muszą tworzyć poprawne grupy lub sekwensy po 3–4 karty.');return;}
@@ -3090,7 +3090,7 @@ const Engines = {
     },
     remikDiscard(handIdx,actorIndex){
         if(this.request('remikDiscard',{},actorIndex))return;
-        const s=Arena.state;if(!s?.hands?.[handIdx]||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
+        const s=Arena.state;if(!s?.hands?.[handIdx]||s.winner!==undefined&&s.winner!==null||s.turn!==handIdx||!s.hasDrawn[handIdx])return;
         const indices=s.selected[handIdx]||[];if(indices.length!==1){App.toast('Zaznacz dokładnie jedną kartę do odrzucenia.');return;}
         const idx=indices[0],card=s.hands[handIdx][idx];if(!card)return;
         s.hands[handIdx].splice(idx,1);s.discard.push(card);s.selected[handIdx]=[];s.hasDrawn[handIdx]=false;if(Array.isArray(s.selectedMeld))s.selectedMeld[handIdx]=null;

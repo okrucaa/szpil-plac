@@ -1,0 +1,83 @@
+# Szpilplac - plan realizacji
+
+Stan na 28.12.2026. Aktualna gałąź: `okrucaa-remik-51-target-meld`. Pojedyncze źródło prawdy o etapach.
+
+## ETAP A - Remik 51
+- Ukończone i zweryfikowane. Wybór konkretnego układu docelowego.
+- Ukończone i zweryfikowane. Wybór układu własnego lub przeciwnika.
+- Ukończone i zweryfikowane. Walidacja poprawności celu.
+- Ukończone i zweryfikowane. Podstawowe testy wyboru celu.
+- [~] W trakcie pracy. Przegląd pełnej mechaniki i zgodności z wariantem zasad.
+- [~] W trakcie pracy. Weryfikacja wszystkich możliwych przypadków dokładania kart.
+- [~] W trakcie pracy. Nietypowe sytuacje, błędne ruchy i koniec rozgrywki.
+- Ostatnia aktualizacja 28.12.2026: po ustawieniu `winner` wszystkie akcje Remika blokują dobieranie, wyłożenie, dokładanie i odrzucanie.
+- Weryfikacja: `node --test testy/remik.test.mjs testy/syntax.test.mjs` (24/24).
+- Ukończone i zweryfikowane. Synchronizacja wyboru układu przez akcje multiplayer.
+- Do wykonania. Spójność stanu po rozłączeniu i ponownym połączeniu; wymagany test dwóch rzeczywistych klientów.
+
+## ETAP B - Scrabble
+- Ukończone i zweryfikowane. Polski rozkład 100 płytek i wartości liter.
+- Ukończone i zweryfikowane. Plansza 15x15 i pola premiowe.
+- Ukończone i zweryfikowane. Podstawowa ciągłość i połączenie ruchu z planszą.
+- Ukończone i zweryfikowane. Wymiana dowolnie wybranych płytek.
+- Ukończone i zweryfikowane. Pusty wybór i zbyt mały worek.
+- [~] W trakcie pracy. Pełna kontrola wszystkich słów i słów krzyżujących się.
+- [~] W trakcie pracy. Kontrola wszystkich przypadków punktacji.
+- Ukończone i zweryfikowane. Koniec gry i rozliczenie pozostałych płytek w istniejących testach.
+- Do wykonania. Ocena i ewentualna legalna integracja słownika polskiego.
+- Ukończone i zweryfikowane. Mapowanie wymiany płytek w multiplayer.
+- Ukończone i zweryfikowane. Maskowanie kolejności worka i cudzej podstawki w istniejącym teście prywatności.
+
+## ETAP C - Makao
+- Ukończone i zweryfikowane. Podstawowe dopasowanie kart.
+- Ukończone i zweryfikowane. Kumulowanie 2 i 3.
+- Ukończone i zweryfikowane. Deklaracja przy jednej karcie.
+- Ukończone i zweryfikowane. Kara dwóch kart.
+- [~] W trakcie pracy. Przegląd pełnego wariantu i sytuacji wyjątkowych.
+- Ukończone i zweryfikowane. Kolejność ruchów i walet.
+- [~] W trakcie pracy. Synchronizacja deklaracji i kar w rzeczywistym multiplayer.
+- Ukończone i zweryfikowane. Zakończenie po ostatniej karcie w istniejącym teście.
+
+## ETAP D - Pozostałe gry
+Aktualny katalog: 10 gier. Scrabble, Makao i Remik są objęte wcześniejszymi etapami.
+- [~] W trakcie pracy. Bitwa Morska: pełna mechanika, zwycięstwo i nowe rozdanie.
+- Ukończone i zweryfikowane. Wisielec: koniec rundy i blokada liter.
+- Ukończone i zweryfikowane. Kółko i Krzyżyk: ruchy, błąd, zwycięstwo i remis.
+- Ukończone i zweryfikowane. Memory: wynik, remis i blokada po zakończeniu.
+- [~] W trakcie pracy. Golf Party: pełne dołki i rozliczenie trzech trybów.
+- [~] W trakcie pracy. Icy Tower: pełna seria rund i rozliczenie.
+- Ukończone i zweryfikowane. Bingo muzyczne: remis i zwycięzca.
+
+## ETAP E - Multiplayer
+- [~] W trakcie pracy. Komunikacja host/gosc.
+- [~] W trakcie pracy. Walidacja akcji po stronie hosta.
+- Ukończone i zweryfikowane. Blokada ruchów poza kolejką dla części logiki.
+- Ukończone i zweryfikowane. Maskowanie prywatnych informacji w testach.
+- Do wykonania. Rozłączenie i ponowne połączenie.
+- [~] W trakcie pracy. Obsługa powtórzeń i błędnych komunikatów.
+- Do wykonania. Rzeczywista rozgrywka dwóch klientów.
+
+## ETAP F - Interfejs i wygląd
+- [~] W trakcie pracy. Przegląd katalogu i responsywności.
+- [~] W trakcie pracy. Spójność 10 kafli i SVG.
+- [~] W trakcie pracy. Czytelność telefon/komputer.
+- Do wykonania. Poprawa nierówności wizualnych i przejścia.
+- Ukończone i zweryfikowane. Istnieją kontrolki dźwięku i wyciszenia w interfejsie muzyki.
+- Do wykonania. Pomiar wydajności i czasu ładowania.
+
+## ETAP G - PWA i niezawodność
+- Ukończone i zweryfikowane. Komunikaty offline/online i pamięć lokalna.
+- Ukończone i zweryfikowane. Informowanie o nowej wersji i SKIP_WAITING.
+- Do wykonania. Rzeczywista aktualizacja na domenie.
+- Do wykonania. Zachowanie po utracie internetu na urządzeniu mobilnym.
+- Do wykonania. Odzyskiwanie połączenia w realnym multiplayer.
+- Do wykonania. Weryfikacja urządzeń mobilnych i pamięci cache.
+
+## ETAP H - Koncowa kontrola
+- [~] W trakcie pracy. Pełny zestaw testów po ważnych zmianach.
+- [~] W trakcie pracy. Kontrola składni i konsoli.
+- Do wykonania. Kontrola wszystkich 10 gier.
+- Do wykonania. Kontrola multiplayer.
+- Do wykonania. Kontrola telefon/komputer.
+- [~] W trakcie pracy. Aktualizacja dokumentacji.
+- Do wykonania. Raport końcowy.

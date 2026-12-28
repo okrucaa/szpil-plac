@@ -18,7 +18,9 @@ const source = [
   getMethod('partitionMelds', 'remikFinish'),
   getMethod('remikFinish', 'remikLayoff'),
   getMethod('remikLayoff', 'remikSelect'),
-  getMethod('remikDraw', 'remikMeld')
+  getMethod('remikDraw', 'remikMeld'),
+  getMethod('remikMeld', 'remikDiscard'),
+  getMethod('remikDiscard', 'scrabbleSelect')
 ].join(',\n');
 const Arena={state:null,sync(){},render(){}};const notices=[];const App={toast(x){notices.push(x)},recordMatch(){}};const Net={roomCode:false,isHost:true};const shuffleInPlace=a=>a;
 const Engines = new Function('Arena','App','Net','shuffleInPlace','return ({request(){return false},' + source + '})')(Arena,App,Net,shuffleInPlace);
@@ -132,4 +134,22 @@ test('Remik 51: rozlicza punkty kart przeciwnika po wyjściu',()=>{
  assert.equal(Arena.state.roundScores[0],12);
  assert.equal(Arena.state.roundScores[1],-12);
  assert.equal(Arena.state.finalPenalty,12);
+});
+
+test('Remik 51: po zakończeniu rozdania blokuje dobieranie i odrzucanie',()=>{
+ Arena.state={winner:0,turn:0,hasDrawn:[false,false],hands:[[c('A','♠')],[c('2','♠')]],selected:[[0],[]],deck:[c('3','♠')],discard:[c('4','♥')]};
+ Engines.remikDraw(0,false);
+ Engines.remikDiscard(0);
+ assert.equal(Arena.state.hands[0].length,1);
+ assert.equal(Arena.state.deck.length,1);
+ assert.equal(Arena.state.discard.length,1);
+});
+
+test('Remik 51: po zakończeniu rozdania blokuje wyłożenie i dokładanie',()=>{
+ const group=[c('5','♠'),c('6','♠'),c('7','♠')];
+ Arena.state={winner:1,turn:0,hasDrawn:[true,false],opened:[true,true],selected:[[0],[]],selectedMeld:[{owner:0,meldIdx:0},null],hands:[[c('8','♠')],[c('2','♥')]],meldGroups:[[group],[]],melded:[[...group],[]]};
+ Engines.remikLayoff(0,0,0,0);
+ Engines.remikMeld(0);
+ assert.equal(group.length,3);
+ assert.equal(Arena.state.hands[0].length,1);
 });

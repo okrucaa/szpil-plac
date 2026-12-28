@@ -238,6 +238,15 @@ test('AI zgłoszeń: darmowy model Cloudflare analizuje i zapisuje wynik razem z
 });
 
 
+test('Panel online: startuje zwinięty i nie zasłania górnej części strony',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/id="szp-online"[^>]*aria-expanded="false"/);
+ assert.match(html,/id="szp-online-body" hidden/);
+ assert.match(html,/#szp-online\\{position:fixed;right:14px;bottom:14px;top:auto/);
+ assert.match(html,/Rozwiń panel/);
+ assert.match(html,/panel\\.setAttribute\\('aria-expanded',String\\(expanded\\)\\)/);
+});
+
 test('Panel zgłoszeń: pokazuje sekcję po zalogowaniu, a dostęp do danych kontroluje Supabase',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(html,/id="szp-admin-reports"[^>]*hidden/);

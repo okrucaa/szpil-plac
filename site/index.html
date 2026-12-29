@@ -2088,7 +2088,7 @@ const GAMES_CATALOG = [
 ];
 
 const Music = {
-    queue: [], current: null, played: [], youtubeVideoId:null, maxQueue: 20, playToken: 0, turnIndex:0, turnPlayers:[], bingo:null, bingoTimer:null, localVolume:0.7, playback:{status:'paused',position:0,updatedAt:0}, applyingRemotePlayback:false, remotePlaybackUntil:0, lastPlaybackBroadcast:0,
+    queue: [], current: null, played: [], maxQueue: 20, playToken: 0, turnIndex:0, turnPlayers:[], bingo:null, bingoTimer:null, localVolume:0.7, playback:{status:'paused',position:0,updatedAt:0}, applyingRemotePlayback:false, remotePlaybackUntil:0, lastPlaybackBroadcast:0,
     init() {
         const bars = document.getElementById('music-visualizer');
         if (bars) bars.innerHTML = '<i></i>'.repeat(22);
@@ -2125,7 +2125,7 @@ const Music = {
         return this.turnPlayers.length?this.turnPlayers:[{id:Net.peer?.id||'guest',name:App.playerName}];
     },
     currentTurn() { const players=this.roster(); return players.length?players[this.turnIndex%players.length]:null; },
-    snapshot() { this.turnPlayers=this.roster(); return { queue:this.queue, current:this.current, played:this.played.slice(-200), maxQueue:this.maxQueue, turnIndex:this.turnIndex, turnPlayers:this.turnPlayers, bingo:this.bingo, playback:this.playback, youtubeVideoId:this.youtubeVideoId }; },
+    snapshot() { this.turnPlayers=this.roster(); return { queue:this.queue, current:this.current, played:this.played.slice(-200), maxQueue:this.maxQueue, turnIndex:this.turnIndex, turnPlayers:this.turnPlayers, bingo:this.bingo, playback:this.playback }; },
     sync() {
         const state=this.snapshot();
         try { localStorage.setItem('szpil_music_state',JSON.stringify(state)); } catch {}
@@ -2135,18 +2135,15 @@ const Music = {
     refreshRoster() { if(this.isAdmin()) { this.turnPlayers=this.roster(); this.sync(); } },
     receive(state) {
         if(!state||!Array.isArray(state.queue)) return;
-        const previous=this.current?.identifier, previousYoutube=this.youtubeVideoId;
+        const previous=this.current?.identifier;
         this.queue=state.queue.slice(0,50); this.current=state.current||null;
         this.playback=state.playback&&['playing','paused'].includes(state.playback.status)?{status:state.playback.status,position:Math.max(0,Number(state.playback.position)||0),updatedAt:Number(state.playback.updatedAt)||Date.now()}:{status:'paused',position:0,updatedAt:Date.now()};
         this.played=Array.isArray(state.played)?state.played.slice(-200):[];
         this.maxQueue=Math.max(1,Math.min(50,Number(state.maxQueue)||20));
         this.turnIndex=Math.max(0,Number(state.turnIndex)||0); this.turnPlayers=Array.isArray(state.turnPlayers)?state.turnPlayers:[];
         this.bingo=state.bingo||null;
-        this.youtubeVideoId=typeof state.youtubeVideoId==='string'&&/^[\w-]{11}$/.test(state.youtubeVideoId)?state.youtubeVideoId:null;
         this.renderAdmin(); this.syncLocal(); this.renderQueue();
         this.renderBingoArena();
-        if(this.youtubeVideoId && this.youtubeVideoId!==previousYoutube) this.playYoutubeVideo(this.youtubeVideoId,false);
-        else if(!this.youtubeVideoId && previousYoutube) { const box=document.getElementById('youtube-embed'); if(box){box.replaceChildren();box.hidden=true;} }
         if(this.current?.identifier && this.current.identifier!==previous) this.playTrack(this.current,false);
         else if(this.current?.identifier) this.applyPlaybackState(this.playback);
         if(!this.current&&previous) { const audio=document.getElementById('music-audio'); this.playToken++; audio.pause(); audio.removeAttribute('src'); this.playback={status:'paused',position:0,updatedAt:Date.now()}; }
@@ -2436,34 +2433,17 @@ const Music = {
         if(!items.length) { const empty=document.createElement('div'); empty.className='music-foot'; empty.textContent=emptyText; target.appendChild(empty); return; }
         items.forEach(item=>{const row=document.createElement('div');row.className='music-row';const name=document.createElement('button');name.type='button';name.className='music-result';const symbol=document.createElement('span');symbol.className='play-symbol';symbol.textContent='♪';const meta=document.createElement('span');const title=document.createElement('strong');title.textContent=item.title||item.identifier;const creator=document.createElement('small');creator.textContent=item.creator||'Katalog otwartej muzyki';meta.append(title,creator);name.append(symbol,meta);name.onclick=()=>this.addToQueue(item);const add=document.createElement('button');add.type='button';add.className='music-add';add.textContent='＋ Kolejka';add.onclick=()=>this.addToQueue(item);row.append(name,add);target.appendChild(row)});
     },
-    playYoutubeVideo(id,autoplay=true) {
-        if(!/^[\w-]{11}$/.test(String(id||'')))return;
-        const box=document.getElementById('youtube-embed'),audio=document.getElementById('music-audio');
-        audio.pause(); box.replaceChildren();
-        const frame=document.createElement('iframe');
-        frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay='+(autoplay?'1':'0')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-        frame.title='Odtwarzacz YouTube'; frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen=true; frame.referrerPolicy='strict-origin-when-cross-origin';
-        frame.addEventListener('load',()=>this.setVolume(this.localVolume*100));
-        box.appendChild(frame); box.hidden=false;
-        document.getElementById('music-now').textContent='Wspólny film YouTube — odtwarzanie może wymagać dotknięcia ▶ na telefonie.';
-    },
-    receiveYoutubeRequest(conn,data) {
-        if(!this.isAdmin()||!conn?.open||! /^[\w-]{11}$/.test(String(data.videoId||'')))return;
-        this.youtubeVideoId=data.videoId; this.current=null;
-        this.playback={status:'playing',position:0,updatedAt:Date.now()};
-        this.playYoutubeVideo(data.videoId,true); this.sync();
-    },
     playYoutube() {
-        const input=document.getElementById('youtube-url'), audio=document.getElementById('music-audio');
+        const input=document.getElementById('youtube-url'), box=document.getElementById('youtube-embed'), audio=document.getElementById('music-audio');
         if(this.current||!audio.paused) { document.getElementById('music-now').textContent='Aktualny utwór musi się skończyć, zanim zmienisz źródło.'; return; }
         try {
             const url=new URL(input.value);
             if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be','youtube-nocookie.com','www.youtube-nocookie.com'].includes(url.hostname)) throw new Error('host');
             const id=url.hostname==='youtu.be'?url.pathname.split('/').filter(Boolean)[0]:url.searchParams.get('v')||url.pathname.match(/\/(?:embed|shorts)\/([\w-]{11})/)?.[1];
             if(!id||! /^[\w-]{11}$/.test(id)) throw new Error('id');
-            if(Net.roomCode&&!Net.isHost) { Net.broadcast({type:'MUSIC_YOUTUBE_REQUEST',videoId:id}); document.getElementById('music-now').textContent='Wysłano prośbę o wspólne odtworzenie filmu.'; return; }
-            this.youtubeVideoId=id; this.current=null; this.playback={status:'playing',position:0,updatedAt:Date.now()};
-            audio.pause(); this.playYoutubeVideo(id,true); this.sync();
+            audio.pause(); box.replaceChildren();
+            const frame=document.createElement('iframe'); frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&enablejsapi=1&origin='+encodeURIComponent(location.origin); frame.title='Odtwarzacz YouTube'; frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen=true; frame.referrerPolicy='strict-origin-when-cross-origin'; frame.addEventListener('load',()=>this.setVolume(this.localVolume*100)); box.appendChild(frame); box.hidden=false;
+            document.getElementById('music-now').textContent='Odtwarzanie przez oficjalny odtwarzacz YouTube';
         } catch { document.getElementById('music-now').textContent='Wklej poprawny link do filmu z YouTube.'; }
     }
 };
@@ -3147,8 +3127,6 @@ const Net = {
                 player.vx = vx; player.vy = vy; player.shots++;
                 Arena.sync();
             }
-        } else if (data.type === 'MUSIC_YOUTUBE_REQUEST' && this.isHost) {
-            Music.receiveYoutubeRequest(conn,data);
         } else if (data.type === 'MUSIC_SYNC' && !this.isHost) {
             Music.receive(data.state);
         } else if (data.type === 'MUSIC_PLAYBACK' && !this.isHost) {

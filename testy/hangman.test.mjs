@@ -271,7 +271,11 @@ test('Wisielec: seria do pięciu kończy się dopiero po piątym punkcie', () =>
   game.engine.startHangman();
   game.engine.hangmanBeginGuessing();
   for (let round = 1; round <= 5; round++) {
-    game.Arena.state.guessed = ['A', 'B'];
+    if (game.Arena.state.setterIndex === 0) {
+      game.Arena.state.guessed = ['A', 'B'];
+    } else {
+      game.Arena.state.mistakes = game.Arena.state.maxMistakes;
+    }
     game.engine.finishHangmanRound();
     assert.equal(game.Arena.state.scores[1], round);
     assert.equal(game.Arena.state.phase, round === 5 ? 'complete' : 'result');

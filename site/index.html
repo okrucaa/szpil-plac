@@ -3591,10 +3591,11 @@ const Arena = {
             return;
         }
 
-        const secretWord = typeof s.word === 'string' && (!online || isSetter || s.phase === 'result' || s.phase === 'complete') ? s.word : '';
-        const wordLength = secretWord ? Array.from(secretWord).length : Math.max(0, Number(s.wordLength) || 0);
-        const masked = secretWord
-            ? maskHangmanWord(secretWord, s.guessed || [])
+        const internalWord = typeof s.word === 'string' ? s.word : '';
+        const secretWord = internalWord && (!online || isSetter || s.phase === 'result' || s.phase === 'complete') ? internalWord : '';
+        const wordLength = internalWord ? Array.from(internalWord).length : Math.max(0, Number(s.wordLength) || 0);
+        const masked = internalWord
+            ? maskHangmanWord(internalWord, s.guessed || [])
             : (typeof s.wordMask === 'string' ? s.wordMask : Array.from({length: wordLength}, () => '_').join(' '));
         const won = secretWord ? isHangmanSolved(secretWord, s.guessed || []) : !!s.finished && s.mistakes < s.maxMistakes;
         const lost = !won && s.mistakes >= s.maxMistakes;

@@ -1597,6 +1597,26 @@
         .youtube-load button { padding:0 12px; border:1px solid #b7ff5a35; border-radius:9px; color:#d4ff9d; background:#b7ff5a12; font-size:10px; cursor:pointer; }
         .youtube-embed { margin:0 10px 10px; }
         .music-youtube-link { display:block; margin:0 10px 11px; color:#b7ff8a; font-size:10px; }
+        .music-extra-controls{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
+        .music-extra-controls button,.music-extra-controls label{display:flex;align-items:center;gap:6px;min-height:34px;padding:5px 9px;border:1px solid #ffffff17;border-radius:9px;color:#cbd5e3;background:#ffffff07;font-size:10px}
+        .music-extra-controls button{cursor:pointer}
+        .music-extra-controls button[aria-pressed="true"]{border-color:#b7ff5a66;color:#d4ff9d;background:#b7ff5a12}
+        .music-extra-controls select{max-width:100px;border:0;color:#e7edf5;background:transparent;font-size:10px}
+        .music-queue-row{display:flex;gap:8px;justify-content:space-between}
+        .music-queue-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+        .music-queue-actions{display:flex;flex:none;gap:4px}
+        .music-queue-actions button{min-width:25px;padding:3px 6px;border:1px solid #ffffff18;border-radius:6px;color:#dce5f1;background:#ffffff0b;cursor:pointer}
+        .music-queue-actions button:disabled{opacity:.3;cursor:default}
+        .music-library .music-results{max-height:190px}
+        .music-mini{position:fixed;right:18px;bottom:18px;z-index:110;display:flex;align-items:center;gap:6px;width:min(330px,calc(100vw - 28px));padding:8px;border:1px solid #b7ff5a45;border-radius:14px;background:linear-gradient(145deg,#1b2634f5,#0d131ef5);box-shadow:0 14px 42px #0009;backdrop-filter:blur(16px)}
+        .music-mini[hidden]{display:none}
+        .music-mini button{border:0;color:#edf5e6;background:transparent;cursor:pointer}
+        .music-mini-main{display:flex;align-items:center;gap:9px;min-width:0;flex:1;text-align:left}
+        .music-mini-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#caff86;background:#b7ff5a16}
+        .music-mini-copy{display:grid;min-width:0}
+        .music-mini-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+        .music-mini-copy small{color:#8f9db0;font-size:9px}
+        .music-mini-play,.music-mini-close{width:30px;height:30px;border-radius:8px;background:#ffffff0b!important}
         .music-source-note { margin:13px 2px 2px; padding-top:10px; border-top:1px solid #ffffff10; color:#78879c; }
         .music-foot { color:#8d9bb0; }
         .music-panel button:focus-visible,.music-panel input:focus-visible,.music-launch:focus-visible,.music-discovery summary:focus-visible { outline:2px solid #b7ff5a; outline-offset:3px; }
@@ -1635,9 +1655,16 @@
                         <div class="music-visualizer" id="music-visualizer" aria-hidden="true"></div>
                         <div class="music-player-row"><audio id="music-audio" controls preload="none" aria-label="Odtwarzacz muzyki"></audio><label class="music-volume" for="music-volume" title="Głośność tylko na tym urządzeniu"><span aria-hidden="true">♪</span><input id="music-volume" type="range" min="0" max="100" value="70" aria-label="Głośność muzyki na tym urządzeniu"><output id="music-volume-value">70%</output></label></div>
                     </div>
+                    <div class="music-extra-controls">
+                        <button type="button" id="music-shuffle" aria-pressed="false" onclick="Music.toggleShuffle()">Losowo: wył.</button>
+                        <label>Powtarzanie<select id="music-repeat" aria-label="Tryb powtarzania" onchange="Music.setRepeat(this.value)"><option value="off">Wyłączone</option><option value="all">Cała kolejka</option><option value="one">Jeden utwór</option></select></label>
+                        <label>Wyłącznik<select id="music-sleep" aria-label="Wyłącznik czasowy" onchange="Music.setSleepTimer(this.value)"><option value="0">Bez limitu</option><option value="15">15 minut</option><option value="30">30 minut</option><option value="45">45 minut</option><option value="60">60 minut</option></select></label>
+                    </div>
                     <div class="music-turn-bar"><span id="music-turn-info">Twoja kolej na dodanie utworu</span><button type="button" id="music-pass" onclick="Music.passTurn()">Pomiń kolej</button></div>
                     <div class="music-section-title"><span>KOLEJKA ODTWARZANIA</span><span id="music-queue-count">0 / 20</span></div>
                     <div class="music-queue" id="music-queue"><div class="music-foot">Kolejka jest pusta.</div></div>
+                    <details class="music-discovery music-library"><summary><span>Ulubione</span><small id="music-favorites-count">0 utworów</small></summary><div class="music-results" id="music-favorites"><div class="music-foot">Dodaj serduszkiem utwory, do których chcesz wracać.</div></div></details>
+                    <details class="music-discovery music-library"><summary><span>Ostatnio odtwarzane</span><small id="music-history-count">0 utworów</small></summary><div class="music-results" id="music-history"><div class="music-foot">Tutaj pojawią się ostatnio słuchane utwory.</div></div></details>
                     <div class="music-admin" id="music-admin" hidden><label>Limit kolejki<input id="music-limit" type="number" min="1" max="50" value="20" onchange="Music.setLimit(this.value)"></label></div>
                     <details class="music-discovery" open>
                         <summary><span>Znajdź muzykę</span><small>Katalog otwartych nagrań</small></summary>
@@ -1659,6 +1686,11 @@
                     </details>
                     <div class="music-foot music-source-note">Katalog otwartych nagrań: <a href="https://archive.org/details/audio" target="_blank" rel="noopener">Internet Archive</a>.</div>
                 </section>
+                <div class="music-mini" id="music-mini" hidden>
+                    <button type="button" class="music-mini-main" onclick="Music.toggle(true)" aria-label="Otwórz odtwarzacz"><span class="music-mini-icon">♫</span><span class="music-mini-copy"><strong id="music-mini-title">SZPILPLAC RADIO</strong><small>Odtwarzanie muzyki</small></span></button>
+                    <button type="button" class="music-mini-play" id="music-mini-play" onclick="Music.togglePlayback()" aria-label="Wznów">▶</button>
+                    <button type="button" class="music-mini-close" onclick="Music.toggleMini(false)" aria-label="Ukryj miniodtwarzacz">×</button>
+                </div>
             </div>
             <div class="status-pill" id="net-status" hidden aria-live="polite">
                 <span class="status-dot" id="net-dot"></span>
@@ -2053,6 +2085,7 @@ const GAMES_CATALOG = [
 
 const Music = {
     queue: [], current: null, played: [], maxQueue: 20, playToken: 0, turnIndex:0, turnPlayers:[], bingo:null, bingoTimer:null, localVolume:0.7,
+    favorites:[], history:[], shuffle:false, repeat:'off', sleepTimer:null,
     init() {
         const bars = document.getElementById('music-visualizer');
         if (bars) bars.innerHTML = '<i></i>'.repeat(22);
@@ -2078,7 +2111,19 @@ const Music = {
         audio.addEventListener('ended', () => this.trackEnded());
         document.getElementById('music-query').addEventListener('focus', () => this.toggle(true));
         audio.addEventListener('error', () => { if(this.current) document.getElementById('music-now').textContent='Utwór jest niedostępny. Pomijam go…'; });
-        this.renderAdmin(); this.renderQueue();
+        try {
+            const library=JSON.parse(localStorage.getItem('szpil_music_library')||'{}');
+            this.favorites=Array.isArray(library.favorites)?library.favorites.slice(0,200):[];
+            this.history=Array.isArray(library.history)?library.history.slice(0,50):[];
+            const settings=JSON.parse(localStorage.getItem('szpil_music_settings')||'{}');
+            this.shuffle=!!settings.shuffle;
+            this.repeat=['off','all','one'].includes(settings.repeat)?settings.repeat:'off';
+        } catch {}
+        this.renderPlaybackSettings(); this.renderAdmin(); this.renderQueue(); this.renderLibrary();
+        const audioPlayer=document.getElementById('music-audio');
+        audioPlayer.addEventListener('play',()=>this.updateMini());
+        audioPlayer.addEventListener('pause',()=>this.updateMini());
+        this.updateMini();
     },
     isAdmin() { return !Net.roomCode || Net.isHost; },
     roster() {
@@ -2124,19 +2169,85 @@ const Music = {
     renderQueue() {
         const list=document.getElementById('music-queue'); if(!list)return;
         list.replaceChildren();
-        const next=this.queue.slice(0,5);
+        const next=this.queue.slice(0,20);
         if(!next.length) { const empty=document.createElement('div'); empty.className='music-foot'; empty.textContent='Kolejka jest pusta.'; list.appendChild(empty); }
         next.forEach((item,index)=>{
             const row=document.createElement('div'); row.className='music-queue-row';
             const name=document.createElement('span'); name.textContent=`${index+1}. ${item.title||item.identifier} · ${item.requestedByName||'Gracz'}`;
             row.appendChild(name);
-            if(this.isAdmin()) { const remove=document.createElement('button'); remove.type='button'; remove.textContent='Usuń'; remove.title='Usuń z kolejki'; remove.onclick=()=>this.removeFromQueue(item.identifier); row.appendChild(remove); }
-            list.appendChild(row);
+            const actions=document.createElement('span'); actions.className='music-queue-actions';
+            if(this.isAdmin()) {
+                const up=document.createElement('button'); up.type='button'; up.textContent='↑'; up.title='Przenieś wyżej'; up.disabled=index===0; up.onclick=()=>this.moveQueueItem(index,-1);
+                const down=document.createElement('button'); down.type='button'; down.textContent='↓'; down.title='Przenieś niżej'; down.disabled=index===this.queue.length-1; down.onclick=()=>this.moveQueueItem(index,1);
+                const remove=document.createElement('button'); remove.type='button'; remove.textContent='×'; remove.title='Usuń z kolejki'; remove.onclick=()=>this.removeFromQueue(item.identifier);
+                actions.append(up,down,remove);
+            }
+            const favorite=document.createElement('button'); favorite.type='button'; favorite.textContent=this.isFavorite(item.identifier)?'♥':'♡'; favorite.title='Ulubione'; favorite.onclick=()=>this.toggleFavorite(item); actions.append(favorite);
+            row.appendChild(actions); list.appendChild(row);
         });
-        if(this.queue.length>5) { const extra=document.createElement('div'); extra.className='music-foot'; extra.textContent=`i ${this.queue.length-5} dalszych utworów…`; list.appendChild(extra); }
+        if(this.queue.length>20) { const extra=document.createElement('div'); extra.className='music-foot'; extra.textContent=`i ${this.queue.length-20} dalszych utworów…`; list.appendChild(extra); }
         const count=document.getElementById('music-queue-count'); if(count)count.textContent=`${this.queue.length} / ${this.maxQueue}`;
     },
-    setLimit(raw) {
+    moveQueueItem(index,direction) {
+        if(!this.isAdmin())return;
+        const target=index+direction;if(target<0||target>=this.queue.length)return;
+        [this.queue[index],this.queue[target]]=[this.queue[target],this.queue[index]];this.sync();
+    },
+    isFavorite(id){return this.favorites.some(item=>item.identifier===id);},
+    saveLibrary(){try{localStorage.setItem('szpil_music_library',JSON.stringify({favorites:this.favorites.slice(0,200),history:this.history.slice(0,50)}));}catch{}this.renderLibrary();},
+    toggleFavorite(item){
+        if(!item?.identifier)return;
+        if(this.isFavorite(item.identifier))this.favorites=this.favorites.filter(x=>x.identifier!==item.identifier);
+        else this.favorites.unshift({identifier:item.identifier,title:item.title||item.identifier,creator:item.creator||'',licenseurl:item.licenseurl||'https://creativecommons.org/licenses/by/4.0/'});
+        this.favorites=this.favorites.slice(0,200);this.saveLibrary();this.renderQueue();
+    },
+    renderLibrary(){
+        const render=(id,items,empty,isHistory=false)=>{
+            const target=document.getElementById(id);if(!target)return;target.replaceChildren();
+            if(!items.length){const p=document.createElement('div');p.className='music-foot';p.textContent=empty;target.append(p);return;}
+            items.slice(0,50).forEach(item=>{
+                const row=document.createElement('div');row.className='music-row';
+                const play=document.createElement('button');play.type='button';play.className='music-result';play.textContent='▶ '+(item.title||item.identifier);play.onclick=()=>this.playLibraryItem(item);
+                const actions=document.createElement('span');actions.className='music-queue-actions';
+                const add=document.createElement('button');add.type='button';add.className='music-add';add.textContent='＋';add.title='Dodaj do kolejki';add.onclick=()=>this.addToQueue(item);actions.append(add);
+                if(!isHistory){const remove=document.createElement('button');remove.type='button';remove.textContent='♥';remove.title='Usuń z ulubionych';remove.onclick=()=>this.toggleFavorite(item);actions.append(remove);}
+                row.append(play,actions);target.append(row);
+            });
+        };
+        render('music-favorites',this.favorites,'Dodaj serduszkiem utwory, do których chcesz wracać.');
+        render('music-history',this.history,'Tutaj pojawią się ostatnio słuchane utwory.',true);
+        const f=document.getElementById('music-favorites-count'),h=document.getElementById('music-history-count');
+        if(f)f.textContent=this.favorites.length+' utworów';if(h)h.textContent=this.history.length+' utworów';
+    },
+    playLibraryItem(item){
+        if(!this.validItem(item)){App.toast('Tego nagrania nie można odtworzyć z katalogu.');return;}
+        if(!this.isAdmin()){this.addToQueue(item);return;}
+        this.queue=this.queue.filter(x=>x.identifier!==item.identifier);this.current=item;this.sync();this.playTrack(item,true);
+    },
+    rememberPlayed(item){
+        if(!item?.identifier)return;
+        this.history=[item,...this.history.filter(x=>x.identifier!==item.identifier)].slice(0,50);this.saveLibrary();this.updateMini();
+    },
+    renderPlaybackSettings(){
+        const s=document.getElementById('music-shuffle'),r=document.getElementById('music-repeat');
+        if(s){s.setAttribute('aria-pressed',String(this.shuffle));s.textContent='Losowo: '+(this.shuffle?'wł.':'wył.');}
+        if(r)r.value=this.repeat;
+    },
+    savePlaybackSettings(){try{localStorage.setItem('szpil_music_settings',JSON.stringify({shuffle:this.shuffle,repeat:this.repeat}));}catch{}this.renderPlaybackSettings();},
+    toggleShuffle(){this.shuffle=!this.shuffle;this.savePlaybackSettings();},
+    setRepeat(v){this.repeat=['off','all','one'].includes(v)?v:'off';this.savePlaybackSettings();},
+    setSleepTimer(minutes){
+        clearTimeout(this.sleepTimer);this.sleepTimer=null;const value=Math.max(0,Math.min(60,Number(minutes)||0));
+        if(value)this.sleepTimer=setTimeout(()=>{const a=document.getElementById('music-audio');a.pause();a.removeAttribute('src');this.current=null;this.sync();this.updateMini();document.getElementById('music-sleep').value='0';App.toast('Wyłącznik czasowy zatrzymał muzykę.');},value*60000);
+    },
+    updateMini(){
+        const mini=document.getElementById('music-mini'),a=document.getElementById('music-audio');if(!mini||!a)return;
+        const active=!!(this.current||a.src||document.querySelector('#youtube-embed iframe'));mini.hidden=!active;
+        const title=document.getElementById('music-mini-title');if(title)title.textContent=this.current?.title||this.current?.identifier||'SZPILPLAC RADIO';
+        const play=document.getElementById('music-mini-play');if(play){play.textContent=a.paused?'▶':'Ⅱ';play.setAttribute('aria-label',a.paused?'Wznów':'Wstrzymaj');}
+    },
+    togglePlayback(){const a=document.getElementById('music-audio');if(a.paused)a.play().catch(()=>this.toggle(true));else a.pause();this.updateMini();},
+    setLimit(raw){
         if(!this.isAdmin()) { this.renderAdmin(); return; }
         const limit=Math.max(1,Math.min(50,Math.round(Number(raw)||20)));
         this.maxQueue=limit; this.queue=this.queue.slice(0,limit); this.sync(); this.renderAdmin();
@@ -2230,6 +2341,7 @@ const Music = {
     },
     async playNext() {
         if(!this.isAdmin()||this.current||!this.queue.length)return;
+        if(this.shuffle&&this.queue.length>1){const n=Math.floor(Math.random()*this.queue.length);[this.queue[0],this.queue[n]]=[this.queue[n],this.queue[0]];}
         this.current=this.queue.shift(); this.sync(); await this.playTrack(this.current,true);
     },
     startBingo() {
@@ -2299,7 +2411,11 @@ const Music = {
     trackEnded() {
         if(this.bingo?.active) { this.advanceBingo(); return; }
         if(!this.current||!this.isAdmin())return;
-        this.played.push(this.current.identifier); this.current=null; this.sync(); this.playNext();
+        const ended=this.current;
+        if(ended){this.rememberPlayed(ended);this.played.push(ended.identifier);}
+        if(this.repeat==='one'&&ended){this.playTrack(ended,true);return;}
+        if(this.repeat==='all'&&ended)this.queue.push(ended);
+        this.current=null; this.sync(); this.playNext();
     },
     async playTrack(item,discover=true) {
         const token=++this.playToken; const label=document.getElementById('music-now'); label.textContent='Ładuję nagranie…';
@@ -2316,7 +2432,9 @@ const Music = {
             label.textContent=(item.title||item.identifier)+' — '+(item.creator||'Internet Archive');
             try { await audio.play(); } catch { label.textContent+=' • wciśnij ▶ w odtwarzaczu'; }
             if(this.bingo?.active&&this.isAdmin()) { clearTimeout(this.bingoTimer); this.bingoTimer=setTimeout(()=>this.advanceBingo(),12000); }
+            this.rememberPlayed(item);
             if(discover) this.suggestSimilar(item,record);
+            this.updateMini();
         } catch(error) { if(token===this.playToken) { label.textContent='Nie udało się przygotować MP3 — pomijam.'; if(this.isAdmin()) { this.played.push(item.identifier); if(this.bingo?.active) this.advanceBingo(); else { this.current=null; this.sync(); this.playNext(); } } } }
     },
     async suggestSimilar(item,record) {

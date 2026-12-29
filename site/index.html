@@ -1627,11 +1627,13 @@
         @media(prefers-reduced-motion:reduce) { .music-launch { transition:none; } }
 
 
-/* Kafelek konta i okno logowania */
-.account-entry-tile{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:13px 15px;text-align:left;border:1px solid rgba(183,255,90,.25);border-radius:15px;color:#f4f7fb;background:linear-gradient(120deg,rgba(183,255,90,.10),rgba(17,25,35,.96) 58%);box-shadow:0 10px 28px #0003;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
-.account-entry-tile:hover{transform:translateY(-2px);border-color:rgba(183,255,90,.65);background:linear-gradient(120deg,rgba(183,255,90,.16),rgba(17,25,35,.98) 58%)}
-.account-entry-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #b7ff5a44;border-radius:12px;color:#caff86;background:#b7ff5a12;font-size:23px}
-.account-entry-copy{display:grid;gap:5px;min-width:0}.account-entry-copy strong{font-size:13px}.account-entry-copy small{color:#9aa8bb;font-size:11px;line-height:1.4}.account-entry-arrow{margin-left:auto;color:#caff86;font-size:18px}
+/* Kafelek konta w nagłówku, bez zajmowania miejsca w panelu pokoju */
+.account-entry-tile{display:flex;align-items:center;gap:9px;flex:0 0 auto;width:auto;min-width:142px;min-height:42px;padding:6px 11px;text-align:left;border:1px solid rgba(183,255,90,.25);border-radius:999px;color:#f4f7fb;background:linear-gradient(120deg,rgba(183,255,90,.10),rgba(17,25,35,.96) 58%);box-shadow:0 8px 22px #0003;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.account-entry-tile:hover{transform:translateY(-1px);border-color:rgba(183,255,90,.65);background:linear-gradient(120deg,rgba(183,255,90,.16),rgba(17,25,35,.98) 58%)}
+.account-entry-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:1px solid #b7ff5a44;border-radius:50%;color:#caff86;background:#b7ff5a12;font-size:17px}
+.account-entry-copy{display:grid;gap:1px;min-width:0}.account-entry-copy strong{font-size:11px;white-space:nowrap}.account-entry-copy small{color:#9aa8bb;font-size:9px;line-height:1.2;white-space:nowrap}.account-entry-arrow{margin-left:2px;color:#caff86;font-size:13px}
+@media(max-width:650px){.account-entry-tile{min-width:0;min-height:38px;padding:5px 9px;gap:6px}.account-entry-icon{width:26px;height:26px;flex-basis:26px;font-size:15px}.account-entry-copy small{display:none}.account-entry-arrow{display:none}}
+@media(max-width:380px){.account-entry-tile{padding:5px 7px}.account-entry-copy strong{font-size:10px}}
 #szp-online.modal-open{position:fixed;inset:0;z-index:10000;display:block;width:min(480px,calc(100vw - 28px));max-height:min(760px,calc(100dvh - 32px));height:max-content;margin:auto;padding:20px;overflow:auto;border:1px solid rgba(183,255,90,.28);border-radius:22px;background:linear-gradient(155deg,#172132,#090e17);box-shadow:0 0 0 100vmax rgba(2,5,10,.78),0 30px 100px #000c;}
 #szp-online.modal-open #szp-online-body{display:block!important;max-height:calc(100dvh - 120px);overflow:auto}
 #szp-online.modal-open #szp-toggle{display:none}
@@ -1659,6 +1661,11 @@ body:has(#szp-online.modal-open),body:has(#music-panel:not([hidden])){overflow:h
             <span class="brand-subtitle">KLUB MYSZKA &amp; MIKI</span>
         </div>
         <div class="header-controls">
+            <button class="account-entry-tile account-entry-header" id="account-entry-tile" type="button" onclick="window.SzpilplacOnline?.openAuthModal()" aria-label="Otwórz konto lub zaloguj się">
+                <span class="account-entry-icon" aria-hidden="true">♙</span>
+                <span class="account-entry-copy"><strong id="account-entry-title">Konto</strong><small id="account-entry-description">Zaloguj się</small></span>
+                <span class="account-entry-arrow" aria-hidden="true">↗</span>
+            </button>
             <div class="music-widget" id="music-widget">
                 <button class="music-launch" id="music-launch" type="button" aria-controls="music-panel" aria-expanded="false" onclick="Music.toggle(true)">♫ <span>Muzyka</span><i class="music-launch-dot" aria-hidden="true"></i></button>
                 <label class="music-volume music-volume-header" for="music-volume" title="Głośność muzyki na tym urządzeniu"><span aria-hidden="true">♪</span><input id="music-volume" type="range" min="0" max="100" value="70" aria-label="Głośność muzyki na tym urządzeniu"><output id="music-volume-value">70%</output></label>
@@ -1714,11 +1721,6 @@ body:has(#szp-online.modal-open),body:has(#music-panel:not([hidden])){overflow:h
             </div>
 
             <div class="session-panel">
-                <button class="account-entry-tile" id="account-entry-tile" type="button" onclick="window.SzpilplacOnline?.openAuthModal()">
-                    <span class="account-entry-icon" aria-hidden="true">♙</span>
-                    <span class="account-entry-copy"><strong id="account-entry-title">Zaloguj się lub utwórz konto</strong><small id="account-entry-description">Konto potrzebne do rozpoczęcia rozgrywki</small></span>
-                    <span class="account-entry-arrow" aria-hidden="true">↗</span>
-                </button>
                 <input type="text" id="player-name" maxlength="16" hidden>
                 <span id="role-badge" hidden>Gość</span>
 
@@ -4536,8 +4538,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   auth.hidden=!!user;account.hidden=!user;
   if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
   closeAuthModal();
-  const tileTitle=document.getElementById('account-entry-title'),tileDescription=document.getElementById('account-entry-description');
-  if(tileTitle)tileTitle.textContent='Konto połączone';if(tileDescription)tileDescription.textContent='Wczytywanie profilu…';
+  const tileDescription=document.getElementById('account-entry-description');
+  if(tileDescription)tileDescription.textContent='Wczytywanie profilu…';
   const adminPanel=document.getElementById('szp-admin-reports');
   // Panel jest widoczny dla zalogowanych, ale dane pozostają chronione przez RLS w Supabase.
   // Samo pokazanie interfejsu nie daje dostępu do zgłoszeń.

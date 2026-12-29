@@ -29,3 +29,25 @@ test('Nowy panel ma osobne reguły mobilne i widoczne stany klawiatury',()=>{
   assert.match(html,/@media\(max-width:650px\)\s*\{\s*\.music-panel \{ position:fixed/);
   assert.match(html,/\.music-panel button:focus-visible/);
 });
+
+
+test('Radio ma ulubione, historię i zapisywanie biblioteki lokalnie',()=>{
+  for(const id of ['music-favorites','music-history','music-favorites-count','music-history-count']) assert.ok(html.includes('id="'+id+'"'));
+  assert.match(html,/szpil_music_library/);
+  assert.match(html,/toggleFavorite\(item\)/);
+  assert.match(html,/rememberPlayed\(item\)/);
+});
+
+test('Kolejka obsługuje zmianę kolejności, a odtwarzanie ma tryby losowy i powtarzania',()=>{
+  assert.match(html,/moveQueueItem\(index,direction\)/);
+  assert.match(html,/toggleShuffle\(\)/);
+  assert.match(html,/setRepeat\(v\)/);
+  assert.match(html,/this\.repeat==='one'/);
+  assert.match(html,/this\.repeat==='all'/);
+});
+
+test('Radio ma miniodtwarzacz i wyłącznik czasowy bez korektora',()=>{
+  for(const id of ['music-mini','music-mini-title','music-mini-play','music-sleep']) assert.ok(html.includes('id="'+id+'"'));
+  assert.match(html,/setSleepTimer\(minutes\)/);
+  assert.doesNotMatch(html,/equalizer|korektor dźwięku/i);
+});

@@ -4536,7 +4536,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const user=session?.user||null; window.SzpilplacOnline.user=user;
   syncPosthogIdentity(user);
   auth.hidden=!!user;account.hidden=!user;
-  if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
+  if(!user){
+   const tileDescription=document.getElementById('account-entry-description');
+   if(tileDescription)tileDescription.textContent='Zaloguj się';
+   say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');
+   return;
+  }
   closeAuthModal();
   const tileDescription=document.getElementById('account-entry-description');
   if(tileDescription)tileDescription.textContent='Wczytywanie profilu…';
@@ -4632,7 +4637,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  document.getElementById('szp-modal-close').addEventListener('click',closeAuthModal);
  document.addEventListener('click',event=>{
   const accountPanel=document.getElementById('szp-online'),musicPanel=document.getElementById('music-panel'),musicWidget=document.getElementById('music-widget');
-  if(accountPanel?.classList.contains('modal-open')&&!accountPanel.contains(event.target))closeAuthModal();
+  const accountEntry=document.getElementById('account-entry-tile');
+  if(accountPanel?.classList.contains('modal-open')&&!accountPanel.contains(event.target)&&!accountEntry?.contains(event.target))closeAuthModal();
   if(musicPanel&&!musicPanel.hidden&&musicWidget&&!musicWidget.contains(event.target))window.Music?.toggle(false);
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('szp-online')?.classList.contains('modal-open'))closeAuthModal()});

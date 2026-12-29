@@ -401,17 +401,17 @@ test('Wisielec: przy remisie 2:2 rozgrywa piątą rundę i kończy serię wyniki
     }
   }
 
-  // Piąta runda: setterem jest gracz 1, ale wygrywa zgadujący — gracz 2.
+  // Piąta runda: gracz 1 ustawia hasło, gracz 2 nie odgaduje — wynik 3:2.
   game.engine.hangmanNextDuelRound();
   assert.equal(game.Arena.state.round, 5);
   assert.equal(game.Arena.state.setterIndex, 0);
   game.engine.hangmanBeginGuessing();
-  game.Arena.state.guessed = ['A', 'B'];
+  game.Arena.state.mistakes = game.Arena.state.maxMistakes;
   game.engine.finishHangmanRound();
 
-  assert.deepEqual(game.Arena.state.scores, [2,3]);
+  assert.deepEqual(game.Arena.state.scores, [3,2]);
   assert.equal(game.Arena.state.phase, 'complete');
-  assert.equal(game.Arena.state.matchWinner, 1);
+  assert.equal(game.Arena.state.matchWinner, 0);
   const completedRound = game.Arena.state.round;
   game.engine.hangmanNextDuelRound();
   assert.equal(game.Arena.state.round, completedRound, 'Nie wolno uruchomić szóstej rundy');

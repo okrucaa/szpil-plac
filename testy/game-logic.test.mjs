@@ -52,6 +52,7 @@ const hang = new Function('Arena', 'App', 'isHangmanSolved', 'HANGMAN_ALPHABET',
   Arena, App, hangSolved, hangAlphabet
 );
 hang.request = () => false;
+hang.hangmanClearTimer = () => {};
 const ship = new Function('Arena', 'App', 'Net', 'return ({request(){return false},' + shipSource + '})')(Arena, App, {roomCode:false,isHost:true});
 
 const nextRoundSource = extractFunction(html, '    nextRound(){');

@@ -3540,6 +3540,9 @@ const Arena = {
                         <option value="sprint" ${s.mode==='sprint'?'selected':''}>Sprint · 5 haseł</option>
                     </select>
                 </label>`;
+            const seriesControl = setupMode === 'duel' ? `<label class="hangman-field">Zwycięstwo w pojedynku
+                    <select id="hangman-series"><option value="3">Do 3 wygranych</option><option value="5">Do 5 wygranych</option></select>
+                </label>` : '';
             const categoryOptions = Object.entries(HANGMAN_CATEGORY_LABELS)
                 .map(([key,label]) => `<option value="${key}" ${s.category===key?'selected':''}>${label}</option>`).join('');
             stage.innerHTML = `
@@ -3549,6 +3552,7 @@ const Arena = {
                         <p class="hangman-note">${online?'Wybierz hasło. Druga osoba będzie zgadywać.':'Wybierz sposób gry. Własne hasło możesz ustawić w pojedynku.'}</p>
                         <div class="hangman-setup-grid">
                             ${modeControl}
+                            ${seriesControl}
                             <label class="hangman-field" id="hangman-source-group" style="${setupMode==='duel'?'':'display:none'}">Hasło
                                 <select id="hangman-source" onchange="Engines.updateHangmanSetup()">
                                     <option value="generated" ${s.source==='generated'?'selected':''}>Losuj z kategorii</option>
@@ -3595,6 +3599,8 @@ const Arena = {
         const lost = !won && s.mistakes >= s.maxMistakes;
         const canGuess = s.phase === 'playing' && !s.finished && (!online || !isSetter);
         const isSprint = s.mode === 'sprint';
+        const isSeries = s.mode === 'duel' && (s.seriesTarget === 3 || s.seriesTarget === 5);
+        const seriesComplete = isSeries && s.phase === 'complete';
         const modeLabel = modeLabels[s.mode] || 'Wisielec';
         const visibleWord = lost && secretWord ? secretWord : masked;
         const displayWord = Array.from(visibleWord).map(char => HANGMAN_ALPHABET.includes(char)
@@ -3621,6 +3627,13 @@ const Arena = {
         const sprintAction = isSprint && s.phase === 'result' && s.round < s.totalRounds
             ? `<button class="btn btn-gold" onclick="Engines.hangmanNextSprintRound()">Następne hasło (${s.round+1}/${s.totalRounds})</button>`
             : '';
+        const seriesAction = isSeries && s.phase === 'result'
+            ? `<button class="btn btn-gold" onclick="Engines.hangmanNextDuelRound()">Następna runda</button>`
+            : '';
+        const seriesStatus = isSeries ? `<p class="hangman-note">Do ${s.seriesTarget} wygranych · Gracz 1: ${s.scores?.[0]||0} · Gracz 2: ${s.scores?.[1]||0}</p>` : '';
+        const timerSeconds = s.remainingSeconds ?? Math.max(0,Math.ceil((Number(s.deadlineAt)-Date.now())/1000));
+        const timerStatus = s.phase === 'playing' ? `<span class="arcade-chip" aria-live="polite">Pozostały czas: ${Math.floor(timerSeconds/60)}:${String(timerSeconds%60).padStart(2,'0')}</span>` : '';
+        const seriesResult = seriesComplete ? `<p class="hangman-note">Zwycięzca całego pojedynku: <strong>Gracz ${s.matchWinner+1}</strong></p>` : '';
         const completeResult = isSprint && s.phase === 'complete'
             ? `<p class="hangman-note">Sprint ukończony: ${s.score} punktów z ${s.totalRounds} haseł.</p>`
             : '';
@@ -3630,6 +3643,7 @@ const Arena = {
                     <span class="arcade-chip">${modeLabel}</span>
                     <span>${s.categoryLabel || HANGMAN_CATEGORY_LABELS[s.category] || 'Hasło własne'}</span>
                     ${isSprint?`<span>Runda ${s.round}/${s.totalRounds} · ${s.score} pkt</span>`:''}
+                    ${timerStatus}
                 </div>
                 <section class="hangman-card">
                     <div class="hangman-board">
@@ -3647,6 +3661,8 @@ const Arena = {
                     ${isSetter && !s.finished?'<p class="hangman-note">Czekamy, aż druga osoba odgadnie hasło.</p>':''}
                     ${roundResult}
                     ${completeResult}
+                    ${seriesStatus}
+                    ${seriesResult}
                     <div class="keyboard-grid" role="group" aria-label="Wybierz literę">
                         ${Array.from(HANGMAN_ALPHABET).map(letter => `
                             <button class="key-btn" ${s.guessed.includes(letter)||!canGuess?'disabled':''} aria-label="Litera ${letter}" aria-pressed="${s.guessed.includes(letter)}" onclick="Engines.hangmanGuess('${letter}')">${letter}</button>
@@ -3654,6 +3670,7 @@ const Arena = {
                     </div>
                     ${canGuess&&!s.hintUsed?'<button class="btn" onclick="Engines.hangmanHint()">Podpowiedź · odsłoń literę, tracąc próbę</button>':''}
                     ${sprintAction}
+                    ${seriesAction}
                 </section>
             </div>`;
         turnEl.textContent = statusText;
@@ -4008,7 +4025,8 @@ const Engines = {
             mode, source, difficulty, category,
             categoryLabel: selectedWord?.category || 'Własne hasło',
             word, round: 1, totalRounds: mode === 'sprint' ? 5 : 1,
-            score: 0, usedWords: [word],
+            seriesTarget: mode === 'duel' ? (Number(document.getElementById('hangman-series')?.value) === 5 ? 5 : 3) : 0,
+            scores: [0, 0], setterIndex: 0, score: 0, usedWords: [word],
             phase: mode === 'duel' && !Net.roomCode ? 'handoff' : 'playing'
         });
         Arena.sync();
@@ -4031,13 +4049,43 @@ const Engines = {
             winner: null,
             finished: false,
             hintUsed: false,
-            roundScore: 0
+            roundScore: 0,
+            deadlineAt: config.phase === 'playing' ? Date.now() + 120000 : null,
+            remainingSeconds: config.phase === 'playing' ? 120 : null
         };
+        this.hangmanStartTimer();
+    },
+    hangmanStartTimer() {
+        this.hangmanClearTimer();
+        const s = Arena.state;
+        if (!s || s.phase !== 'playing' || (Net.roomCode && !Net.isHost)) return;
+        this.hangmanTimer = setInterval(() => {
+            const state = Arena.state;
+            if (!state || state.phase !== 'playing' || state.finished) { this.hangmanClearTimer(); return; }
+            const remaining = Math.max(0, Math.ceil((Number(state.deadlineAt) - Date.now()) / 1000));
+            if (remaining !== state.remainingSeconds) {
+                state.remainingSeconds = remaining;
+                if (remaining === 0) {
+                    state.timedOut = true;
+                    state.mistakes = state.maxMistakes;
+                    this.finishHangmanRound();
+                }
+                Arena.sync();
+                Arena.render();
+            }
+        }, 250);
+    },
+    hangmanClearTimer() {
+        if (this.hangmanTimer) clearInterval(this.hangmanTimer);
+        this.hangmanTimer = null;
     },
     hangmanBeginGuessing() {
         const s = Arena.state;
         if (!s || s.mode !== 'duel' || s.phase !== 'handoff' || Net.roomCode) return;
         s.phase = 'playing';
+        s.deadlineAt = Date.now() + 120000;
+        s.remainingSeconds = 120;
+        this.hangmanStartTimer();
         Arena.sync();
         Arena.render();
     },
@@ -4048,6 +4096,7 @@ const Engines = {
         if (!won && !lost) return false;
         s.finished = true;
         s.phase = 'result';
+        this.hangmanClearTimer();
         if (s.mode === 'sprint') {
             s.roundScore = won ? Math.max(10, (s.maxMistakes - s.mistakes + 1) * 10) : 0;
             s.score += s.roundScore;
@@ -4058,8 +4107,17 @@ const Engines = {
                 App.recordMatch(s.score > 0);
             }
         } else if (s.mode === 'duel') {
-            s.winner = lost ? 'Gracz 1' : 'Gracz 2';
-            App.recordMatch(lost);
+            const setter = Number.isInteger(s.setterIndex) ? s.setterIndex : 0;
+            const roundWinner = lost ? setter : 1 - setter;
+            s.scores = Array.isArray(s.scores) ? s.scores : [0, 0];
+            s.scores[roundWinner]++;
+            s.roundWinner = roundWinner;
+            s.winner = 'Gracz ' + (roundWinner + 1);
+            if (s.scores[roundWinner] >= (s.seriesTarget === 5 ? 5 : 3)) {
+                s.phase = 'complete';
+                s.matchWinner = roundWinner;
+                App.recordMatch(roundWinner === 0);
+            }
         } else {
             s.winner = won ? 'Gracz 1' : 'Wisielec';
             App.recordMatch(won);
@@ -4116,6 +4174,36 @@ const Engines = {
         s.hintUsed = false;
         s.roundScore = 0;
         s.phase = 'playing';
+        s.deadlineAt = Date.now() + 120000;
+        s.remainingSeconds = 120;
+        this.hangmanStartTimer();
+        Arena.sync();
+        Arena.render();
+    },
+    hangmanNextDuelRound() {
+        const s = Arena.state;
+        if (!s || s.mode !== 'duel' || s.phase !== 'result' || (Net.roomCode && !Net.isHost)) return;
+        const selected = s.source === 'custom' ? null : chooseHangmanWord(s.category, s.usedWords || []);
+        const word = s.source === 'custom' ? s.word : selected.word;
+        s.round = (s.round || 1) + 1;
+        s.setterIndex = Net.roomCode ? 0 : (s.round - 1) % 2;
+        s.usedWords = [...(s.usedWords || []), word];
+        s.word = word;
+        s.wordLength = Array.from(word).length;
+        s.categoryLabel = selected?.category || s.categoryLabel;
+        s.guessed = [];
+        s.wrongGuesses = [];
+        s.mistakes = 0;
+        s.winner = null;
+        s.roundWinner = null;
+        s.finished = false;
+        s.hintUsed = false;
+        s.timedOut = false;
+        s.phase = Net.roomCode ? 'playing' : 'handoff';
+        s.turn = Net.roomCode ? 1 : 1 - s.setterIndex;
+        s.deadlineAt = Net.roomCode ? Date.now() + 120000 : null;
+        s.remainingSeconds = Net.roomCode ? 120 : null;
+        this.hangmanStartTimer();
         Arena.sync();
         Arena.render();
     },

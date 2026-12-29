@@ -49,13 +49,16 @@ const engineMethodNames = [
   'finishHangmanRound',
   'hangmanGuess',
   'hangmanHint',
-  'hangmanNextSprintRound'
+  'hangmanNextSprintRound',
+  'hangmanNextDuelRound',
+  'hangmanStartTimer',
+  'hangmanClearTimer'
 ];
 const engineMethods = engineMethodNames.map(name => extractFunction(html, `    ${name}(`)).join(',');
 const Engine = new Function(
   'Arena', 'App', 'Net', 'document', 'HANGMAN_ALPHABET', 'HANGMAN_DIFFICULTIES',
   'HANGMAN_WORD_BANK', 'HANGMAN_CATEGORY_LABELS',
-  'normalizeHangmanWord', 'chooseHangmanWord', 'isHangmanSolved',
+  'normalizeHangmanWord', 'chooseHangmanWord', 'isHangmanSolved', 'setInterval', 'clearInterval',
   `return ({${engineMethods}});`
 );
 
@@ -76,7 +79,7 @@ function createGame({ values = {}, roomCode = null, isHost = false, chooseWord =
   };
   const Net = { roomCode, isHost };
   const document = { getElementById(id) { return controls[id] || null; } };
-  const engine = Engine(Arena, App, Net, document, alphabet, difficulties, words, categoryLabels, normalize, chooseWord, solved);
+  const engine = Engine(Arena, App, Net, document, alphabet, difficulties, words, categoryLabels, normalize, chooseWord, solved, () => 1, () => {});
   engine.request = (action, payload, actorIndex) => {
     if (Net.roomCode && !Net.isHost && actorIndex === undefined) {
       requests.push({ action, payload });
@@ -122,6 +125,18 @@ test('Wisielec: własne hasło zaczyna się po ekranie przekazania urządzenia',
   assert.equal(game.Arena.state.maxMistakes, 5);
   game.engine.hangmanBeginGuessing();
   assert.equal(game.Arena.state.phase, 'playing');
+});
+
+test('Wisielec: ustawienia pojedynku wybierają serię do trzech lub pięciu wygranych', () => {
+  for (const [target, expected] of [['3', 3], ['5', 5]]) {
+    const game = createGame({ values: {
+      'hangman-mode': 'duel', 'hangman-source': 'generated',
+      'hangman-series': target, 'hangman-difficulty': 'normal'
+    }, chooseWord: () => ({ word: 'TAJNE', category: 'Mieszanka' }) });
+    game.engine.startHangman();
+    assert.equal(game.Arena.state.seriesTarget, expected);
+    assert.deepEqual(game.Arena.state.scores, [0, 0]);
+  }
 });
 
 test('Wisielec: odrzuca nieprawidłowe własne hasło bez startu rundy', () => {
@@ -177,6 +192,22 @@ test('Wisielec: odgadnięcie ostatniej litery podpowiedzią wygrywa na ostatniej
   assert.equal(game.Arena.state.phase, 'result');
   assert.equal(game.Arena.state.winner, 'Gracz 1');
   assert.deepEqual(game.records, [true]);
+});
+
+test('Wisielec: pojedynek nalicza punkty i kończy serię po trzech wygranych', () => {
+  const game = createGame({ values: {
+    'hangman-mode': 'duel', 'hangman-source': 'generated', 'hangman-series': '3'
+  }, chooseWord: () => ({ word: 'AB', category: 'Mieszanka' }) });
+  game.engine.startHangman();
+  for (let round = 0; round < 5; round++) {
+    game.Arena.state.guessed = ['A', 'B'];
+    game.engine.finishHangmanRound();
+    if (round < 4) game.engine.hangmanNextDuelRound();
+  }
+  assert.deepEqual(game.Arena.state.scores, [2, 3]);
+  assert.equal(game.Arena.state.phase, 'complete');
+  assert.equal(game.Arena.state.matchWinner, 1);
+  assert.deepEqual(game.records, [false]);
 });
 
 test('Wisielec: sprint liczy punkty z pięciu różnych haseł', () => {

@@ -256,3 +256,15 @@ test('Panel zgłoszeń: pokazuje sekcję po zalogowaniu, a dostęp do danych kon
  assert.match(html,/textContent=r\.description/);
  assert.match(html,/Sprawdź uprawnienia administratora/);
 });
+
+
+test('Radio: synchronizuje pozycję, pauzę, wznowienie i sterowanie gości z gospodarzem',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/playback:\{status:'paused',position:0,updatedAt:0\}/);
+ assert.match(html,/type:'MUSIC_PLAYBACK'/);
+ assert.match(html,/type:'MUSIC_CONTROL'/);
+ assert.match(html,/receivePlayback\(playback\)/);
+ assert.match(html,/handlePlaybackControl\(conn,data\)/);
+ assert.match(html,/audio\.addEventListener\('seeked'/);
+ assert.match(html,/remotePlaybackUntil/);
+});

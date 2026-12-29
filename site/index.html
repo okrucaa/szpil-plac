@@ -2088,7 +2088,7 @@ const GAMES_CATALOG = [
 ];
 
 const Music = {
-    queue: [], current: null, played: [], maxQueue: 20, playToken: 0, turnIndex:0, turnPlayers:[], bingo:null, bingoTimer:null, localVolume:0.7,
+    queue: [], current: null, played: [], maxQueue: 20, playToken: 0, turnIndex:0, turnPlayers:[], bingo:null, bingoTimer:null, localVolume:0.7, playback:{status:'paused',position:0,updatedAt:0}, applyingRemotePlayback:false, remotePlaybackUntil:0, lastPlaybackBroadcast:0,
     init() {
         const bars = document.getElementById('music-visualizer');
         if (bars) bars.innerHTML = '<i></i>'.repeat(22);
@@ -2107,11 +2107,13 @@ const Music = {
         try { const storedVolume=localStorage.getItem('szpil_local_volume'); if(storedVolume!==null) { const savedVolume=Number(storedVolume); if(Number.isFinite(savedVolume)) this.localVolume=Math.max(0,Math.min(1,savedVolume)); } } catch {}
         if(volume) { volume.value=Math.round(this.localVolume*100); volume.addEventListener('input',()=>this.setVolume(volume.value)); }
         this.setVolume(this.localVolume*100);
-        audio.addEventListener('play', () => bars.classList.add('playing'));
-        audio.addEventListener('pause', () => bars.classList.remove('playing'));
+        audio.addEventListener('play', () => { bars.classList.add('playing'); this.onLocalPlaybackChange('play'); });
+        audio.addEventListener('pause', () => { bars.classList.remove('playing'); this.onLocalPlaybackChange('pause'); });
         audio.addEventListener('ended', () => bars.classList.remove('playing'));
         audio.addEventListener('play', () => { document.getElementById('youtube-embed').hidden=true; });
         audio.addEventListener('ended', () => this.trackEnded());
+        audio.addEventListener('seeked', () => this.onLocalPlaybackChange('seek'));
+        audio.addEventListener('timeupdate', () => this.onPlaybackTimeUpdate());
         document.getElementById('music-query').addEventListener('focus', () => this.toggle(true));
         audio.addEventListener('error', () => { if(this.current) document.getElementById('music-now').textContent='Utwór jest niedostępny. Pomijam go…'; });
         this.renderAdmin(); this.renderQueue();
@@ -2123,7 +2125,7 @@ const Music = {
         return this.turnPlayers.length?this.turnPlayers:[{id:Net.peer?.id||'guest',name:App.playerName}];
     },
     currentTurn() { const players=this.roster(); return players.length?players[this.turnIndex%players.length]:null; },
-    snapshot() { this.turnPlayers=this.roster(); return { queue:this.queue, current:this.current, played:this.played.slice(-200), maxQueue:this.maxQueue, turnIndex:this.turnIndex, turnPlayers:this.turnPlayers, bingo:this.bingo }; },
+    snapshot() { this.turnPlayers=this.roster(); return { queue:this.queue, current:this.current, played:this.played.slice(-200), maxQueue:this.maxQueue, turnIndex:this.turnIndex, turnPlayers:this.turnPlayers, bingo:this.bingo, playback:this.playback }; },
     sync() {
         const state=this.snapshot();
         try { localStorage.setItem('szpil_music_state',JSON.stringify(state)); } catch {}
@@ -2135,6 +2137,7 @@ const Music = {
         if(!state||!Array.isArray(state.queue)) return;
         const previous=this.current?.identifier;
         this.queue=state.queue.slice(0,50); this.current=state.current||null;
+        this.playback=state.playback&&['playing','paused'].includes(state.playback.status)?{status:state.playback.status,position:Math.max(0,Number(state.playback.position)||0),updatedAt:Number(state.playback.updatedAt)||Date.now()}:{status:'paused',position:0,updatedAt:Date.now()};
         this.played=Array.isArray(state.played)?state.played.slice(-200):[];
         this.maxQueue=Math.max(1,Math.min(50,Number(state.maxQueue)||20));
         this.turnIndex=Math.max(0,Number(state.turnIndex)||0); this.turnPlayers=Array.isArray(state.turnPlayers)?state.turnPlayers:[];
@@ -2142,9 +2145,51 @@ const Music = {
         this.renderAdmin(); this.syncLocal(); this.renderQueue();
         this.renderBingoArena();
         if(this.current?.identifier && this.current.identifier!==previous) this.playTrack(this.current,false);
-        if(!this.current&&previous) { const audio=document.getElementById('music-audio'); audio.pause(); audio.removeAttribute('src'); }
+        else if(this.current?.identifier) this.applyPlaybackState(this.playback);
+        if(!this.current&&previous) { const audio=document.getElementById('music-audio'); this.playToken++; audio.pause(); audio.removeAttribute('src'); this.playback={status:'paused',position:0,updatedAt:Date.now()}; }
     },
     syncLocal() { try { localStorage.setItem('szpil_music_state',JSON.stringify(this.snapshot())); } catch {} },
+    broadcastPlayback(force=false) {
+        if(!Net.roomCode||!Net.isHost)return;
+        const audio=document.getElementById('music-audio'), now=Date.now();
+        if(!force&&now-this.lastPlaybackBroadcast<2500)return;
+        this.lastPlaybackBroadcast=now;
+        this.playback={status:audio.paused?'paused':'playing',position:Number(audio.currentTime)||0,updatedAt:now};
+        Net.broadcast({type:'MUSIC_PLAYBACK',playback:this.playback});
+    },
+    onLocalPlaybackChange(action) {
+        if(this.applyingRemotePlayback||Date.now()<this.remotePlaybackUntil)return;
+        if(Net.roomCode&&!Net.isHost) {
+            const audio=document.getElementById('music-audio'), position=Number(audio.currentTime)||0;
+            this.applyingRemotePlayback=true; if(action==='play')audio.pause(); this.applyingRemotePlayback=false;
+            Net.broadcast({type:'MUSIC_CONTROL',action,position}); return;
+        }
+        if(this.isAdmin())this.broadcastPlayback(true);
+    },
+    onPlaybackTimeUpdate() { if(this.isAdmin())this.broadcastPlayback(false); },
+    applyPlaybackState(state) {
+        if(!state)return;
+        const audio=document.getElementById('music-audio');
+        const target=Math.max(0,Number(state.position)||0)+(state.status==='playing'?Math.max(0,Date.now()-(Number(state.updatedAt)||Date.now()))/1000:0);
+        this.applyingRemotePlayback=true; this.remotePlaybackUntil=Date.now()+1800;
+        if(Number.isFinite(target)&&Math.abs((audio.currentTime||0)-target)>1.4) { try{audio.currentTime=target;}catch{} }
+        if(state.status==='playing')audio.play().catch(()=>{const label=document.getElementById('music-now');if(label&&!label.textContent.includes('kliknij ▶'))label.textContent+=' • kliknij ▶, aby rozpocząć dźwięk';});
+        else audio.pause();
+        this.applyingRemotePlayback=false;
+    },
+    receivePlayback(playback) {
+        if(Net.isHost||!playback)return;
+        this.playback={status:playback.status==='playing'?'playing':'paused',position:Math.max(0,Number(playback.position)||0),updatedAt:Number(playback.updatedAt)||Date.now()};
+        this.applyPlaybackState(this.playback);
+    },
+    handlePlaybackControl(conn,data) {
+        if(!this.isAdmin()||!['play','pause','seek'].includes(data.action)||!this.current)return;
+        const audio=document.getElementById('music-audio');
+        if(data.action==='play')audio.play().catch(()=>{});
+        else if(data.action==='pause')audio.pause();
+        else if(Number.isFinite(Number(data.position)))audio.currentTime=Math.max(0,Number(data.position));
+        this.broadcastPlayback(true);
+    },
     renderAdmin() {
         const panel=document.getElementById('music-admin'); if(!panel)return;
         panel.hidden=!this.isAdmin();
@@ -2351,7 +2396,14 @@ const Music = {
             const segments=String(file.name).split('/').map(encodeURIComponent).join('/');
             const audio=document.getElementById('music-audio'); audio.removeAttribute('crossorigin'); audio.src='https://archive.org/download/'+encodeURIComponent(item.identifier)+'/'+segments; audio.load();
             label.textContent=(item.title||item.identifier)+' — '+(item.creator||'Internet Archive');
-            try { await audio.play(); } catch { label.textContent+=' • wciśnij ▶ w odtwarzaczu'; }
+            const desired=this.playback||{status:'playing',position:0,updatedAt:Date.now()};
+            await new Promise(resolve=>{if(audio.readyState>=1)resolve();else{const done=()=>{audio.removeEventListener('loadedmetadata',done);resolve();};audio.addEventListener('loadedmetadata',done,{once:true});setTimeout(resolve,9000);}});
+            if(token!==this.playToken)return;
+            const startAt=Math.max(0,Number(desired.position)||0)+(desired.status==='playing'?Math.max(0,Date.now()-(Number(desired.updatedAt)||Date.now()))/1000:0);
+            try{if(Number.isFinite(startAt)&&startAt>0)audio.currentTime=startAt;}catch{}
+            if(desired.status==='paused'&&!this.isAdmin())audio.pause();
+            else {try{await audio.play();}catch{label.textContent+=' • kliknij ▶, aby rozpocząć dźwięk';}}
+            if(this.isAdmin()){this.playback={status:audio.paused?'paused':'playing',position:Number(audio.currentTime)||0,updatedAt:Date.now()};this.broadcastPlayback(true);}
             if(this.bingo?.active&&this.isAdmin()) { clearTimeout(this.bingoTimer); this.bingoTimer=setTimeout(()=>this.advanceBingo(),12000); }
             if(discover) this.suggestSimilar(item,record);
         } catch(error) { if(token===this.playToken) { label.textContent='Nie udało się przygotować MP3 — pomijam.'; if(this.isAdmin()) { this.played.push(item.identifier); if(this.bingo?.active) this.advanceBingo(); else { this.current=null; this.sync(); this.playNext(); } } } }
@@ -3074,6 +3126,10 @@ const Net = {
             }
         } else if (data.type === 'MUSIC_SYNC' && !this.isHost) {
             Music.receive(data.state);
+        } else if (data.type === 'MUSIC_PLAYBACK' && !this.isHost) {
+            Music.receivePlayback(data.playback);
+        } else if (data.type === 'MUSIC_CONTROL' && this.isHost) {
+            Music.handlePlaybackControl(conn,data);
         } else if (data.type === 'MUSIC_ADD' && this.isHost) {
             const added=Music.applyAdd(data.item,conn.peer,this.peersInfo[conn.peer]?.name||'Gracz');
             if(!added&&conn.open) conn.send({type:'MUSIC_SYNC',state:Music.snapshot()});

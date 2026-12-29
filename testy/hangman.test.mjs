@@ -309,7 +309,11 @@ test('Wisielec: nie pozwala rozpocząć kolejnej rundy po zakończeniu całej se
   game.engine.startHangman();
   game.engine.hangmanBeginGuessing();
   for (let round = 0; round < 3; round++) {
-    game.Arena.state.guessed = ['A', 'B'];
+    if (game.Arena.state.setterIndex === 0) {
+      game.Arena.state.guessed = ['A', 'B'];
+    } else {
+      game.Arena.state.mistakes = game.Arena.state.maxMistakes;
+    }
     game.engine.finishHangmanRound();
     if (round < 2) {
       game.engine.hangmanNextDuelRound();

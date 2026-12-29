@@ -1547,6 +1547,67 @@
         @media(max-width:900px) { .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .game-cover { aspect-ratio:16/7.8; min-height:165px; } }
         @media(max-width:620px) { .games-grid { grid-template-columns:minmax(0,1fr); gap:14px; } .game-card { padding:0; } .game-cover { min-height:190px; } .game-card-content { padding:0 18px 16px; } .game-footer { margin:0 18px; } }
         @media(prefers-reduced-motion:reduce) { .game-card::after { transition:none; } }
+        /* SZPILPLAC RADIO — uporządkowany panel muzyczny */
+        .music-launch { display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:0 15px; border:1px solid rgba(183,255,90,.32); border-radius:999px; color:#eaf4df; background:linear-gradient(135deg,#18251a,#111923); box-shadow:0 8px 24px #0004; font:700 12px var(--font-sans); cursor:pointer; transition:transform .2s,border-color .2s,background .2s; }
+        .music-launch:hover { transform:translateY(-1px); border-color:#b7ff5a; background:#1b2b20; }
+        .music-launch>span { letter-spacing:.02em; }
+        .music-launch-dot,.music-live-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#b7ff5a; box-shadow:0 0 11px #b7ff5a99; }
+        .music-panel { position:absolute; top:calc(100% + 12px); right:0; z-index:100; width:min(430px,calc(100vw - 28px)); max-height:min( min(760px, calc(100dvh - 100px)), 760px); overflow:auto; overscroll-behavior:contain; padding:17px; border:1px solid rgba(159,177,207,.2); border-radius:20px; color:#f4f7fb; background:linear-gradient(155deg,rgba(23,31,46,.99),rgba(10,15,24,.99)); box-shadow:0 26px 80px #000a,0 0 0 1px #ffffff08 inset; backdrop-filter:blur(22px); scrollbar-width:thin; scrollbar-color:#53617a transparent; }
+        .music-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; color:#f3f6fb; }
+        .music-head>div { display:flex; align-items:center; gap:10px; }
+        .music-brand-mark { display:grid; place-items:center; width:38px; height:38px; border:1px solid #b7ff5a44; border-radius:12px; color:#caff86; background:#b7ff5a12; font-size:20px; }
+        .music-head strong,.music-head small { display:block; }
+        .music-head strong { font:700 11px var(--font-mono); letter-spacing:.12em; }
+        .music-head small { margin-top:3px; color:#8794a9; font-size:10px; }
+        .music-head>button { display:grid; place-items:center; width:34px; height:34px; border:1px solid #ffffff17; border-radius:10px; color:#c8d2e3; background:#ffffff08; font-size:21px; cursor:pointer; }
+        .music-player-card { padding:15px; border:1px solid #b7ff5a24; border-radius:16px; background:radial-gradient(ellipse at 85% 0%,#b7ff5a12,transparent 45%),linear-gradient(140deg,#1a2532,#101722); }
+        .music-player-kicker { display:flex; align-items:center; gap:8px; color:#9aa8bb; font:9px var(--font-mono); letter-spacing:.14em; }
+        .music-now { min-height:0; margin-top:11px; color:#f8fbff; font-size:15px; font-weight:700; line-height:1.4; white-space:normal; overflow-wrap:anywhere; }
+        .music-visualizer { height:27px; justify-content:flex-start; margin:7px 0 10px; }
+        .music-visualizer i { width:4px; background:#b7ff5a; }
+        .music-player-row { flex-wrap:wrap; gap:10px; }
+        .music-player-row audio { width:100%; height:38px !important; color-scheme:dark; }
+        .music-volume { width:100%; justify-content:flex-end; color:#aab7ca; }
+        .music-volume input { width:105px; }
+        .music-turn-bar { margin:12px 0 14px; padding:10px 11px; border:1px solid #ffffff12; border-radius:11px; color:#c3cedd; background:#ffffff06; font-size:11px; }
+        .music-turn-bar button { padding:7px 10px; border-color:#ffffff20; border-radius:8px; color:#e3eaf3; background:#ffffff0b; }
+        .music-section-title { margin:0 0 8px; color:#94a2b7; font-size:9px; letter-spacing:.13em; }
+        .music-queue { max-height:160px; gap:6px; }
+        .music-queue-row { align-items:center; min-height:34px; padding:7px 10px; border:1px solid #ffffff0d; border-radius:9px; color:#dce5f1; background:#ffffff07; font-size:11px; }
+        .music-queue-row button { padding:4px 7px; border-radius:6px; background:#ff8c9f12; }
+        .music-admin { border-color:#ffffff1a; color:#aebbd0; }
+        .music-admin input { border-color:#ffffff20; border-radius:7px; }
+        .music-discovery { margin-top:11px; overflow:hidden; border:1px solid #ffffff14; border-radius:12px; background:#ffffff05; }
+        .music-discovery summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:46px; padding:0 12px; color:#edf2f8; font-size:12px; font-weight:700; cursor:pointer; list-style:none; }
+        .music-discovery summary::-webkit-details-marker { display:none; }
+        .music-discovery summary::after { content:"＋"; color:#b7ff5a; font-size:16px; }
+        .music-discovery[open] summary::after { content:"−"; }
+        .music-discovery summary small { margin-left:auto; color:#8190a6; font-size:9px; font-weight:500; text-align:right; }
+        .music-discovery[open] summary { border-bottom:1px solid #ffffff10; }
+        .music-search-panel { margin:10px; padding:5px; border-color:#ffffff1b; border-radius:10px; background:#080e17; }
+        .music-search-panel input { flex:1; width:auto; min-width:0; height:38px; font-size:12px; }
+        .music-search-panel button { flex:none; width:36px; height:36px; }
+        .music-results { max-height:220px; margin:0 10px 10px; gap:6px; }
+        .music-result { min-width:0; padding:10px; border-color:#ffffff0d; border-radius:9px; background:#ffffff08; }
+        .music-result strong { font-size:11px; }
+        .music-result small { max-width:230px; color:#94a2b7; }
+        .music-add { padding:8px 9px; border-color:#b7ff5a35; border-radius:8px; color:#d4ff9d; background:#b7ff5a0d; }
+        .youtube-load { margin:10px; }
+        .youtube-load input { flex:1; min-width:0; width:100%; padding:10px; border:1px solid #ffffff1a; border-radius:9px; color:#f4f7fb; background:#080e17; font-size:11px; }
+        .youtube-load button { padding:0 12px; border:1px solid #b7ff5a35; border-radius:9px; color:#d4ff9d; background:#b7ff5a12; font-size:10px; cursor:pointer; }
+        .youtube-embed { margin:0 10px 10px; }
+        .music-youtube-link { display:block; margin:0 10px 11px; color:#b7ff8a; font-size:10px; }
+        .music-source-note { margin:13px 2px 2px; padding-top:10px; border-top:1px solid #ffffff10; color:#78879c; }
+        .music-foot { color:#8d9bb0; }
+        .music-panel button:focus-visible,.music-panel input:focus-visible,.music-launch:focus-visible,.music-discovery summary:focus-visible { outline:2px solid #b7ff5a; outline-offset:3px; }
+        @media(max-width:650px) {
+            .music-panel { position:fixed; top:auto; right:10px; bottom:10px; left:10px; width:auto; max-height:calc(100dvh - 90px); padding:14px; border-radius:18px; }
+            .music-launch { min-height:40px; }
+            .music-discovery summary { gap:6px; }
+            .music-discovery summary small { font-size:8px; }
+        }
+        @media(prefers-reduced-motion:reduce) { .music-launch { transition:none; } }
+
 </style>
 </head>
 <body>
@@ -1565,26 +1626,38 @@
         </div>
         <div class="header-controls">
             <div class="music-widget" id="music-widget">
-                <form class="music-search" onsubmit="Music.search(document.getElementById('music-query').value); return false;">
-                    <input type="search" id="music-query" placeholder="Szukaj muzyki…" maxlength="100" aria-label="Szukaj muzyki">
-                    <button type="submit" aria-label="Wyszukaj">⌕</button>
-                </form>
-                <section class="music-panel" id="music-panel" hidden>
-                    <div class="music-head"><span>GREEN BOT • MUZYKA</span><button type="button" onclick="Music.toggle(false)" aria-label="Zamknij">×</button></div>
-                    <div class="music-now" id="music-now">Szukaj otwartej muzyki</div>
-                    <div class="music-visualizer" id="music-visualizer" aria-hidden="true"></div>
-                    <div class="music-player-row"><audio id="music-audio" controls preload="none" style="height:34px"></audio><label class="music-volume" for="music-volume" title="Głośność tylko na tym urządzeniu">♪ <input id="music-volume" type="range" min="0" max="100" value="70" aria-label="Głośność muzyki na tym urządzeniu"><output id="music-volume-value">70%</output></label></div>
-                    <div class="music-turn-bar"><span id="music-turn-info">Twoja kolej na dodanie utworu</span><button type="button" id="music-pass" onclick="Music.passTurn()">Pomiń moją kolej</button></div>
-                    <div class="music-section-title"><span>Następne utwory</span><span id="music-queue-count">0 / 20</span></div>
+                <button class="music-launch" id="music-launch" type="button" aria-controls="music-panel" aria-expanded="false" onclick="Music.toggle(true)">♫ <span>Muzyka</span><i class="music-launch-dot" aria-hidden="true"></i></button>
+                <section class="music-panel" id="music-panel" aria-label="Odtwarzacz muzyki" hidden>
+                    <div class="music-head"><div><span class="music-brand-mark">♫</span><span><strong>SZPILPLAC RADIO</strong><small>Muzyka dla waszego pokoju</small></span></div><button type="button" onclick="Music.toggle(false)" aria-label="Zamknij odtwarzacz">×</button></div>
+                    <div class="music-player-card">
+                        <div class="music-player-kicker"><span class="music-live-dot"></span> TERAZ ODTWARZANE</div>
+                        <div class="music-now" id="music-now">Wybierz utwór i rozkręć spotkanie</div>
+                        <div class="music-visualizer" id="music-visualizer" aria-hidden="true"></div>
+                        <div class="music-player-row"><audio id="music-audio" controls preload="none" aria-label="Odtwarzacz muzyki"></audio><label class="music-volume" for="music-volume" title="Głośność tylko na tym urządzeniu"><span aria-hidden="true">♪</span><input id="music-volume" type="range" min="0" max="100" value="70" aria-label="Głośność muzyki na tym urządzeniu"><output id="music-volume-value">70%</output></label></div>
+                    </div>
+                    <div class="music-turn-bar"><span id="music-turn-info">Twoja kolej na dodanie utworu</span><button type="button" id="music-pass" onclick="Music.passTurn()">Pomiń kolej</button></div>
+                    <div class="music-section-title"><span>KOLEJKA ODTWARZANIA</span><span id="music-queue-count">0 / 20</span></div>
                     <div class="music-queue" id="music-queue"><div class="music-foot">Kolejka jest pusta.</div></div>
-                    <div class="youtube-load"><input id="youtube-url" type="url" placeholder="Link do filmu z YouTube" aria-label="Link do filmu YouTube"><button type="button" onclick="Music.playYoutube()">ODTWÓRZ YT</button></div>
-                    <div class="youtube-embed" id="youtube-embed" hidden></div>
-                    <div class="music-admin" id="music-admin" hidden><label>Limit kolejki (admin / gospodarz)<input id="music-limit" type="number" min="1" max="50" value="20" onchange="Music.setLimit(this.value)"></label></div>
-                    <div class="music-section-title"><span>Wyszukiwanie i odkrywanie</span><span>bez powtórek</span></div>
-                    <div class="music-results" id="music-results"><div class="music-foot">Wyszukaj, aby znaleźć nagrania na licencjach Creative Commons.</div></div>
-                    <div class="music-section-title"><span>Podobne nagrania</span><span>tagi / wykonawcy</span></div>
-                    <div class="music-results" id="music-suggestions"><div class="music-foot">Po odtworzeniu utworu pokażę podobne po tagach lub wykonawcy.</div></div>
-                    <div class="music-foot">Strumień z <a href="https://archive.org/details/audio" target="_blank" rel="noopener">Internet Archive</a>. <a id="music-youtube" href="https://www.youtube.com/results?search_query=music" target="_blank" rel="noopener">Szukaj w YouTube ↗</a></div>
+                    <div class="music-admin" id="music-admin" hidden><label>Limit kolejki<input id="music-limit" type="number" min="1" max="50" value="20" onchange="Music.setLimit(this.value)"></label></div>
+                    <details class="music-discovery" open>
+                        <summary><span>Znajdź muzykę</span><small>Katalog otwartych nagrań</small></summary>
+                        <form class="music-search music-search-panel" onsubmit="Music.search(document.getElementById('music-query').value); return false;">
+                            <input type="search" id="music-query" placeholder="Wpisz tytuł lub wykonawcę…" maxlength="100" aria-label="Szukaj muzyki">
+                            <button type="submit" aria-label="Wyszukaj">⌕</button>
+                        </form>
+                        <div class="music-results" id="music-results"><div class="music-foot">Wyszukaj nagrania dostępne na licencjach otwartych.</div></div>
+                    </details>
+                    <details class="music-discovery">
+                        <summary><span>Podobne nagrania</span><small>Odkrywaj kolejne utwory</small></summary>
+                        <div class="music-results" id="music-suggestions"><div class="music-foot">Po odtworzeniu utworu pokażę podobne nagrania.</div></div>
+                    </details>
+                    <details class="music-discovery">
+                        <summary><span>Dodaj z YouTube</span><small>Wklej bezpośredni adres filmu</small></summary>
+                        <div class="youtube-load"><input id="youtube-url" type="url" placeholder="https://youtube.com/watch?v=…" aria-label="Link do filmu z YouTube"><button type="button" onclick="Music.playYoutube()">Odtwórz</button></div>
+                        <div class="youtube-embed" id="youtube-embed" hidden></div>
+                        <a id="music-youtube" class="music-youtube-link" href="https://www.youtube.com/results?search_query=music" target="_blank" rel="noopener">Otwórz wyszukiwarkę YouTube ↗</a>
+                    </details>
+                    <div class="music-foot music-source-note">Katalog otwartych nagrań: <a href="https://archive.org/details/audio" target="_blank" rel="noopener">Internet Archive</a>.</div>
                 </section>
             </div>
             <div class="status-pill" id="net-status" hidden aria-live="polite">
@@ -2068,10 +2141,12 @@ const Music = {
         const limit=Math.max(1,Math.min(50,Math.round(Number(raw)||20)));
         this.maxQueue=limit; this.queue=this.queue.slice(0,limit); this.sync(); this.renderAdmin();
     },
-    toggle(show) {
+    toggle(show, focusSearch=false) {
         const panel = document.getElementById('music-panel');
+        const launch = document.getElementById('music-launch');
         panel.hidden = !show;
-        if (show) document.getElementById('music-query').focus({ preventScroll:true });
+        if (launch) launch.setAttribute('aria-expanded',String(!!show));
+        if (show && focusSearch) document.getElementById('music-query').focus({ preventScroll:true });
     },
     setVolume(raw) {
         const value=Math.max(0,Math.min(100,Number(raw)||0));

@@ -4091,6 +4091,7 @@ const Engines = {
     },
     finishHangmanRound() {
         const s = Arena.state;
+        if (!s || s.phase !== 'playing' || s.finished || typeof s.word !== 'string') return false;
         const won = isHangmanSolved(s.word, s.guessed);
         const lost = !won && s.mistakes >= s.maxMistakes;
         if (!won && !lost) return false;

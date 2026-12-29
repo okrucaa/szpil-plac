@@ -4634,17 +4634,31 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
    profile=Array.isArray(imported)?imported[0]:imported;
   }
   if(local&&profile){
-   local.name=profile.username;
    local.stats=profile.local_stats||local.stats;
    local.coins=Number(profile.local_coins)||0;
    local.inventory=Array.isArray(profile.local_inventory)?profile.local_inventory:[];
    local.equipped=profile.local_equipped||'default';
    local.matches=Array.isArray(profile.local_matches)?profile.local_matches.slice(-50):[];
    window.App.stats={...local.stats};
-   window.App.playerName=local.name;
    window.App.persistProfiles?.();
    window.App.updateStatsUI?.();
+  }
+  // Nick konta jest źródłem prawdy także wtedy, gdy lokalny profil nie istnieje.
+  // Po wczytaniu profilu odświeżamy nazwę w już otwartej poczekalni.
+  const accountUsername=String(profile.username||'').trim();
+  if(accountUsername&&window.App){
+   window.App.playerName=accountUsername;
+   try{localStorage.setItem('szpil_name',accountUsername)}catch{}
+   const playerNameInput=document.getElementById('player-name');
+   if(playerNameInput)playerNameInput.value=accountUsername;
+   const activeProfile=window.App.activeProfile?.();
+   if(activeProfile)activeProfile.name=accountUsername;
+   window.App.persistProfiles?.();
    window.App.renderProfileHub?.();
+   if(typeof Net!=='undefined'){
+    Net.broadcast({type:'PEER_UPDATE',name:accountUsername});
+    Net.renderPeers();
+   }
   }
   document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
   if(tileDescription)tileDescription.textContent='Profil wczytany. Możesz grać.';

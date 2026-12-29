@@ -1625,6 +1625,10 @@
 #szp-online.modal-open #szp-modal-close{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #ffffff22;border-radius:9px;color:#fff;background:#ffffff0b;font-size:21px;cursor:pointer}
 #szp-online .szp-head-actions{display:flex;align-items:center;gap:7px}
 @media(max-width:480px){#szp-online.modal-open{width:calc(100vw - 20px);padding:16px}}
+
+/* Kliknięcie poza otwartym panelem zamyka go, a przyciemnione tło pozostaje klikalne. */
+body:has(#szp-online.modal-open),body:has(#music-panel:not([hidden])){overflow:hidden}
+#music-panel{z-index:10001}
 </style>
 </head>
 <body>
@@ -2161,6 +2165,7 @@ const Music = {
     toggle(show, focusSearch=false) {
         const panel = document.getElementById('music-panel');
         const launch = document.getElementById('music-launch');
+        if(show) window.SzpilplacOnline?.closeAuthModal();
         panel.hidden = !show;
         if (launch) launch.setAttribute('aria-expanded',String(!!show));
         if (show && focusSearch) document.getElementById('music-query').focus({ preventScroll:true });
@@ -4481,7 +4486,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  window.SzpilplacOnline={client:supabase,user:null,refreshRanking:null,openAuthModal,closeAuthModal};
  function openAuthModal(){
   const panel=document.getElementById('szp-online'),body=document.getElementById('szp-online-body'),close=document.getElementById('szp-modal-close');
-  if(!panel||!body)return;body.hidden=false;panel.classList.add('modal-open');panel.setAttribute('aria-expanded','true');close.hidden=false;
+  if(!panel||!body)return;window.Music?.toggle(false);body.hidden=false;panel.classList.add('modal-open');panel.setAttribute('aria-expanded','true');close.hidden=false;
   document.getElementById('szp-toggle')?.setAttribute('aria-expanded','true');
   setTimeout(()=>document.getElementById('szp-email')?.focus(),40);
  }
@@ -4600,6 +4605,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  });
  document.getElementById('szp-logout').addEventListener('click',async()=>{await supabase.auth.signOut();await applySession(null);});
  document.getElementById('szp-modal-close').addEventListener('click',closeAuthModal);
+ document.addEventListener('click',event=>{
+  const accountPanel=document.getElementById('szp-online'),musicPanel=document.getElementById('music-panel'),musicWidget=document.getElementById('music-widget');
+  if(accountPanel?.classList.contains('modal-open')&&!accountPanel.contains(event.target))closeAuthModal();
+  if(musicPanel&&!musicPanel.hidden&&musicWidget&&!musicWidget.contains(event.target))window.Music?.toggle(false);
+ });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('szp-online')?.classList.contains('modal-open'))closeAuthModal()});
  document.getElementById('szp-toggle').addEventListener('click',()=>{
   const body=document.getElementById('szp-online-body'),button=document.getElementById('szp-toggle'),panel=document.getElementById('szp-online');

@@ -3111,6 +3111,9 @@ const Net = {
             Arena.render();
         } else if (data.type === 'GAME_ACTION' && this.isHost) {
             Engines.applyRemoteAction(conn.peer, data.action, data.payload || {});
+        } else if (data.type === 'HANGMAN_SETUP_ERROR' && !this.isHost) {
+            App.toast(data.message || 'Nie udało się zatwierdzić hasła. Spróbuj ponownie.');
+            Arena.render();
         } else if (data.type === 'GAME_STATE' && !this.isHost) {
             Arena.state = data.state;
             Arena.render();
@@ -3163,8 +3166,9 @@ const Net = {
             if (Array.isArray(state.tileBag)) { state.tileBagCount = state.tileBag.length; state.tileBag = []; } // Ukryj kolejność worka, ale ujawnij liczbę płytek.
             if (Array.isArray(state.cards)) state.cards.forEach(card => { if (!card.flipped && !card.matched) card.symbol = null; });
             if (Array.isArray(state.p1Grid)) state.p1Grid = Array(64).fill(0);
-            // Hangman answer stays host-private until the round ends; guests receive only a masked pattern.
-            if (typeof state.word === 'string' && !state.finished && state.mistakes < state.maxMistakes && !state.word.split('').every(ch => (state.guessed || []).includes(ch))) {
+            // Odpowiedź trafia do gościa tylko wtedy, gdy to on jest ustawiającym.
+            const guestIsSetter = state.mode === 'duel' && state.setterIndex === 1;
+            if (!guestIsSetter && typeof state.word === 'string' && !state.finished && state.mistakes < state.maxMistakes && !state.word.split('').every(ch => (state.guessed || []).includes(ch))) {
                 state.wordLength = Array.from(state.word).length;
                 state.wordMask = maskHangmanWord(state.word, state.guessed || []);
                 state.word = null;
@@ -3520,14 +3524,14 @@ const Arena = {
     renderHangman(stage, turnEl) {
         const s = this.state;
         const online = !!Net.roomCode;
-        const isSetter = online && Net.isHost;
+        const isSetter = online && (Number.isInteger(s.setterIndex) ? s.setterIndex : 0) === (Net.isHost ? 0 : 1);
         const modeLabels = { solo: 'Trening solo', duel: 'Pojedynek', sprint: 'Sprint · 5 haseł' };
         const setupMode = online ? 'duel' : s.mode;
 
         if (s.phase === 'setup') {
-            if (online && !Net.isHost) {
-                turnEl.textContent = 'Czekamy na gospodarza';
-                stage.innerHTML = '<div class="hangman-panel"><section class="hangman-card"><h3>Za chwilę zaczynamy</h3><p class="hangman-note">Gospodarz wybiera tryb i hasło. Ty będziesz zgadywać.</p></section></div>';
+            if (online && !isSetter) {
+                turnEl.textContent = 'Oczekiwanie na hasło';
+                stage.innerHTML = '<div class="hangman-panel"><section class="hangman-card"><h3>Drugi gracz przygotowuje hasło</h3><p class="hangman-note">Runda rozpocznie się dopiero po zatwierdzeniu hasła przez ustawiającego.</p><span class="arcade-chip">Oczekiwanie na potwierdzenie</span></section></div>';
                 return;
             }
             turnEl.textContent = online ? 'Ustawienia gry' : 'Wybierz tryb';
@@ -3549,7 +3553,7 @@ const Arena = {
                 <div class="hangman-panel">
                     <section class="hangman-setup">
                         <h3>Przygotuj grę</h3>
-                        <p class="hangman-note">${online?'Wybierz hasło. Druga osoba będzie zgadywać.':'Wybierz sposób gry. Własne hasło możesz ustawić w pojedynku.'}</p>
+                        <p class="hangman-note">${online?'Wybierz kategorię lub wpisz własne hasło. Drugi gracz rozpocznie zgadywanie dopiero po Twoim zatwierdzeniu.':'Wybierz sposób gry. Własne hasło możesz ustawić w pojedynku.'}</p>
                         <div class="hangman-setup-grid">
                             ${modeControl}
                             ${seriesControl}
@@ -3574,7 +3578,7 @@ const Arena = {
                             </label>
                         </div>
                         <p class="hangman-note">Hasła losowane są z wbudowanych polskich kategorii. Gra działa bez dodatkowych usług.</p>
-                        <button class="btn btn-gold" onclick="Engines.startHangman()">Rozpocznij grę</button>
+                        <button class="btn btn-gold" onclick="Engines.startHangman()">${online?'Zatwierdź hasło i rozpocznij rundę':'Rozpocznij grę'}</button>
                     </section>
                 </div>`;
             return;
@@ -3590,10 +3594,11 @@ const Arena = {
             return;
         }
 
-        const secretWord = typeof s.word === 'string' ? s.word : '';
-        const wordLength = secretWord ? Array.from(secretWord).length : Math.max(0, Number(s.wordLength) || 0);
-        const masked = secretWord
-            ? maskHangmanWord(secretWord, s.guessed || [])
+        const internalWord = typeof s.word === 'string' ? s.word : '';
+        const secretWord = internalWord && (!online || isSetter || s.phase === 'result' || s.phase === 'complete') ? internalWord : '';
+        const wordLength = internalWord ? Array.from(internalWord).length : Math.max(0, Number(s.wordLength) || 0);
+        const masked = internalWord
+            ? maskHangmanWord(internalWord, s.guessed || [])
             : (typeof s.wordMask === 'string' ? s.wordMask : Array.from({length: wordLength}, () => '_').join(' '));
         const won = secretWord ? isHangmanSolved(secretWord, s.guessed || []) : !!s.finished && s.mistakes < s.maxMistakes;
         const lost = !won && s.mistakes >= s.maxMistakes;
@@ -3940,6 +3945,8 @@ const Engines = {
             memFlip: () => this.memFlip(p.idx, 1),
             hangmanGuess: () => this.hangmanGuess(p.letter, 1),
             hangmanHint: () => this.hangmanHint(1),
+            hangmanNextDuelRound: () => this.hangmanNextDuelRound(),
+            hangmanSetWord: () => this.hangmanSetOnlineWord(peer, p),
             shipFire: () => this.shipFire(2, p.idx, 1),
             cardPlay: () => this.cardPlay(1, p.cardIdx, 1),
             cardDraw: () => this.cardDraw(1, 1),
@@ -4004,7 +4011,7 @@ const Engines = {
         if (customGroup) customGroup.style.display = mode === 'duel' && source === 'custom' ? 'grid' : 'none';
     },
     startHangman() {
-        if (Net.roomCode && !Net.isHost) { App.toast('Grę rozpoczyna gospodarz.'); return; }
+        if (Net.roomCode && !Net.isHost && !(Arena.state?.phase === 'setup' && Arena.state?.setterIndex === 1)) { App.toast('Poczekaj na swoją rundę ustawiania hasła.'); return; }
         const requestedMode = document.getElementById('hangman-mode')?.value || 'solo';
         const mode = Net.roomCode ? 'duel' : (['solo','duel','sprint'].includes(requestedMode) ? requestedMode : 'solo');
         const requestedSource = document.getElementById('hangman-source')?.value || 'generated';
@@ -4013,12 +4020,17 @@ const Engines = {
         const difficulty = HANGMAN_DIFFICULTIES[requestedDifficulty] ? requestedDifficulty : 'normal';
         const requestedCategory = document.getElementById('hangman-category')?.value || 'mixed';
         const category = (HANGMAN_WORD_BANK[requestedCategory] || requestedCategory === 'mixed') ? requestedCategory : 'mixed';
-        const selectedWord = source === 'generated' ? chooseHangmanWord(category) : null;
+        const selectedWord = source === 'generated' ? chooseHangmanWord(category, Arena.state?.usedWords || []) : null;
         const word = source === 'custom'
             ? normalizeHangmanWord(document.getElementById('hangman-custom-word')?.value)
             : selectedWord.word;
         if (!word) {
             App.toast('Wpisz hasło złożone z 2–32 liter. Możesz użyć spacji, łącznika i apostrofu.');
+            return;
+        }
+        if (Net.roomCode && !Net.isHost) {
+            Net.requestGameAction('hangmanSetWord', { source, category, difficulty, word, categoryLabel: selectedWord?.category || 'Własne hasło' });
+            App.toast('Wysłano hasło do potwierdzenia. Runda rozpocznie się po przyjęciu go przez pokój.');
             return;
         }
         this.hangmanSetRound({
@@ -4078,6 +4090,30 @@ const Engines = {
     hangmanClearTimer() {
         if (this.hangmanTimer) clearInterval(this.hangmanTimer);
         this.hangmanTimer = null;
+    },
+    hangmanSetOnlineWord(peer, payload) {
+        const s = Arena.state, p = payload || {};
+        if (!Net.isHost || !s || s.mode !== 'duel' || s.phase !== 'setup' || s.setterIndex !== 1 || !Net.connections.some(c => c.peer === peer && c.open)) return;
+        const source = p.source === 'custom' ? 'custom' : 'generated';
+        const category = HANGMAN_WORD_BANK[p.category] || p.category === 'mixed' ? p.category : 'mixed';
+        const difficulty = HANGMAN_DIFFICULTIES[p.difficulty] ? p.difficulty : (s.difficulty || 'normal');
+        const word = normalizeHangmanWord(p.word);
+        if (!word || (s.usedWords || []).includes(word)) {
+            if (peer) Net.connections.find(c => c.peer === peer && c.open)?.send({ type: 'HANGMAN_SETUP_ERROR', message: !word ? 'Hasło jest nieprawidłowe.' : 'To hasło było już użyte. Wybierz inne.' });
+            return;
+        }
+        if (source === 'generated' && !(HANGMAN_WORD_BANK[category] || []).includes(word)) {
+            Net.connections.find(c => c.peer === peer && c.open)?.send({ type: 'HANGMAN_SETUP_ERROR', message: 'Wybrane hasło nie pasuje do kategorii. Wybierz ponownie.' });
+            return;
+        }
+        s.source = source; s.category = category; s.difficulty = difficulty;
+        s.categoryLabel = source === 'custom' ? 'Własne hasło' : HANGMAN_CATEGORY_LABELS[category];
+        s.word = word; s.wordLength = Array.from(word).length; s.wordMask = '';
+        s.usedWords = [...(s.usedWords || []), word]; s.guessed = []; s.wrongGuesses = []; s.mistakes = 0;
+        s.maxMistakes = HANGMAN_DIFFICULTIES[difficulty]; s.turn = 0; s.winner = null; s.roundWinner = null;
+        s.finished = false; s.hintUsed = false; s.timedOut = false; s.phase = 'playing';
+        s.deadlineAt = Date.now() + 120000; s.remainingSeconds = 120;
+        this.hangmanStartTimer(); Arena.sync(); Arena.render();
     },
     hangmanBeginGuessing() {
         const s = Arena.state;
@@ -4183,30 +4219,26 @@ const Engines = {
     },
     hangmanNextDuelRound() {
         const s = Arena.state;
-        if (!s || s.mode !== 'duel' || s.phase !== 'result' || (Net.roomCode && !Net.isHost)) return;
+        if (!s || s.mode !== 'duel' || s.phase !== 'result') return;
+        if (Net.roomCode && !Net.isHost) { Net.requestGameAction('hangmanNextDuelRound', {}); return; }
+        if (Net.roomCode) {
+            s.round = (s.round || 1) + 1;
+            s.setterIndex = 1 - (Number(s.setterIndex) || 0);
+            s.word = null; s.wordLength = 0; s.wordMask = '';
+            s.phase = 'setup'; s.guessed = []; s.wrongGuesses = []; s.mistakes = 0;
+            s.winner = null; s.roundWinner = null; s.finished = false;
+            s.hintUsed = false; s.timedOut = false; s.deadlineAt = null; s.remainingSeconds = null;
+            Arena.sync(); Arena.render(); return;
+        }
         const selected = s.source === 'custom' ? null : chooseHangmanWord(s.category, s.usedWords || []);
         const word = s.source === 'custom' ? s.word : selected.word;
-        s.round = (s.round || 1) + 1;
-        s.setterIndex = Net.roomCode ? 0 : (s.round - 1) % 2;
-        s.usedWords = [...(s.usedWords || []), word];
-        s.word = word;
-        s.wordLength = Array.from(word).length;
-        s.categoryLabel = selected?.category || s.categoryLabel;
-        s.guessed = [];
-        s.wrongGuesses = [];
-        s.mistakes = 0;
-        s.winner = null;
-        s.roundWinner = null;
-        s.finished = false;
-        s.hintUsed = false;
-        s.timedOut = false;
-        s.phase = Net.roomCode ? 'playing' : 'handoff';
-        s.turn = Net.roomCode ? 1 : 1 - s.setterIndex;
-        s.deadlineAt = Net.roomCode ? Date.now() + 120000 : null;
-        s.remainingSeconds = Net.roomCode ? 120 : null;
-        this.hangmanStartTimer();
-        Arena.sync();
-        Arena.render();
+        s.round = (s.round || 1) + 1; s.setterIndex = (s.round - 1) % 2;
+        s.usedWords = [...(s.usedWords || []), word]; s.word = word;
+        s.wordLength = Array.from(word).length; s.categoryLabel = selected?.category || s.categoryLabel;
+        s.guessed = []; s.wrongGuesses = []; s.mistakes = 0; s.winner = null; s.roundWinner = null;
+        s.finished = false; s.hintUsed = false; s.timedOut = false; s.phase = 'handoff';
+        s.turn = 1 - s.setterIndex; s.deadlineAt = null; s.remainingSeconds = null;
+        this.hangmanStartTimer(); Arena.sync(); Arena.render();
     },
     shipFire(attacker, idx, actorIndex) {
         if (actorIndex === undefined && Net.roomCode && !Net.isHost) { if (attacker === 2) Net.requestGameAction('shipFire',{idx}); return; }

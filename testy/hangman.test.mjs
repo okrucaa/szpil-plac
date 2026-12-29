@@ -211,7 +211,7 @@ test('Wisielec: pojedynek nalicza punkty i kończy serię po trzech wygranych', 
   assert.deepEqual(game.Arena.state.scores, [2, 3]);
   assert.equal(game.Arena.state.phase, 'complete');
   assert.equal(game.Arena.state.matchWinner, 1);
-  assert.deepEqual(game.records, [false]);
+  assert.deepEqual(game.records, [true]);
 });
 
 test('Wisielec: nie nalicza ponownie punktu za zakończoną rundę', () => {

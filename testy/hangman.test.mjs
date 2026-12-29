@@ -387,17 +387,12 @@ test('Wisielec: przy remisie 2:2 rozgrywa piątą rundę i kończy serię wyniki
   game.engine.startHangman();
   game.engine.hangmanBeginGuessing();
 
-  // Cztery pierwsze rundy kończą się wynikiem 2:2.
+  // Pierwsze cztery rundy wygrywa na zmianę ustawiający: 1:0, 1:1, 2:1, 2:2.
   for (let round = 1; round <= 4; round++) {
-    if (round === 1 || round === 4) {
-      // Punkt dla ustawiającego.
-      game.Arena.state.mistakes = game.Arena.state.maxMistakes;
-    } else {
-      // Punkt dla zgadującego.
-      game.Arena.state.guessed = ['A', 'B'];
-    }
+    game.Arena.state.mistakes = game.Arena.state.maxMistakes;
     game.engine.finishHangmanRound();
-    assert.deepEqual(game.Arena.state.scores, round === 1 ? [1,0] : round === 2 ? [1,1] : round === 3 ? [2,1] : [2,2]);
+    const expected = [[1,0],[1,1],[2,1],[2,2]][round - 1];
+    assert.deepEqual(game.Arena.state.scores, expected);
     assert.equal(game.Arena.state.phase, 'result', 'Przy 2:2 seria nie może się zakończyć');
     if (round < 4) {
       game.engine.hangmanNextDuelRound();
@@ -406,7 +401,7 @@ test('Wisielec: przy remisie 2:2 rozgrywa piątą rundę i kończy serię wyniki
     }
   }
 
-  // Piąta runda: role znów przechodzą na gracza 1 jako ustawiającego.
+  // Piąta runda: setterem jest gracz 1, ale wygrywa zgadujący — gracz 2.
   game.engine.hangmanNextDuelRound();
   assert.equal(game.Arena.state.round, 5);
   assert.equal(game.Arena.state.setterIndex, 0);

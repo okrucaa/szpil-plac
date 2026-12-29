@@ -268,3 +268,12 @@ test('Radio: synchronizuje pozycję, pauzę, wznowienie i sterowanie gości z go
  assert.match(html,/audio\.addEventListener\('seeked'/);
  assert.match(html,/remotePlaybackUntil/);
 });
+
+test('Konto online: nick z profilu Supabase trafia do nazwy gracza i aktualizuje otwartą poczekalnię',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/const accountUsername=String\(profile\.username\|\|''\)\.trim\(\)/);
+ assert.match(html,/window\.App\.playerName=accountUsername/);
+ assert.match(html,/localStorage\.setItem\('szpil_name',accountUsername\)/);
+ assert.match(html,/Net\.broadcast\(\{type:'PEER_UPDATE',name:accountUsername\}\)/);
+ assert.match(html,/Net\.renderPeers\(\)/);
+});

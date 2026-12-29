@@ -49,7 +49,10 @@ const engineMethodNames = [
   'finishHangmanRound',
   'hangmanGuess',
   'hangmanHint',
-  'hangmanNextSprintRound'
+  'hangmanNextSprintRound',
+  'hangmanNextDuelRound',
+  'hangmanStartTimer',
+  'hangmanClearTimer'
 ];
 const engineMethods = engineMethodNames.map(name => extractFunction(html, `    ${name}(`)).join(',');
 const Engine = new Function(
@@ -124,6 +127,18 @@ test('Wisielec: własne hasło zaczyna się po ekranie przekazania urządzenia',
   assert.equal(game.Arena.state.phase, 'playing');
 });
 
+test('Wisielec: ustawienia pojedynku wybierają serię do trzech lub pięciu wygranych', () => {
+  for (const [target, expected] of [['3', 3], ['5', 5]]) {
+    const game = createGame({ values: {
+      'hangman-mode': 'duel', 'hangman-source': 'generated',
+      'hangman-series': target, 'hangman-difficulty': 'normal'
+    }, chooseWord: () => ({ word: 'TAJNE', category: 'Mieszanka' }) });
+    game.engine.startHangman();
+    assert.equal(game.Arena.state.seriesTarget, expected);
+    assert.deepEqual(game.Arena.state.scores, [0, 0]);
+  }
+});
+
 test('Wisielec: odrzuca nieprawidłowe własne hasło bez startu rundy', () => {
   const game = createGame({ values: {
     'hangman-mode': 'duel',
@@ -177,6 +192,28 @@ test('Wisielec: odgadnięcie ostatniej litery podpowiedzią wygrywa na ostatniej
   assert.equal(game.Arena.state.phase, 'result');
   assert.equal(game.Arena.state.winner, 'Gracz 1');
   assert.deepEqual(game.records, [true]);
+});
+
+test('Wisielec: pojedynek nalicza punkty i kończy serię po trzech wygranych', () => {
+  const game = createGame({ values: {
+    'hangman-mode': 'duel', 'hangman-source': 'generated', 'hangman-series': '3'
+  }, chooseWord: () => ({ word: 'AB', category: 'Mieszanka' }) });
+  game.engine.startHangman();
+  game.Arena.state.guessed = ['A', 'B'];
+  game.engine.finishHangmanRound();
+  assert.deepEqual(game.Arena.state.scores, [0, 1]);
+  assert.equal(game.Arena.state.phase, 'result');
+  game.engine.hangmanNextDuelRound();
+  assert.equal(game.Arena.state.setterIndex, 1);
+  game.Arena.state.guessed = ['A', 'B'];
+  game.engine.finishHangmanRound();
+  game.engine.hangmanNextDuelRound();
+  game.Arena.state.guessed = ['A', 'B'];
+  game.engine.finishHangmanRound();
+  assert.deepEqual(game.Arena.state.scores, [0, 3]);
+  assert.equal(game.Arena.state.phase, 'complete');
+  assert.equal(game.Arena.state.matchWinner, 1);
+  assert.deepEqual(game.records, [false]);
 });
 
 test('Wisielec: sprint liczy punkty z pięciu różnych haseł', () => {

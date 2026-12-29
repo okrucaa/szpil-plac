@@ -4542,10 +4542,15 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // Panel jest widoczny dla zalogowanych, ale dane pozostają chronione przez RLS w Supabase.
   // Samo pokazanie interfejsu nie daje dostępu do zgłoszeń.
   adminPanel.hidden=false;
-  await loadAdminReports();
+  // Pobieranie zgłoszeń administracyjnych nie może blokować wczytywania profilu gracza.
+  loadAdminReports().catch(()=>{});
   say('Wczytywanie profilu…');
-  let {data:profile,error}=await supabase.from('profiles').select('id,username,avatar,local_stats,local_coins,local_inventory,local_equipped,local_matches,local_data_synced_at').eq('id',user.id).single();
-  if(error){say('Zalogowano, ale nie udało się pobrać profilu.');return}
+  let {data:profile,error}=await supabase.from('profiles').select('id,username,avatar,local_stats,local_coins,local_inventory,local_equipped,local_matches,local_data_synced_at').eq('id',user.id).single().abortSignal(AbortSignal.timeout(12000));
+  if(error){
+   if(tileDescription)tileDescription.textContent='Nie udało się wczytać profilu. Odśwież stronę lub zaloguj się ponownie.';
+   say('Zalogowano, ale nie udało się pobrać profilu.');
+   return;
+  }
   const local=window.App?.activeProfile?.();
   const importedNow=!profile.local_data_synced_at;
   if(importedNow&&local){
@@ -4558,7 +4563,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     p_equipped:local.equipped||'default',
     p_matches:Array.isArray(local.matches)?local.matches.slice(-50):[]
    });
-   if(importError){say('Konto działa, ale przeniesienie profilu nie powiodło się: '+importError.message);return}
+   if(importError){
+    if(tileDescription)tileDescription.textContent='Konto połączone, ale przeniesienie profilu nie powiodło się.';
+    say('Konto działa, ale przeniesienie profilu nie powiodło się: '+importError.message);
+    return;
+   }
    profile=Array.isArray(imported)?imported[0]:imported;
   }
   if(local&&profile){
@@ -4575,6 +4584,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
    window.App.renderProfileHub?.();
   }
   document.getElementById('szp-account-label').textContent='Zalogowano jako '+profile.username;
+  if(tileDescription)tileDescription.textContent='Profil wczytany. Możesz grać.';
   say(importedNow&&local?'Profil lokalny przeniesiony na konto. Pozostałe profile na tym urządzeniu nie zostały zmienione.':importedNow?'Konto połączone. Nie znaleziono lokalnego profilu do przeniesienia.':'Konto połączone. Profil z poprzedniego urządzenia wczytany.');
   await ranking();
  }

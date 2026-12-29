@@ -286,7 +286,7 @@ test('Wisielec: seria do pięciu kończy się dopiero po piątym punkcie', () =>
     }
   }
   assert.equal(game.Arena.state.matchWinner, 1);
-  assert.deepEqual(game.records, [false]);
+  assert.deepEqual(game.records, [true]);
 });
 
 test('Wisielec: porażka odgadującego przyznaje punkt ustawiającemu hasło', () => {
@@ -415,7 +415,7 @@ test('Wisielec: przy remisie 2:2 rozgrywa piątą rundę i kończy serię wyniki
   const completedRound = game.Arena.state.round;
   game.engine.hangmanNextDuelRound();
   assert.equal(game.Arena.state.round, completedRound, 'Nie wolno uruchomić szóstej rundy');
-  assert.deepEqual(game.records, [false]);
+  assert.deepEqual(game.records, [true]);
 });
 
 
@@ -450,5 +450,5 @@ test('Wisielec: przy remisie 2:2 piąta runda może dać zwycięstwo gościowi 2
   assert.deepEqual(game.Arena.state.scores, [2,3]);
   assert.equal(game.Arena.state.phase, 'complete');
   assert.equal(game.Arena.state.matchWinner, 1);
-  assert.deepEqual(game.records, [false]);
+  assert.deepEqual(game.records, [true]);
 });

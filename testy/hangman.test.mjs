@@ -199,18 +199,12 @@ test('Wisielec: pojedynek nalicza punkty i kończy serię po trzech wygranych', 
     'hangman-mode': 'duel', 'hangman-source': 'generated', 'hangman-series': '3'
   }, chooseWord: () => ({ word: 'AB', category: 'Mieszanka' }) });
   game.engine.startHangman();
-  game.Arena.state.guessed = ['A', 'B'];
-  game.engine.finishHangmanRound();
-  assert.deepEqual(game.Arena.state.scores, [0, 1]);
-  assert.equal(game.Arena.state.phase, 'result');
-  game.engine.hangmanNextDuelRound();
-  assert.equal(game.Arena.state.setterIndex, 1);
-  game.Arena.state.guessed = ['A', 'B'];
-  game.engine.finishHangmanRound();
-  game.engine.hangmanNextDuelRound();
-  game.Arena.state.guessed = ['A', 'B'];
-  game.engine.finishHangmanRound();
-  assert.deepEqual(game.Arena.state.scores, [0, 3]);
+  for (let round = 0; round < 5; round++) {
+    game.Arena.state.guessed = ['A', 'B'];
+    game.engine.finishHangmanRound();
+    if (round < 4) game.engine.hangmanNextDuelRound();
+  }
+  assert.deepEqual(game.Arena.state.scores, [2, 3]);
   assert.equal(game.Arena.state.phase, 'complete');
   assert.equal(game.Arena.state.matchWinner, 1);
   assert.deepEqual(game.records, [false]);

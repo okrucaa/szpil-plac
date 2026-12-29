@@ -1550,6 +1550,11 @@
         /* SZPILPLAC RADIO — uporządkowany panel muzyczny */
         .music-launch { display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:0 15px; border:1px solid rgba(183,255,90,.32); border-radius:999px; color:#eaf4df; background:linear-gradient(135deg,#18251a,#111923); box-shadow:0 8px 24px #0004; font:700 12px var(--font-sans); cursor:pointer; transition:transform .2s,border-color .2s,background .2s; }
         .music-launch:hover { transform:translateY(-1px); border-color:#b7ff5a; background:#1b2b20; }
+        .music-widget { display:flex; align-items:center; gap:10px; }
+        .music-volume-header { flex:0 0 auto; width:auto; justify-content:center; gap:7px; padding:7px 10px; border:1px solid #ffffff20; border-radius:999px; color:#c8d2e3; background:#111923; }
+        .music-volume-header input { width:92px; height:18px; }
+        .music-volume-header output { width:32px; }
+        @media(max-width:650px) { .header-controls { justify-content:flex-start; } .music-widget { flex:0 0 auto; max-width:100%; flex-wrap:wrap; } .music-volume-header { width:auto; justify-content:center; } .music-volume-header input { width:76px; } }
         .music-launch>span { letter-spacing:.02em; }
         .music-launch-dot,.music-live-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#b7ff5a; box-shadow:0 0 11px #b7ff5a99; }
         .music-panel { position:absolute; top:calc(100% + 12px); right:0; z-index:100; width:min(430px,calc(100vw - 28px)); max-height:min( min(760px, calc(100dvh - 100px)), 760px); overflow:auto; overscroll-behavior:contain; padding:17px; border:1px solid rgba(159,177,207,.2); border-radius:20px; color:#f4f7fb; background:linear-gradient(155deg,rgba(23,31,46,.99),rgba(10,15,24,.99)); box-shadow:0 26px 80px #000a,0 0 0 1px #ffffff08 inset; backdrop-filter:blur(22px); scrollbar-width:thin; scrollbar-color:#53617a transparent; }
@@ -1627,13 +1632,14 @@
         <div class="header-controls">
             <div class="music-widget" id="music-widget">
                 <button class="music-launch" id="music-launch" type="button" aria-controls="music-panel" aria-expanded="false" onclick="Music.toggle(true)">♫ <span>Muzyka</span><i class="music-launch-dot" aria-hidden="true"></i></button>
+                <label class="music-volume music-volume-header" for="music-volume" title="Głośność muzyki na tym urządzeniu"><span aria-hidden="true">♪</span><input id="music-volume" type="range" min="0" max="100" value="70" aria-label="Głośność muzyki na tym urządzeniu"><output id="music-volume-value">70%</output></label>
                 <section class="music-panel" id="music-panel" aria-label="Odtwarzacz muzyki" hidden>
                     <div class="music-head"><div><span class="music-brand-mark">♫</span><span><strong>SZPILPLAC RADIO</strong><small>Muzyka dla waszego pokoju</small></span></div><button type="button" onclick="Music.toggle(false)" aria-label="Zamknij odtwarzacz">×</button></div>
                     <div class="music-player-card">
                         <div class="music-player-kicker"><span class="music-live-dot"></span> TERAZ ODTWARZANE</div>
                         <div class="music-now" id="music-now">Wybierz utwór i rozkręć spotkanie</div>
                         <div class="music-visualizer" id="music-visualizer" aria-hidden="true"></div>
-                        <div class="music-player-row"><audio id="music-audio" controls preload="none" aria-label="Odtwarzacz muzyki"></audio><label class="music-volume" for="music-volume" title="Głośność tylko na tym urządzeniu"><span aria-hidden="true">♪</span><input id="music-volume" type="range" min="0" max="100" value="70" aria-label="Głośność muzyki na tym urządzeniu"><output id="music-volume-value">70%</output></label></div>
+                        <div class="music-player-row"><audio id="music-audio" controls preload="none" aria-label="Odtwarzacz muzyki"></audio></div>
                     </div>
                     <div class="music-turn-bar"><span id="music-turn-info">Twoja kolej na dodanie utworu</span><button type="button" id="music-pass" onclick="Music.passTurn()">Pomiń kolej</button></div>
                     <div class="music-section-title"><span>KOLEJKA ODTWARZANIA</span><span id="music-queue-count">0 / 20</span></div>

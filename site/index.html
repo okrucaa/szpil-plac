@@ -4600,7 +4600,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  });
  document.getElementById('szp-logout').addEventListener('click',async()=>{await supabase.auth.signOut();await applySession(null);});
  document.getElementById('szp-modal-close').addEventListener('click',closeAuthModal);
- document.getElementById('account-entry-tile')?.addEventListener('click',openAuthModal);
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('szp-online')?.classList.contains('modal-open'))closeAuthModal()});
  document.getElementById('szp-toggle').addEventListener('click',()=>{
   const body=document.getElementById('szp-online-body'),button=document.getElementById('szp-toggle'),panel=document.getElementById('szp-online');

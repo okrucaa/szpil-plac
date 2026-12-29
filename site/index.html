@@ -1613,6 +1613,18 @@
         }
         @media(prefers-reduced-motion:reduce) { .music-launch { transition:none; } }
 
+
+/* Kafelek konta i okno logowania */
+.account-entry-tile{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:13px 15px;text-align:left;border:1px solid rgba(183,255,90,.25);border-radius:15px;color:#f4f7fb;background:linear-gradient(120deg,rgba(183,255,90,.10),rgba(17,25,35,.96) 58%);box-shadow:0 10px 28px #0003;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.account-entry-tile:hover{transform:translateY(-2px);border-color:rgba(183,255,90,.65);background:linear-gradient(120deg,rgba(183,255,90,.16),rgba(17,25,35,.98) 58%)}
+.account-entry-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #b7ff5a44;border-radius:12px;color:#caff86;background:#b7ff5a12;font-size:23px}
+.account-entry-copy{display:grid;gap:5px;min-width:0}.account-entry-copy strong{font-size:13px}.account-entry-copy small{color:#9aa8bb;font-size:11px;line-height:1.4}.account-entry-arrow{margin-left:auto;color:#caff86;font-size:18px}
+#szp-online.modal-open{position:fixed;inset:0;z-index:10000;display:block;width:min(480px,calc(100vw - 28px));max-height:min(760px,calc(100dvh - 32px));height:max-content;margin:auto;padding:20px;overflow:auto;border:1px solid rgba(183,255,90,.28);border-radius:22px;background:linear-gradient(155deg,#172132,#090e17);box-shadow:0 0 0 100vmax rgba(2,5,10,.78),0 30px 100px #000c;}
+#szp-online.modal-open #szp-online-body{display:block!important;max-height:calc(100dvh - 120px);overflow:auto}
+#szp-online.modal-open #szp-toggle{display:none}
+#szp-online.modal-open #szp-modal-close{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #ffffff22;border-radius:9px;color:#fff;background:#ffffff0b;font-size:21px;cursor:pointer}
+#szp-online .szp-head-actions{display:flex;align-items:center;gap:7px}
+@media(max-width:480px){#szp-online.modal-open{width:calc(100vw - 20px);padding:16px}}
 </style>
 </head>
 <body>
@@ -1685,14 +1697,13 @@
             </div>
 
             <div class="session-panel">
-                <div class="panel-label">
-                    <span>Nazwa gracza</span>
-                    <span id="role-badge">Gość</span>
-                </div>
-                <div class="profile-row">
-                    <input type="text" id="player-name" placeholder="Wpisz swój nick" maxlength="16">
-                    <button class="btn" onclick="App.saveName()">Zapisz nick</button>
-                </div>
+                <button class="account-entry-tile" id="account-entry-tile" type="button" onclick="window.SzpilplacOnline?.openAuthModal()">
+                    <span class="account-entry-icon" aria-hidden="true">♙</span>
+                    <span class="account-entry-copy"><strong id="account-entry-title">Zaloguj się lub utwórz konto</strong><small id="account-entry-description">Konto potrzebne do rozpoczęcia rozgrywki</small></span>
+                    <span class="account-entry-arrow" aria-hidden="true">↗</span>
+                </button>
+                <input type="text" id="player-name" maxlength="16" hidden>
+                <span id="role-badge" hidden>Gość</span>
 
                 <div class="panel-label">
                     <span>Graj ze znajomymi</span>
@@ -4437,7 +4448,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         @media(prefers-reduced-motion:reduce) { .game-cover .game-art { transition:none !important; } }
 </style>
 <section id="szp-online" aria-label="Konto i ranking globalny" aria-expanded="false">
- <div class="szp-head"><h3>SZPILPLAC ONLINE</h3><button type="button" id="szp-toggle" aria-label="Rozwiń panel" aria-expanded="false">+</button></div>
+ <div class="szp-head"><h3>SZPILPLAC ONLINE</h3><div class="szp-head-actions"><button type="button" id="szp-modal-close" aria-label="Zamknij okno" hidden>×</button><button type="button" id="szp-toggle" aria-label="Rozwiń panel" aria-expanded="false">+</button></div></div>
  <div id="szp-online-body" hidden>
   <div id="szp-auth">
    <p class="szp-muted">Zaloguj się, aby synchronizować profil i pojawić się w rankingu.</p>
@@ -4467,7 +4478,18 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  const say=t=>{if(status)status.textContent=t};
  const supabase=window.supabase?.createClient(URL,KEY);
  if(!supabase){say('Nie udało się uruchomić połączenia. Odśwież stronę.');return}
- window.SzpilplacOnline={client:supabase,user:null,refreshRanking:null};
+ window.SzpilplacOnline={client:supabase,user:null,refreshRanking:null,openAuthModal,closeAuthModal};
+ function openAuthModal(){
+  const panel=document.getElementById('szp-online'),body=document.getElementById('szp-online-body'),close=document.getElementById('szp-modal-close');
+  if(!panel||!body)return;body.hidden=false;panel.classList.add('modal-open');panel.setAttribute('aria-expanded','true');close.hidden=false;
+  document.getElementById('szp-toggle')?.setAttribute('aria-expanded','true');
+  setTimeout(()=>document.getElementById('szp-email')?.focus(),40);
+ }
+ function closeAuthModal(){
+  const panel=document.getElementById('szp-online'),body=document.getElementById('szp-online-body'),close=document.getElementById('szp-modal-close');
+  panel?.classList.remove('modal-open');if(body)body.hidden=true;if(close)close.hidden=true;
+  panel?.setAttribute('aria-expanded','false');document.getElementById('szp-toggle')?.setAttribute('aria-expanded','false');
+ }
  const auth=document.getElementById('szp-auth'), account=document.getElementById('szp-account');
  const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function ranking(){
@@ -4495,6 +4517,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   syncPosthogIdentity(user);
   auth.hidden=!!user;account.hidden=!user;
   if(!user){say('Nie zalogowano. Profile lokalne pozostają na tym urządzeniu.');return}
+  closeAuthModal();
+  const tileTitle=document.getElementById('account-entry-title'),tileDescription=document.getElementById('account-entry-description');
+  if(tileTitle)tileTitle.textContent='Konto połączone';if(tileDescription)tileDescription.textContent='Wczytywanie profilu…';
   const adminPanel=document.getElementById('szp-admin-reports');
   // Panel jest widoczny dla zalogowanych, ale dane pozostają chronione przez RLS w Supabase.
   // Samo pokazanie interfejsu nie daje dostępu do zgłoszeń.
@@ -4574,6 +4599,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if(data.session)await applySession(data.session);else say('Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, a następnie się zaloguj.');
  });
  document.getElementById('szp-logout').addEventListener('click',async()=>{await supabase.auth.signOut();await applySession(null);});
+ document.getElementById('szp-modal-close').addEventListener('click',closeAuthModal);
+ document.getElementById('account-entry-tile')?.addEventListener('click',openAuthModal);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('szp-online')?.classList.contains('modal-open'))closeAuthModal()});
  document.getElementById('szp-toggle').addEventListener('click',()=>{
   const body=document.getElementById('szp-online-body'),button=document.getElementById('szp-toggle'),panel=document.getElementById('szp-online');
   body.hidden=!body.hidden;

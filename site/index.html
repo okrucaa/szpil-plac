@@ -1533,11 +1533,11 @@
         .game-cover::before { z-index:2; background:linear-gradient(90deg,rgba(5,8,15,.05),transparent 50%,rgba(5,8,15,.2)),linear-gradient(0deg,rgba(8,12,20,.42),transparent 48%); }
         .game-art { filter:saturate(1.08) contrast(1.04); }
         .game-card:hover .game-art { transform:scale(1.055); filter:saturate(1.2) contrast(1.06); }
-        .game-card-content { position:relative; padding:0 24px 20px; }
+        .game-card-content { position:relative; display:flex; flex:1; flex-direction:column; padding:0 24px 20px; }
         .game-card-top { margin:18px 0 11px; }
         .game-badge { color:#d5e0f2; background:rgba(111,137,180,.13); border-color:rgba(164,190,228,.2); }
         .game-name { color:#f7f9ff; font-family:'Space Grotesk',sans-serif; font-size:clamp(21px,2.1vw,26px); letter-spacing:-.04em; }
-        .game-desc { color:#aebbd0; font-size:13px; line-height:1.68; min-height:44px; }
+        .game-desc { flex:1; color:#aebbd0; font-size:13px; line-height:1.68; min-height:44px; }
         .game-footer { margin:0 24px; padding:14px 0 18px; border-color:rgba(164,190,228,.16); color:#d8e2f2; }
         .game-footer span:last-child { color:#101827; background:linear-gradient(135deg,#d0ff8d,#9ce94e); box-shadow:0 5px 16px rgba(183,255,90,.18); }
         .favorite-toggle,.game-share { z-index:4; width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,.2); color:#f6f8ff; background:rgba(8,13,22,.58); backdrop-filter:blur(12px); box-shadow:0 6px 18px rgba(0,0,0,.22); }

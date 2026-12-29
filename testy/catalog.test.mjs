@@ -82,3 +82,8 @@ test('Kafelki mają własną grafikę, opisy i wyraźny przycisk rozpoczęcia',(
   assert.match(html,/Zagraj teraz/);
   assert.match(html,/Kafelki gier — odświeżona, wyrazista oprawa/);
 });
+
+test('Treść kafelków rozciąga się, a opisy wyrównują stopki w obrębie wiersza',()=>{
+  assert.match(html,/\.game-card-content \{ position:relative; display:flex; flex:1; flex-direction:column; padding:0 24px 20px; \}/);
+  assert.match(html,/\.game-desc \{ flex:1; color:#aebbd0; font-size:13px; line-height:1\.68; min-height:44px; \}/);
+});

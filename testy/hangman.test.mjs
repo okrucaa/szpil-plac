@@ -378,3 +378,47 @@ test('Wisielec: gość wysyła literę i podpowiedź do sprawdzenia przez gospod
   ]);
   assert.deepEqual(game.Arena.state.guessed, []);
 });
+
+
+test('Wisielec: przy remisie 2:2 rozgrywa piątą rundę i kończy serię wynikiem 3:2', () => {
+  const game = createGame({ values: {
+    'hangman-mode': 'duel', 'hangman-source': 'generated', 'hangman-series': '3'
+  }, chooseWord: () => ({ word: 'AB', category: 'Mieszanka' }) });
+  game.engine.startHangman();
+  game.engine.hangmanBeginGuessing();
+
+  // Cztery pierwsze rundy kończą się wynikiem 2:2.
+  for (let round = 1; round <= 4; round++) {
+    if (round === 1 || round === 4) {
+      // Punkt dla ustawiającego.
+      game.Arena.state.mistakes = game.Arena.state.maxMistakes;
+    } else {
+      // Punkt dla zgadującego.
+      game.Arena.state.guessed = ['A', 'B'];
+    }
+    game.engine.finishHangmanRound();
+    assert.deepEqual(game.Arena.state.scores, round === 1 ? [1,0] : round === 2 ? [1,1] : round === 3 ? [2,1] : [2,2]);
+    assert.equal(game.Arena.state.phase, 'result', 'Przy 2:2 seria nie może się zakończyć');
+    if (round < 4) {
+      game.engine.hangmanNextDuelRound();
+      assert.equal(game.Arena.state.setterIndex, round % 2);
+      game.engine.hangmanBeginGuessing();
+    }
+  }
+
+  // Piąta runda: role znów przechodzą na gracza 1 jako ustawiającego.
+  game.engine.hangmanNextDuelRound();
+  assert.equal(game.Arena.state.round, 5);
+  assert.equal(game.Arena.state.setterIndex, 0);
+  game.engine.hangmanBeginGuessing();
+  game.Arena.state.guessed = ['A', 'B'];
+  game.engine.finishHangmanRound();
+
+  assert.deepEqual(game.Arena.state.scores, [2,3]);
+  assert.equal(game.Arena.state.phase, 'complete');
+  assert.equal(game.Arena.state.matchWinner, 1);
+  const completedRound = game.Arena.state.round;
+  game.engine.hangmanNextDuelRound();
+  assert.equal(game.Arena.state.round, completedRound, 'Nie wolno uruchomić szóstej rundy');
+  assert.deepEqual(game.records, [false]);
+});

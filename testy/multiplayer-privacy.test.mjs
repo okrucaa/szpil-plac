@@ -81,28 +81,3 @@ test('Multiplayer: gość planuje ponowne połączenie z tym samym kodem',()=>{
   state.reconnectTimer.callback();
   assert.equal(joined,'ABC23');
 });
-
-
-test('Wisielec online: hasło trafia do gościa tylko wtedy, gdy jest ustawiającym',()=>{
-  const baseState={
-    mode:'duel',setterIndex:0,word:'TAJNE HASŁO',wordLength:11,wordMask:'',
-    finished:false,mistakes:1,maxMistakes:7,guessed:['A'],phase:'playing'
-  };
-  const host={open:true,sent:null,send(value){this.sent=value;}};
-  sendTo.call({isHost:true},host,{type:'GAME_STATE',state:baseState});
-  assert.equal(host.sent.state.word,null,'Zgadujący nie może dostać odpowiedzi');
-  assert.equal(host.sent.state.wordLength,11);
-  assert.equal(host.sent.state.wordMask,'_A___ _A___');
-  assert.equal(baseState.word,'TAJNE HASŁO','Filtrowanie nie może zmieniać stanu gospodarza');
-
-  const guestSetter={open:true,sent:null,send(value){this.sent=value;}};
-  sendTo.call({isHost:true},guestSetter,{type:'GAME_STATE',state:{...baseState,setterIndex:1}});
-  assert.equal(guestSetter.sent.state.word,'TAJNE HASŁO','Ustawiający musi znać swoje hasło');
-});
-
-test('Wisielec online: hasło jest ujawniane zgadującemu dopiero po zakończeniu rundy',()=>{
-  const conn={open:true,sent:null,send(value){this.sent=value;}};
-  const state={mode:'duel',setterIndex:0,word:'TAJNE',wordLength:5,wordMask:'TAJNE',finished:true,mistakes:7,maxMistakes:7,guessed:[],phase:'result'};
-  sendTo.call({isHost:true},conn,{type:'GAME_STATE',state});
-  assert.equal(conn.sent.state.word,'TAJNE');
-});

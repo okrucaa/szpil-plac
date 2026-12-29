@@ -58,7 +58,7 @@ const engineMethods = engineMethodNames.map(name => extractFunction(html, `    $
 const Engine = new Function(
   'Arena', 'App', 'Net', 'document', 'HANGMAN_ALPHABET', 'HANGMAN_DIFFICULTIES',
   'HANGMAN_WORD_BANK', 'HANGMAN_CATEGORY_LABELS',
-  'normalizeHangmanWord', 'chooseHangmanWord', 'isHangmanSolved',
+  'normalizeHangmanWord', 'chooseHangmanWord', 'isHangmanSolved', 'setInterval', 'clearInterval',
   `return ({${engineMethods}});`
 );
 
@@ -79,7 +79,7 @@ function createGame({ values = {}, roomCode = null, isHost = false, chooseWord =
   };
   const Net = { roomCode, isHost };
   const document = { getElementById(id) { return controls[id] || null; } };
-  const engine = Engine(Arena, App, Net, document, alphabet, difficulties, words, categoryLabels, normalize, chooseWord, solved);
+  const engine = Engine(Arena, App, Net, document, alphabet, difficulties, words, categoryLabels, normalize, chooseWord, solved, () => 1, () => {});
   engine.request = (action, payload, actorIndex) => {
     if (Net.roomCode && !Net.isHost && actorIndex === undefined) {
       requests.push({ action, payload });

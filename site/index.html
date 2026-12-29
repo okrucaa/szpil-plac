@@ -4207,7 +4207,7 @@ const Engines = {
         Arena.sync();
         Arena.render();
     },
-    shipFire(attacker, idx, actorIndex) { {
+    shipFire(attacker, idx, actorIndex) {
         if (actorIndex === undefined && Net.roomCode && !Net.isHost) { if (attacker === 2) Net.requestGameAction('shipFire',{idx}); return; }
         const s=Arena.state; if(!s||s.winner||!Number.isInteger(idx)||idx<0||idx>=64)return;
         const actor=actorIndex ?? (Net.roomCode ? 0 : (s.turn-1));

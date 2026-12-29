@@ -3111,6 +3111,9 @@ const Net = {
             Arena.render();
         } else if (data.type === 'GAME_ACTION' && this.isHost) {
             Engines.applyRemoteAction(conn.peer, data.action, data.payload || {});
+        } else if (data.type === 'HANGMAN_SETUP_ERROR' && !this.isHost) {
+            App.toast(data.message || 'Nie udało się zatwierdzić hasła. Spróbuj ponownie.');
+            Arena.render();
         } else if (data.type === 'GAME_STATE' && !this.isHost) {
             Arena.state = data.state;
             Arena.render();
@@ -3527,8 +3530,8 @@ const Arena = {
 
         if (s.phase === 'setup') {
             if (online && !isSetter) {
-                turnEl.textContent = 'Czekamy na ustawiającego';
-                stage.innerHTML = '<div class="hangman-panel"><section class="hangman-card"><h3>Za chwilę zaczynamy</h3><p class="hangman-note">Drugi gracz przygotowuje hasło. Po rozpoczęciu rundy będziesz zgadywać.</p></section></div>';
+                turnEl.textContent = 'Oczekiwanie na hasło';
+                stage.innerHTML = '<div class="hangman-panel"><section class="hangman-card"><h3>Drugi gracz przygotowuje hasło</h3><p class="hangman-note">Runda rozpocznie się dopiero po zatwierdzeniu hasła przez ustawiającego.</p><span class="arcade-chip">Oczekiwanie na potwierdzenie</span></section></div>';
                 return;
             }
             turnEl.textContent = online ? 'Ustawienia gry' : 'Wybierz tryb';
@@ -3550,7 +3553,7 @@ const Arena = {
                 <div class="hangman-panel">
                     <section class="hangman-setup">
                         <h3>Przygotuj grę</h3>
-                        <p class="hangman-note">${online?'Wybierz hasło. Druga osoba będzie zgadywać.':'Wybierz sposób gry. Własne hasło możesz ustawić w pojedynku.'}</p>
+                        <p class="hangman-note">${online?'Wybierz kategorię lub wpisz własne hasło. Drugi gracz rozpocznie zgadywanie dopiero po Twoim zatwierdzeniu.':'Wybierz sposób gry. Własne hasło możesz ustawić w pojedynku.'}</p>
                         <div class="hangman-setup-grid">
                             ${modeControl}
                             ${seriesControl}
@@ -3575,7 +3578,7 @@ const Arena = {
                             </label>
                         </div>
                         <p class="hangman-note">Hasła losowane są z wbudowanych polskich kategorii. Gra działa bez dodatkowych usług.</p>
-                        <button class="btn btn-gold" onclick="Engines.startHangman()">Rozpocznij grę</button>
+                        <button class="btn btn-gold" onclick="Engines.startHangman()">${online?'Zatwierdź hasło i rozpocznij rundę':'Rozpocznij grę'}</button>
                     </section>
                 </div>`;
             return;
@@ -4027,7 +4030,7 @@ const Engines = {
         }
         if (Net.roomCode && !Net.isHost) {
             Net.requestGameAction('hangmanSetWord', { source, category, difficulty, word, categoryLabel: selectedWord?.category || 'Własne hasło' });
-            App.toast('Wysłano nowe hasło.');
+            App.toast('Wysłano hasło do potwierdzenia. Runda rozpocznie się po przyjęciu go przez pokój.');
             return;
         }
         this.hangmanSetRound({
@@ -4095,8 +4098,14 @@ const Engines = {
         const category = HANGMAN_WORD_BANK[p.category] || p.category === 'mixed' ? p.category : 'mixed';
         const difficulty = HANGMAN_DIFFICULTIES[p.difficulty] ? p.difficulty : (s.difficulty || 'normal');
         const word = normalizeHangmanWord(p.word);
-        if (!word || (s.usedWords || []).includes(word)) { App.toast('To hasło było już użyte albo jest nieprawidłowe. Wybierz inne.'); return; }
-        if (source === 'generated' && !(HANGMAN_WORD_BANK[category] || []).includes(word)) return;
+        if (!word || (s.usedWords || []).includes(word)) {
+            if (peer) Net.connections.find(c => c.peer === peer && c.open)?.send({ type: 'HANGMAN_SETUP_ERROR', message: !word ? 'Hasło jest nieprawidłowe.' : 'To hasło było już użyte. Wybierz inne.' });
+            return;
+        }
+        if (source === 'generated' && !(HANGMAN_WORD_BANK[category] || []).includes(word)) {
+            Net.connections.find(c => c.peer === peer && c.open)?.send({ type: 'HANGMAN_SETUP_ERROR', message: 'Wybrane hasło nie pasuje do kategorii. Wybierz ponownie.' });
+            return;
+        }
         s.source = source; s.category = category; s.difficulty = difficulty;
         s.categoryLabel = source === 'custom' ? 'Własne hasło' : HANGMAN_CATEGORY_LABELS[category];
         s.word = word; s.wordLength = Array.from(word).length; s.wordMask = '';

@@ -45,7 +45,8 @@ const App = { recordMatch(win) { events.push(win ? 'win' : 'loss'); }, toast(mes
 const ttt = new Function('Arena', 'App', 'return ({' + tttSource + '})')(Arena, App);
 ttt.request = () => false;
 ttt.actorForTurn = turn => turn;
-const mem = new Function('Arena', 'App', 'setTimeout', 'return ({' + memSource + '})')(Arena, App, () => {});
+const pendingTimers = [];
+const mem = new Function('Arena', 'App', 'setTimeout', 'return ({' + memSource + '})')(Arena, App, callback => pendingTimers.push(callback));
 mem.request = () => false;
 mem.actorForTurn = turn => turn;
 const hang = new Function('Arena', 'App', 'isHangmanSolved', 'HANGMAN_ALPHABET', 'return ({' + hangFinishSource + ',' + hangGuessSource + '})')(
@@ -263,4 +264,40 @@ test('Icy Tower: większy wynik wieży wyznacza zwycięzcę', () => {
   arcadeResults.finishTowerMatch();
   assert.equal(Arena.state.finished,true);
   assert.equal(Arena.state.winner,0);
+});
+
+
+test('Memory: opóźnione odkrycie pary nie zmienia nowej partii po restarcie', () => {
+  Arena.currentGameId = 'memory';
+  const oldState = {
+    cards: [
+      {symbol:'A',flipped:false,matched:false},
+      {symbol:'B',flipped:false,matched:false},
+      {symbol:'C',flipped:false,matched:false},
+      {symbol:'D',flipped:false,matched:false}
+    ],
+    flippedIndices: [], scores:[0,0], turn:0, winner:null, mismatchToken:0
+  };
+  Arena.state = oldState;
+  pendingTimers.length = 0;
+  mem.memFlip(0,0);
+  mem.memFlip(1,0);
+  assert.equal(pendingTimers.length,1);
+
+  const newState = {
+    cards: [
+      {symbol:'W',flipped:true,matched:false},
+      {symbol:'X',flipped:true,matched:false},
+      {symbol:'Y',flipped:false,matched:false},
+      {symbol:'Z',flipped:false,matched:false}
+    ],
+    flippedIndices:[0,1], scores:[0,0], turn:1, winner:null, mismatchToken:1
+  };
+  Arena.state = newState;
+  pendingTimers.shift()();
+
+  assert.equal(newState.cards[0].flipped,true);
+  assert.equal(newState.cards[1].flipped,true);
+  assert.deepEqual(newState.flippedIndices,[0,1]);
+  assert.equal(newState.turn,1);
 });

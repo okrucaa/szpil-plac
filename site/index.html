@@ -4018,7 +4018,7 @@ const Engines = {
                 Arena.sync(); Arena.render();
             } else {
                 const roundToken = (s.mismatchToken || 0) + 1; s.mismatchToken = roundToken;
-                setTimeout(() => { if (Arena.currentGameId !== 'memory' || Arena.state.mismatchToken !== roundToken) return; const state=Arena.state; state.cards[a].flipped=false; state.cards[b].flipped=false; state.flippedIndices=[]; state.turn=state.turn===0?1:0; Arena.sync(); Arena.render(); }, 900);
+                setTimeout(() => { if (Arena.currentGameId !== 'memory' || Arena.state !== s || Arena.state.mismatchToken !== roundToken) return; const state=Arena.state; state.cards[a].flipped=false; state.cards[b].flipped=false; state.flippedIndices=[]; state.turn=state.turn===0?1:0; Arena.sync(); Arena.render(); }, 900);
             }
         }
     },
